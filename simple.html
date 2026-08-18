@@ -1,0 +1,174 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Simple browser reference integration</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Simple browser reference integration</h1>
+<p>The Vewd package contains a simple browser reference
+integration that will load a given URL in a fullscreen window.
+The source code is available in <a href="../src/simple/">src/simple/</a>.</p>
+<p>Using the <a href="component_library.html">Vewd Core component library</a>,
+the simple browser reference integration supports (deprecated) software
+rendering, as well as hardware acceleration using OpenGL ES 2.0. For key input,DirectFB input and also<code>LinuxInput</code> is supported to use together with the OpenGL ES 2.0 graphics
+backend.</p>
+<h2 id="running-the-pre-built-binary">Running the pre-built binary</h2>
+<p>Highlighted command-line options, see the <code>-h</code> option for the full list:</p>
+<ul>
+<li><span class="code">-u &lt;URL to load&gt;, --url &lt;URL to load&gt;</span> : The URL to load as a start page.</li>
+<li><span class="code">-s, --sw</span> : Run with the (deprecated) software backend.</li>
+<li><span class="code">-k, --enable-virtual-keyboard</span> : Enable the virtual keyboard.</li>
+<li><span class="code">-b, --handle-back-key-as-history-back</span> : Handle <code>OMI_KEY_BACK</code> key input events by going back to the previous position in history.<br />
+  <em>Note:</em> some pages may rely on the event and try to handle the event on their own; this option prevents the event from reaching the page, possibly breaking their functionality.</li>
+<li><span class="code">-p &lt;Preference settings&gt;, --prefs=&lt;Preference settings&gt;</span> : Preference settings from commandline on format: <span class="code">&lt;pref_string&gt;=&lt;value&gt;;&lt;pref_string&gt;=&lt;value&gt;</span></li>
+</ul>
+<p>Command-line arguments are also forwarded toDirectFB andthe Chromium core. Documentation of these arguments is outside the scope
+of this document.</p>
+<p>To run the pre-built version of the simple browser reference integration
+the in-package <code>run_browser.sh</code> script should be used.
+Run <code>./run_browser.sh</code> with suitable arguments and select the
+"Simple browser integration" option:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>./run_browser.sh simple -u https://www.xperi.com  <span style="color: #888888; font-style: italic"># (OpenGL ES graphical backend)</span>
+./run_browser.sh simple_sw -u https://www.xperi.com  <span style="color: #888888; font-style: italic"># (Deprecated software backend)</span>
+</code></pre></div>
+
+<h2 id="integration-walk-through">Integration walk-through</h2>
+<p>The simple browser reference integration includes the
+<a href="../src/simple/simple_browser.h">SimpleBrowser</a> class, which is
+responsible for communicating with Vewd Core via the OMI API to create
+a window, load a URL, listen to events and fetch input.</p>
+<p>In addition to this class, several helper classes from the
+<code>omi::components</code> utility library are
+used to simplify the implementation. See the <a href="component_library.html">component library</a>
+section of the documentation for more information about the library.</p>
+<h3 id="browsercontroller">BrowserController</h3>
+<p>As can be seen in the introduction to <a href="omi_introduction.html">OMI</a>,
+Vewd provides a polling mechanism
+that allows Vewd Core to send events to the integration. The
+integration should use this mechanism to poll for events.</p>
+<p>To further simplify integration, there is an abstraction class called
+<a href="components/classomi_1_1components_1_1BrowserController.html">omi::components::BrowserController</a>,
+which simplifies the integration by handling all the polling.
+The main idea is that event handlers are registered through an
+<code>BrowserController</code> instance, which is then run.
+This will generate calls to the registered handlers when associated
+events are received.</p>
+<h3 id="main">main()</h3>
+<p>The <code>main()</code> function does the following things.
+The exact details on things happening inside the
+<code>SimpleBrowser</code> class functions are described further
+below.</p>
+<ul>
+<li>Parses the command line using the
+<a href="components/classomi_1_1components_1_1CommandLine.html">omi::components::CommandLine</a>
+helper class.</li>
+<li>Calls <code>Browser::EarlyStartup</code> to initialize basic base components such as logging.</li>
+<li>Tries to set the system clock by using the
+<a href="components/namespaceomi_1_1components_1_1system__clock.html">omi::components::system_clock</a>
+helper class.</li>
+<li>Creates an
+<a href="omi/structomi_1_1StaticConfiguration.html">omi::StaticConfiguration</a>
+object and configures it so that Vewd will use the correct graphics backend.</li>
+<li>Creates graphics and input related components.</li>
+<li>Initializes the OMI by creating the Browser object and an
+<a href="components/classomi_1_1components_1_1BrowserController.html">omi::components::BrowserController</a>
+object.</li>
+<li>Instantiates an <code>SimpleBrowser</code> object.</li>
+<li>Sets up a window.</li>
+<li>Runs the integration by calling <code>Run()</code> on the <code>SimpleBrowser</code> instance.</li>
+</ul>
+<p>The <code>main()</code> function first processes the
+command-line arguments. It uses the utility class
+<a href="components/classomi_1_1components_1_1CommandLine.html">omi::components::CommandLine</a>
+to parse the command line arguments. This parser does not treat unrecognized
+arguments as an error, as the arguments are also passed to other modules
+such as the Chromium core.</p>
+<p>Once the command line is available, <code>Browser::EarlyStartup</code> can be called to
+initialize basic features such as logging.</p>
+<p>The <code>main()</code> function tries to set the system
+clock by using the
+<a href="components/namespaceomi_1_1components_1_1system__clock.html">omi::components::system_clock</a>
+helper class. This may be useful on embedded systems, as it likely will require
+system root access, as well as the fact that it is mainly such devices that
+might lack a battery backed-up system clock. <em>It is normally better if the
+system can ensure that the system time is correct, rather than using this
+component.</em></p>
+<p>Next, it is time to set up the components that are responsible for display
+and input. First, the graphics backend is decided upon based on the given
+command-line arguments.Then, the DirectFB components are initialized, if needed.Since this example can run multiple graphic and input backends, the setup
+is a bit more involved than it would be if only one of them was supported.The example uses the
+<a href="components/namespaceomi_1_1components_1_1directfb__utils.html#a5069c64f9b382952848fdd7ab62d47c6"><code>omi::components::directfb_utils::InitializeDirectFBComponents(…)</code></a>
+helper function to decide which DirectFB components to initialize,
+since it varies depending on which graphics backend was chosen and what the
+platform supports.For detailed information on how to set up the graphics backend,
+please see the individual documentation sections:</p>
+<ul>
+<li><a href="opengl_rendering.html">OpenGL ES 2.0 accelerated compositing</a></li>
+<li><em>The software backend is deprecated and has no instructions.</em></li>
+</ul>
+<p>Now that the display and input systems are set up, it is time to create the
+<code>Browser</code> object and the <code>BrowserController</code>. The <code>BrowserController</code> will be used by the
+<code>SimpleBrowser</code> class to run the event loop and map events coming from Vewd Core to the
+registered event handlers.</p>
+<p>The final action is to call the <code>Run()</code> function on
+the <code>SimpleBrowser</code> instance. This will cause
+<code>SimpleBrowser</code> to start listening to input events from the platform and call
+<code>Run()</code> on the <code>BrowserController</code> instance. This will
+cause the controller to listen for events from the OMI and forward these
+to event handlers. The <code>Run()</code> function will not
+return during the runtime of the integration.</p>
+<h3 id="simplebrowser">SimpleBrowser</h3>
+<p>The <code>SimpleBrowser</code> class has the following properties.</p>
+<ul>
+<li>It has an <code>omi::components::BrowserController</code> object as member.</li>
+<li>It has an <a href="components/classomi_1_1components_1_1AsyncInputHelper.html">omi::components::AsyncInputHelper</a> object as member.</li>
+<li>It initializes the <code>AsyncInputHelper</code> with the
+<a href="components/classomi_1_1components_1_1input_1_1InputReader.html">omi::components::input::InputReader</a>
+instance passed to the constructor.</li>
+<li>It sets up event listeners for the
+<a href="omi/classomi_1_1evt_1_1LoadingStarted.html">evt::LoadingStarted</a>,
+<a href="omi/classomi_1_1evt_1_1LoadingFinished.html">evt::LoadingFinished</a>
+and window notification events.</li>
+<li>It has functions to initialize a browser window.</li>
+<li>It contains the <code>Run()</code> function, which will
+call the <code>Run()</code> of the <code>BrowserController</code> object, as well as tell
+the <code>AsyncInputHelper</code> to start fetching input using the <code>InputReader</code>.</li>
+</ul>
+<h3 id="event-handling">Event handling</h3>
+<p>The event listeners that were registered with the
+<code>BrowserController</code> class will be called when the
+corresponding events are received from the OMI. In the simple browser integration
+example, this is used for the following events:</p>
+<ul>
+<li><code>OnLoadingStarted</code> is used to log URLs of loaded pages.</li>
+<li><code>OnLoadingFinished</code> is used to log results of loaded URLs.</li>
+<li><code>OnNewWindow</code> is used to log when a new window has been created from the DOM method
+<code>window.open()</code>. For details on when Vewd Core allows windows to be created from DOM, see
+<a href="omi/classomi_1_1evt_1_1NewWindow.html">omi::evt::NewWindow</a>.</li>
+<li><code>OnNewWindowBlocked</code> is used to log when Vewd Core
+has blocked a script from creating a new window using the DOM method
+<code>window.open()</code>. See
+<a href="omi/classomi_1_1evt_1_1NewWindowBlocked.html">omi::evt::NewWindowBlocked</a>.</li>
+<li><code>OnUrlChanged</code> is used to log changes of URL:s that are not
+  triggered from navigation actions by the user.</li>
+</ul>
+<h2 id="further-reading">Further reading</h2>
+<p>Further information about the OMI functions used by this
+reference integration can be found in the <a href="omi/index.html">OMI API documentation</a>.</p>
+<p><em>Note:</em> We recommend developers working with Vewd Core to start by reading the
+<a href="omi_introduction.html">OMI introduction</a>.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

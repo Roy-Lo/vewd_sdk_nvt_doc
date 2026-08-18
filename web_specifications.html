@@ -1,0 +1,131 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Web specifications support in Vewd Core 4.24.3</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Web specifications support in Vewd Core 4.24.3</h1>
+<p>The Web specifications that Vewd Core supports are described below.</p>
+<h2 id="user-agent-string">User agent string</h2>
+<p>Vewd Core reports the Chromium version on which it is
+based as a part of its user agent string. The user agent string can be found
+by loading <code>about:</code>.</p>
+<h3 id="example">Example</h3>
+<p>An example user agent string might look like this:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>Mozilla/5.0 (Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/59.0.3071.109 Safari/537.36 OPR/46.0.2207.0 OMI/4.11.0.112.PROJECT.5 Model/Demo-Rotopipe
+</code></pre></div>
+
+<p>The meaning of the Vewd-specific components are as follows:</p>
+<ul>
+<li><code>OPR/46.0.2207.0</code> &mdash; Legacy part, kept for site compatibility</li>
+<li><code>OMI/4.11.0.112.PROJECT.5</code> &mdash; The version of Vewd Core:
+    4.11.0.112, build 5 as part of PROJECT</li>
+<li><code>Model/Demo-Rotopipe</code> &mdash; Custom part identifying the device model</li>
+</ul>
+<p>The most relevant part of the string for checking web specification support is
+the Chrome version. In this example that is <code>Chrome/59.0.3071.109</code>. To view the
+web specifications added in a particular Chrome version, select that
+version (59) from the list at
+<a href="https://chromestatus.com/features">https://chromestatus.com/features</a>.</p>
+<h2 id="user-agent-client-hints">User agent client hints</h2>
+<p>Vewd Core support the <a href="https://developer.mozilla.org/en-US/docs/Web/API/User-Agent_Client_Hints_API">User Agent Client Hints
+API</a>.</p>
+<p>The Chromium version on which Vewd Core is based on together with the
+Vewd Core version are reported in the <code>brands</code> and <code>fullVersion</code>
+properties.</p>
+<p>Additional brands may be added with the
+<a href="preferences.html#user_agent_client_hints_brands">user_agent_client_hints_brands</a>
+preference setting.</p>
+<h2 id="web-notifications">Web Notifications</h2>
+<p>The Vewd Core SDK supports
+<a href="https://www.w3.org/TR/notifications">Web Notifications</a> via the
+<a href="omi/group__web__notifications.html">OMI API</a> or an internal UI. The default is to use OMI API and the
+internal UI can be enabled by setting the
+<a href="preferences.html#webnotifications-use_internal_ui">webnotifications.use_internal_ui</a>
+preference to <code>true</code>.
+Regular web sites can be whitelisted to automatically grant notifications by
+adding them to the
+<a href="preferences.html#webnotifications-whitelist">webnotifications_whitelist</a>.
+Non whitelisted origins will need to
+<a href="https://www.w3.org/TR/notifications/#dom-notification-requestpermission">request permission</a>
+through the Notification API which will let the user grant or deny permission
+through a dialog.</p>
+<h3 id="external-links">External links</h3>
+<ul>
+<li><a href="https://www.w3.org/TR/notifications">WebNotifications specification</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Notifications_API">Notifications API at MDN web docs</a></li>
+</ul>
+<h2 id="push-api-push-notifications">Push API (Push notifications)</h2>
+<p>The Vewd Core SDK supports push notifications via the <a href="https://www.w3.org/TR/push-api/">Push API</a>.
+The JavaScript API can be found at <a href="https://developer.mozilla.org/en-US/docs/Web/API/Push_API">https://developer.mozilla.org/en-US/docs/Web/API/Push_API</a>.</p>
+<p>The <a href="https://developer.mozilla.org/en-US/docs/Web/API/Push_API">push API</a> and
+<a href="https://developer.mozilla.org/en-US/docs/Web/API/notification">notifications</a>
+both use the same permissions, and the recommended way to enable permissions to use the push API is to use the
+<a href="preferences.html#webnotifications-whitelist">webnotifications_whitelist</a> preference.</p>
+<p>Using the push API is non-trivial and requires both client and server-side code.
+See <a href="https://serviceworke.rs/push-simple.html">https://serviceworke.rs/push-simple.html</a> for a minimal example.
+The source code can be found at <a href="https://github.com/mozilla/serviceworker-cookbook/tree/master/push-simple">https://github.com/mozilla/serviceworker-cookbook/tree/master/push-simple</a>.</p>
+<p><strong>Note:</strong> The push API can only be used on secure (HTTPS) websites.</p>
+<h2 id="page-lifecycle-api">Page Lifecycle API</h2>
+<p>The Page Lifecycle is supported by Vewd Core, with the exception of the
+<code>discarded</code> state on Linux. See <a href="page_lifecycle.html">documentation</a> for
+more details.</p>
+<h2 id="wakelock-api">WakeLock API</h2>
+<p>The WakeLock API is supported by Vewd Core but needs to be enabled via the
+<a href="preferences.html#wake_lock_screen_enabled">wake_lock_screen_enabled</a>
+preference setting. On Linux, it requires platform integration.</p>
+<h2 id="webaudio">WebAudio</h2>
+<p>Web Audio APIs are supported with feature parity to Chromium.</p>
+<h2 id="webassembly">WebAssembly</h2>
+<p>WebAssembly is supported in Vewd Core mostly to the same extent as the
+corresponding Chromium version. There could be smaller differences
+between desktop Chrome and Vewd Core in feature set because of
+platform differences. If something is not working as expected, contact
+your Vewd representative for support. The Chromium version can be
+identified from the <code>chromiumVersion</code> field in the <code>pkg-info.json</code>
+file inside Vewd Core packages. Since multiple features related to
+WebAssembly are under development the exact feature set supported is
+likely to change between Vewd Core releases.</p>
+<h2 id="webrtc">WebRTC</h2>
+<p><a href="https://w3c.github.io/webrtc-pc/">WebRTC</a> is partially supported in beta
+quality. See the <a href="webrtc.html">dedicated WebRTC documentation page</a>.
+Several web apps have been tested during feature development, however currently
+multiple issues have been observed with a majority of them.
+Opus audio codec and HW decoding of VP8, VP9 and H.264 video codecs is
+supported on Linux. There is no support for hardware accelerated encoding of
+video stream and all video encoding is currently performed in software.
+SW encoding of H.264 has been tested but is not enabled due to licensing.</p>
+<h2 id="other-web-specifications">Other Web specifications</h2>
+<p>Note that all of the web specifications supported in Chromium are <strong>not</strong>
+necessarily supported in the corresponding version of Vewd Core
+ &mdash; for example, if a specification depends on code that is implemented in
+Chrome's UI, extension layer or platform-specific code.</p>
+<p>Examples of web specifications that are supported in Chromium but not in
+Vewd Core include (but are not limited to):</p>
+<ul>
+<li><a href="https://w3c.github.io/deviceorientation/spec-source-orientation.html">Device Orientation</a></li>
+<li><a href="https://wiki.whatwg.org/wiki/DragAndDropEntries">Drag and Drop Entries</a></li>
+<li><a href="https://www.w3.org/TR/geolocation/">Geolocation</a></li>
+<li><a href="https://www.w3.org/TR/pointerevents/">Pointer Events</a></li>
+<li><a href="https://w3c.github.io/vibration/">Vibration API</a></li>
+<li><a href="https://drafts.csswg.org/css-ui-3/#cursor">CSS3 Cursors</a></li>
+<li><a href="https://html.spec.whatwg.org/multipage/input.html#file-upload-state-(type=file)">File Selection</a></li>
+<li><a href="https://html.spec.whatwg.org/multipage/input.html#color-state-(type=color)">Color Selection</a></li>
+<li><a href="https://html.spec.whatwg.org/multipage/links.html#downloading-resources">Downloads</a></li>
+<li><a href="https://html.spec.whatwg.org/multipage/interaction.html#spelling-and-grammar-checking">Spellcheck</a></li>
+</ul>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

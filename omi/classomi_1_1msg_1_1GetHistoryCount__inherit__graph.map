@@ -1,0 +1,5 @@
+<map id="omi::msg::GetHistoryCount" name="omi::msg::GetHistoryCount">
+<area shape="rect" id="node1" title="Get the number of entries in the history for the given window. History count represents the number of..." alt="" coords="5,155,204,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="48,80,161,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="20,5,189,32"/>
+</map>

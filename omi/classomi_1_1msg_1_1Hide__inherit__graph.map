@@ -1,0 +1,5 @@
+<map id="omi::msg::Hide" name="omi::msg::Hide">
+<area shape="rect" id="node1" title="Hides a window. Similarly to msg::Show this will only alter visibility, not windows&#39; stacking order o..." alt="" coords="29,155,151,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="33,80,147,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="5,5,175,32"/>
+</map>

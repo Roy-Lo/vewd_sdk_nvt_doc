@@ -1,0 +1,5 @@
+<map id="omi::msg::CreateOIPFApplication" name="omi::msg::CreateOIPFApplication">
+<area shape="rect" id="node1" title="Creates new OIPF application inside the OIPF window. This message tells Vewd Core to open an OIPF app..." alt="" coords="5,155,240,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="66,80,179,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="38,5,207,32"/>
+</map>

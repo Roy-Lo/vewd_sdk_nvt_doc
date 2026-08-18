@@ -1,0 +1,161 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>User JavaScript and User CSS</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>User JavaScript and User CSS</h1>
+<p>This document describes the Vewd Core implementation of User JavaScript
+(UserJS) and User CSS, which is a platform for injecting custom JavaScript and
+CSS code into a web page context. This can be useful for circumventing
+site-specific bugs or otherwise customizing the user experience in the browser.</p>
+<p>The implementation is based on
+<a href="http://www.chromium.org/developers/design-documents/user-scripts">Chrome's UserScripts</a>,
+a GreaseMonkey-like implementation that is hooked into its extensions system.
+The main difference in Vewd Core's implementation compared to Chrome's version
+is that scripts are not run in an
+<a href="https://developer.chrome.com/docs/extensions/mv3/content_scripts/#isolated_world">isolated
+world</a>.
+Instead, scripts are injected directly into the page context.</p>
+<h2 id="enabling-userjs-and-usercss">Enabling UserJS and UserCSS</h2>
+<p>UserJS and UserCSS can be enabled in one of two possible ways:</p>
+<ul>
+<li>Set the <code>userjs.path</code> <a href="preferences.html#userjs.path">pref</a> in
+  <code>$BROWSER_HOME/config.json</code> to point to an existing
+  directory. The path can be absolute or relative to the location of
+  the main executable.</li>
+<li>Create a directory called <code>userjs</code> in the <code>$BROWSER_DIR</code> directory.</li>
+</ul>
+<p>The first option takes precedence over the second, i.e., if the pref is set,
+then any UserJS or UserCSS files in <code>$BROWSER_DIR/userjs/</code> will be ignored. This
+is also true if the pref is set to a non-existing directory.</p>
+<p>Individual script files, which must have the <code>.user.js</code> or the
+<code>.user.css</code> extensions, can then be placed in this directory to be parsed and
+injected into the page.</p>
+<h2 id="window-user-scripts">Window user scripts</h2>
+<p>In addition to the <code>.user.js</code> files it is also possible to supply a
+user script as a string at window creation time - a window user
+script. Such a script will get injected after the <code>.user.js</code> files and
+be applied only to pages loaded in the window. It otherwise works the
+same as if the script had been loaded from a <code>user.js</code> file. The
+format and limitations are the same.</p>
+<p>Note that since the script is injected after the <code>.user.js</code> files any
+changes made by those scripts will be seen by the window user script
+and could potentially cause conflicts.</p>
+<p>See <a href="omi/classomi_1_1msg_1_1CreateWindow.html#a779e2053438b634a81bd9bce0939e224">omi::msg::CreateWindow::user_script</a> for how to supply
+a user script when creating a window.</p>
+<h2 id="the-userscript-metadata-block">The UserScript metadata block</h2>
+<p>A user script will not run if it does not begin with a properly formatted
+<em>metadata block</em>. This block typically constitutes the header of a script
+file and contains directives with information about the script. This may include
+a description and a name of the script, information about on which sites and
+when in the document load process the script should be injected, and so forth.</p>
+<p>An overview of the metadata block can be found at
+<a href="https://wiki.greasespot.net/Metadata_Block">the GreaseMonkey wiki</a>.
+A more in-depth description of how the <code>@match</code> directive (used to specify URLs
+or groups of URLs for which the script should be injected) works can be found at
+<a href="https://developer.chrome.com/docs/extensions/mv3/match_patterns/">Chrome's developer guide</a>.</p>
+<p>A user script needs a valid metadata block to be run at all in Vewd.</p>
+<h2 id="user-javascript">User JavaScript</h2>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<p>If your script is not working, it can often be a good idea to set
+<code>--log-level=0</code> as a command-line option when running Vewd. This will cause
+Vewd Core to print error console messages to standard error. Consulting the following
+checklist may be helpful:</p>
+<ul>
+<li>Did you place your script in the <code>$BROWSER_DIR/userjs</code> directory or the
+  directory that you've specified by using the <code>user.path</code> pref? No error
+  messages will be logged if this is forgotten, as the system will assume that
+  no script was intended to be run.</li>
+<li>Does the script in question have the <code>.user.js</code> file extension? This will not
+  trigger an error either &mdash; the UserJS implementation silently skips files
+  with the incorrect file extension.</li>
+<li>Is the <a href="https://wiki.greasespot.net/Metadata_Block">metadata block</a> of the
+  script correct? In particular, the <code>@match</code> directive is important.</li>
+<li>Is the script itself correctly written? Syntax errors in the scripts will
+  often appear in the error log, as well. For example, omitting the first <strong>(</strong>
+  in the example code below will trigger the following error output:<br/>
+  <code>[INFO:CONSOLE(8)] "Uncaught SyntaxError: Unexpected token var", source:  (8)</code></li>
+</ul>
+<h3 id="userjs-example-file">UserJS example file</h3>
+<p>The following example is meant to provide a brief overview of how a user script
+is constructed, as well as highlighting some of the functionality of the UserJS
+system.</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code><span style="color: #888888; font-style: italic">// ==UserScript==</span>
+<span style="color: #888888; font-style: italic">// @name First Vewd Core example script</span>
+<span style="color: #888888; font-style: italic">// @description An example script turning all document.images identified as a logo upside down</span>
+<span style="color: #888888; font-style: italic">// @match https://*.xperi.com/*</span>
+<span style="color: #888888; font-style: italic">// @match *://*/</span>
+<span style="color: #888888; font-style: italic">// @run-at document-idle</span>
+<span style="color: #888888; font-style: italic">// ==/UserScript==</span>
+<span style="color: #2838b0">for</span> <span style="color: #888888">(</span><span style="color: #2838b0; font-style: italic">let</span> image <span style="color: #2838b0">of</span> <span style="color: #388038">document</span><span style="color: #888888">.</span>images<span style="color: #888888">)</span> <span style="color: #888888">{</span>
+    <span style="color: #2838b0">if</span> <span style="color: #888888">(</span>image<span style="color: #888888">.</span>src<span style="color: #888888">.</span>search<span style="color: #888888">(</span><span style="color: #b83838">&quot;logo&quot;</span><span style="color: #888888">)</span> <span style="color: #666666">&gt;=</span> <span style="color: #444444">0</span><span style="color: #888888">)</span> <span style="color: #888888">{</span>
+        image<span style="color: #888888">.</span>style<span style="color: #888888">.</span>transform <span style="color: #666666">=</span> <span style="color: #b83838">&quot;rotate(180deg)&quot;</span><span style="color: #888888">;</span>
+    <span style="color: #888888">}</span>
+<span style="color: #888888">}</span>
+</code></pre></div>
+
+<p>The <code>@match</code> directives above deserves a special mention. The first
+one matches all subdomains of the <strong>xperi.com</strong> top domain (including the
+empty one, i.e. https://www.xperi.com), when scheme used is
+<strong>https</strong>. The second <code>@match</code> directive will match all domains, using
+all allowed schemes, but only if the path is empty.</p>
+<h2 id="usercss">UserCSS</h2>
+<p>User CSS is similar to UserJS but instead of being injected into the script
+environment it only deals with the style of the page. This can be useful for
+altering style rules on pages, either for debugging or if some customization is
+needed.</p>
+<h3 id="usercss-example-file">UserCSS example file</h3>
+<p>A UserCSS file is very similar to a UserJS file in structure but should have
+the <code>.user.css</code> file extension instead of <code>.user.js</code>. Below is a small sample
+file.</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code><span style="color: #408080; font-style: italic">/*</span>
+<span style="color: #408080; font-style: italic">// ==UserScript==</span>
+<span style="color: #408080; font-style: italic">// @name Example user.css file</span>
+<span style="color: #408080; font-style: italic">// @description An example script changing the color of the body background</span>
+<span style="color: #408080; font-style: italic">// @match *://*/</span>
+<span style="color: #666666">//</span> <span style="color: #666666">==/</span><span style="color: #008000; font-weight: bold">UserScript</span><span style="color: #666666">==</span>
+<span style="color: #666666">*/</span>
+<span style="color: #008000; font-weight: bold">body</span> { <span style="color: #008000; font-weight: bold">background-color</span>: <span style="color: #008000; font-weight: bold">green</span> <span style="color: #BC7A00">!important</span>; }
+</code></pre></div>
+
+<p>The file begins with a metadata block similar to UserJS, the main difference is
+that it is not possible to specify <code>run-at</code> for UserCSS. The metadata block is
+also embedded in a <code>/* */</code> comment to make it CSS compliant, the <code>/* */</code> comment
+is not strictly necessary the important part is that the <code>// ==UserScript==</code>
+identifiers are put at the beginning of the line.</p>
+<p>Following the metadata block is regular CSS that will be applied on all pages
+due to the generous <code>@match</code> directive.</p>
+<h3 id="overriding-existing-css-rules">Overriding existing CSS rules</h3>
+<p>Even though a user style sheet may use a very specific CSS selector (more
+specific than the page's own style sheets), the page's CSS will override the
+user CSS style. See:
+<a href="https://www.w3.org/TR/CSS22/cascade.html#cascading-order">W3C CSS2.2 Cascading order</a>.</p>
+<p>You can overcome this by setting the individual style in the UserCSS file with
+the <code>!important</code> rule. See:
+<a href="https://www.w3.org/TR/CSS22/cascade.html#important-rules">W3C CSS2.2 !important rules</a></p>
+<p><strong>Note:</strong> It is currently not possible to override existing <code>!important</code> style
+ rules on the page through UserCSS. To accomplish that you will need to resort
+ to modifying the style using UserJS by injecting a <code>&lt;style&gt;</code> element.</p>
+<h2 id="external-references">External references</h2>
+<ol>
+<li><a href="http://www.chromium.org/developers/design-documents/user-scripts">User Scripts &mdash; The Chromium Project</a></li>
+<li><a href="https://developer.chrome.com/docs/extensions/mv3/match_patterns/">Chrome Extensions &mdash; Match Patterns</a></li>
+<li><a href="https://wiki.greasespot.net/Metadata_Block">Metadata Block &mdash; GreaseSpot Wiki</a></li>
+<li><a href="https://developer.chrome.com/docs/extensions/mv3/content_scripts/">Content Scripts &mdash; Google Chrome</a></li>
+</ol>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

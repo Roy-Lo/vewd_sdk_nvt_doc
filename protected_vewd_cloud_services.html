@@ -1,0 +1,26 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Protected Vewd Cloud Services</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Protected Vewd Cloud Services</h1>
+<p>Vewd Core can access protected Vewd Cloud Services. In order to access these services, Vewd Core uses what is called a Secure Device ID (SDID) unique to said Vewd software instance. This SDID is fetched at first startup.</p>
+<h2 id="fetching-a-secure-device-id">Fetching a Secure Device ID</h2>
+<p>At first startup of Vewd Core, Vewd Core will make a request to the host provision-certifier.cloud.vewd.com for downloading an SDID. Vewd Core provides the remote host with with a Vewd Client Certificate (VCC). The VCC is either embedded within the Vewd Core binary (default) or stored using trusted excecution environment on the target device.</p>
+<p>The newly fetched SDID is then stored, encrypted, in a file within <code>BROWSER_HOME</code>, named <code>identifiers.json</code>.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

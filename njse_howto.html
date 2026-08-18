@@ -1,0 +1,637 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Writing a native JavaScript extension</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Writing a native JavaScript extension</h1>
+<h2 id="introduction">Introduction</h2>
+<p>Native JavaScript Extensions (NJSE) are provided as a way to interface with the
+native environment from the JavaScript environment. This technology may be
+utilized to expose any native platform functionality as JavaScript objects
+that may be either instantiated in the script code or embedded in the HTML
+document in form of an <code>&lt;object&gt;</code> tag.</p>
+<h2 id="how-do-they-work">How do they work?</h2>
+<p>In the current implementation, the directory <code>$(BROWSER_DIR)/jsplugins</code>
+as well as an optionally specified one via <code>--jsplugins-dir=</code> command line
+argument is scanned for shared libraries (<code>*.so</code> files).  If the library
+exports the symbol <code>jsplugin_init</code> (see header file for details) and is
+permitted as per <code>jsplugins.json</code> configuration file entry, the library
+is loaded and the plug-in is registered. The plug-in can then
+receive requests to perform various actions via callbacks that have been
+set during initialization.</p>
+<h2 id="initialization">Initialization</h2>
+<p>The <code>jsplugin_init</code> function, exported by plug-in, is called when Vewd
+Core starts up and scans the plug-in directory.</p>
+<p>The primary role of the <code>jsplugin_init</code> function is to fill in the
+<code>struct jsplugin_cap</code> that is passed as the first parameter.</p>
+<p>The most important fields of the <code>jsplugin_cap</code> structure are:</p>
+<ul>
+<li><code>global_names</code>: a NULL-terminated array of global names exposed by the
+   plug-in;</li>
+<li><code>global_getter</code> and <code>global_setter</code>: callbacks responding to requests for
+  the plug-in to get and set one of the names above (See
+  <a href="#getters_setters">Getters and setters</a>).</li>
+<li><code>object_types</code>: a NULL-terminated array of <code>&lt;object&gt;</code> tag MIME-type names
+  that the plug-in handles</li>
+<li><code>handle_object</code>: callback responding to requests for the creation of an
+  <code>&lt;object&gt;</code> tag element for the MIME types declared above (See
+  <a href="#extending_object">Extending the <code>&lt;object&gt;</code> element</a>).</li>
+<li><code>init</code> and <code>destroy</code>: initialization and destruction functions for the
+  plug-in itself</li>
+</ul>
+<p>The second argument of the <code>jsplugin_init</code> function is a pointer to the
+structure with Vewd Core callbacks. The plug-in should store this structure
+for later use.</p>
+<p><code>jsplugin_init</code> should return <code>0</code> on success and non-zero otherwise.</p>
+<h2 id="extending-the-javascript-engine"><a name="extending_js"></a>Extending the JavaScript engine</h2>
+<p>Extending JavaScript via NJSE is primarily done using the global name feature.
+Basically this exposes a new name to the JavaScript engine, a class name that
+can be instantiated and then used.</p>
+<p>Example JavaScript code:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code><span style="color: #2838b0; font-style: italic">var</span> slp <span style="color: #666666">=</span> <span style="color: #2838b0">new</span> SlashProc<span style="color: #888888">();</span>
+console<span style="color: #888888">.</span>log<span style="color: #888888">(</span>slp<span style="color: #888888">.</span>uptime<span style="color: #888888">);</span>
+</code></pre></div>
+
+<p>The <code>SlashProc</code> class is not defined in the JavaScript code anywhere, instead
+it is exported as a global name from the <code>slashproc.so</code> example plug-in. This
+is done by:</p>
+<ul>
+<li>Returning the name(s) in the <code>jsplugin_cap.global_names</code> array &#8212; in
+  this case, the array contains two elements: <code>SlashProc</code> and a <code>NULL</code>
+  terminator.</li>
+<li>Implementing <code>jsplugin_cap.global_getter</code> to handle requests for the global
+  name, and optionally <code>jsplugin_cap.global_setter</code>. The global setter is not
+  required for the simple case of extending the JavaScript engine with a new
+  constructor.</li>
+<li>In this case, the global getter for <code>SlashProc</code> returns a special
+  <em>constructor function</em> that makes the <code>new SlashProc();</code> JavaScript code
+  work, but a global name can also be a plain JavaScript value (including
+  objects and functions).</li>
+</ul>
+<h3 id="the-global-names-array">The global names array</h3>
+<p><code>jsplugin_cap.global_names</code> is a <code>NULL</code>-terminated array of <code>NULL</code>-terminated
+strings. Each string passed there will be exposed to JavaScript as a
+globally-available name, hence the "global name" moniker. The plug-in should
+expect calls to the global setter and global getter with these names (see
+<a href="#getters_setters">Getters and setters</a>).</p>
+<h2 id="extending-the-object-element"><a name="extending_object"></a>Extending the <code>&lt;object&gt;</code> element</h2>
+<p>Extending the <code>&lt;object&gt;</code> element is straightforward and bears many
+similarities to creating a custom JavaScript extension. Some notable
+differences are as follows:</p>
+<ul>
+<li><code>jsplugin_cap.object_types</code> and <code>jsplugin_cap.handle_object</code> must be filled
+  in (see below).</li>
+<li><code>jsplugin_cap.global_{getter,setter}</code> does not need to be filled in.</li>
+</ul>
+<h3 id="the-mime-types-array">The MIME-types array</h3>
+<p><code>jsplugin_cap.object_types</code> is an equivalent to <code>jsplugin_cap.global_names</code>
+for <code>&lt;object&gt;</code> extensions. Like its counterpart, it is a <code>NULL</code>-terminated
+array, which, in this case, involves MIME types that the <code>&lt;object&gt;</code> plug-in
+is capable of handling.</p>
+<p><strong>Note:</strong> MIME types for plugins are matched case-insensitively and this list
+should contain a list of lower-case items.</p>
+<h3 id="handling-of-object-requests">Handling of object requests</h3>
+<p>When a custom <code>&lt;object&gt;</code> is found in the HTML, and the plug-in has the right
+permissions set (see the section
+<a href="#plugin_permissions">Granting permissions to a plug-in</a>),
+the <code>jsplugin_cap.handle_object</code> callback will be called.</p>
+<p>The callback gets a number of parameters, primarily:</p>
+<ul>
+<li>A pointer to the global context (See <a href="#global_context">The global context</a>).</li>
+<li>A pointer to the <code>&lt;object&gt;</code> object. This can be used to identify which
+  <code>&lt;object&gt;</code> is being referred to, and to save plug-in private data (see
+  <a href="#plugin_private_data">Plug-in private data</a>).</li>
+<li>The attribute count and the attributes: one can iterate over the attribute
+  list to find out what attributes were specified in the HTML. For example:
+  <code>&lt;object type="application/tve-trigger" id="triggerReceiverObj"&gt;&lt;/object&gt;</code>
+  gives <code>attrs_count == 2</code> and two items in the <code>attrs</code> array &#8212; for
+  the <code>type</code> and the <code>ID</code>.</li>
+<li><code>getter</code> and <code>setter</code>: these callbacks will be used to handle <code>getname</code>
+  and <code>putname</code> requests to the object. They behave similarly to the getters
+  and setters of JavaScript plug-in objects. (See
+  <a href="#getters_setters">Getters and setters</a>).</li>
+<li><code>destructor</code>: a destructor that will be called when the object is garbage
+  collected.</li>
+<li>Two notification callback output parameters, <code>inserted</code> and <code>removed</code>.
+  These will be called when the <code>&lt;object&gt;</code> is inserted and removed from the
+  DOM structure, respectively. This corresponds to when the object is
+  created or destroyed.</li>
+</ul>
+<p>It should return one of the <code>JSP_OBJECT_*</code> status types, on success that
+should be <code>JSP_OBJECT_OK</code> for a standard plugin, and <code>JSP_OBJECT_VISUAL</code>
+for a plugin with a visual representation (See
+<a href="#visual_plugins">visual plugins</a>).</p>
+<h3 id="visual-plug-ins"><a name="visual_plugins"></a>Visual plug-ins</h3>
+<p><code>&lt;object&gt;</code> tags can be created as visible elements on the web page. This is
+achieved by returning <code>JSP_OBJECT_VISUAL</code> in the <code>jsplugin_cap.handle_object</code>
+callback when asked to create the object. A visual plug-in will receive
+notifications about its position and visibility via the
+<code>jsplugin_cap.become_visible</code> and <code>jsplugin_cap.position</code> callbacks.</p>
+<p>Global name extensions cannot be visual.</p>
+<h2 id="calling-back">Calling back</h2>
+<p>Function and regular objects are created in JavaScript engine via callbacks
+that are provided when <code>jsplugin_init</code> is called. The arguments to these
+callbacks include the following:</p>
+<ul>
+<li><code>refobj</code>: used for setting up the environment for the object. This is
+  passed in most calls. It can also be called <code>global_context</code> (e.g., in
+  <code>jsplugin_document_init</code>).</li>
+<li><code>getter/setter</code>: used to get and set names (properties/functions) on the
+  object.</li>
+<li><code>f_call</code>: used for giving the native function to be called when the
+  JavaScript function is called.</li>
+<li><code>f_construct</code>: the constructor for the object.</li>
+<li><code>f_signature</code>: what arguments the function takes (See
+  <a href="#function_signatures">About function signatures</a>).</li>
+<li><code>destructor</code>: the destructor for the object.</li>
+<li><code>result</code>: the object returned</li>
+</ul>
+<h2 id="function-signatures"><a name="function_signatures"></a>Function signatures</h2>
+<p>Function signatures indicate which arguments the given JavaScript function
+takes. The function signature is expressed in the form of a string of characters
+where each character represents the type of subsequent argument according to
+the following table:</p>
+<table>
+<thead>
+<tr>
+<th>Character</th>
+<th>Type of argument</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>s</td>
+<td>String</td>
+</tr>
+<tr>
+<td>n</td>
+<td>Number</td>
+</tr>
+<tr>
+<td>i</td>
+<td>Number (Integer)</td>
+</tr>
+<tr>
+<td>b</td>
+<td>Boolean</td>
+</tr>
+<tr>
+<td>o</td>
+<td>Object</td>
+</tr>
+<tr>
+<td>j</td>
+<td>JSON-serialized Object</td>
+</tr>
+<tr>
+<td>J</td>
+<td>JSON-serialized Object or primitive value</td>
+</tr>
+<tr>
+<td>-</td>
+<td><em>any (no conversion)</em></td>
+</tr>
+</tbody>
+</table>
+<p>The function signatures actually represent the requested argument conversion,
+so the <code>"-"</code> character represents no conversion and needs to be used where an
+object argument is expected.  This means that it is possible to write a
+function that takes an argument <code>"-"</code>, that could be of any type and the type
+checking is done in the function implementation.
+If more arguments are passed than it is specified in the signature, the last
+type indicator is extended to cover the remaining arguments.</p>
+<p>The table below demonstrates the example usages of the function signature:</p>
+<table>
+<thead>
+<tr>
+<th>Function signature</th>
+<th>Arguments expected</th>
+<th>Example arguments passed</th>
+<th>Applied conversion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>snb</td>
+<td><strong>string</strong>, <strong>number</strong>, <strong>boolean</strong>, (<strong>boolean</strong>...)</td>
+<td>10, false, 1</td>
+<td>"10", 0, true</td>
+</tr>
+<tr>
+<td>sn</td>
+<td><strong>string</strong>, <strong>number</strong>, (<strong>number</strong>...)</td>
+<td>"hello", 3.2, "10", false</td>
+<td>"hello", 3.2, 10, 0</td>
+</tr>
+<tr>
+<td>s-</td>
+<td><strong>string</strong>, <em>any</em>, (<em>any</em>...)</td>
+<td>"hello", 3.2, "10", false</td>
+<td>"hello", 3.2, "10", false</td>
+</tr>
+</tbody>
+</table>
+<p>It is up to the native implementation to check that the number and type of
+arguments are meaningful. The number of arguments can usually be found as an
+<code>argc</code> argument, and the type can be checked in the <code>type</code> member of the
+<code>struct jsplugin_value</code>.</p>
+<h2 id="loading-plug-ins"><a name="plugin_loading"></a>Loading plug-ins</h2>
+<p>By default, plug-ins and their permissions are loaded from
+<code>$(BROWSER_DIR)/jsplugins/</code>. It is also possible to define an additional
+directory with plug-ins to load.  The directory might be specified as a
+value of <code>--jsplugins-dir=</code> command line argument.
+<code>$(BROWSER_DIR)/jsplugins/</code> directory takes precedence over <code>--jsplugins-dir=</code>
+flag.</p>
+<p>Both directories have to contain their own <code>jsplugins.json</code> file defining
+permissions for the plug-ins in the respective directory. Plug-ins are
+loaded according to the order they are defined in the <code>jsplugins.json</code> file.</p>
+<h2 id="granting-permissions-to-a-plug-in"><a name="plugin_permissions"></a>Granting permissions to a plug-in</h2>
+<p>Plug-in permissions are used to determine which server may serve content that
+instantiates and executes code contained in JavaScript and <code>&lt;object&gt;</code> plug-ins.
+By default, no content from any server is permitted to access any JavaScript
+or <code>&lt;object&gt;</code> plug-ins whatsoever.</p>
+<p>These default restrictions can be eased by declaring plug-in permissions
+entry in the <code>jsplugins.json</code> file. Permissions will be sought from this
+file from the same directory as the plug-ins themselves, i.e., default:
+<code>$(BROWSER_DIR)/jsplugins/</code> or additional: specified by <code>--jsplugins-dir=</code>
+command line argument.</p>
+<h3 id="format-of-the-jspluginsjson-file">Format of the jsplugins.json file</h3>
+<p>The file should contain a list of plug-in permissions in the form of the
+JSON structure.  It is an array of <code>{plugin_id, permissions}</code> objects, where:</p>
+<ul>
+<li><code>plugin_id</code> is the file name of the plug-in without the path, including
+  its .so extension.</li>
+<li><code>permissions</code> is an array of permission objects.</li>
+</ul>
+<p>Permissions for plug-in are given as an array of <code>{protocol, server, port}</code>
+objects, where:</p>
+<ul>
+<li><code>protocol</code> is the application protocol this applies to (for example http
+  or https).</li>
+<li><code>server</code> is the name or IP address of the server allowed to serve content
+  that uses the plug-in in question. The syntax for describing that all hosts
+  in a domain should be allowed is <code>[ALL]</code>. (See the examples.)</li>
+<li><code>port</code> is the port number that content is allowed to be served from.
+  <code>"DEFAULT"</code> (or <code>-1</code>) represents the default port, and should be given in
+  all cases where the protocol's default port is used and not explicitly
+  given in the URL. (Note 1: This means that if <code>"http"</code> is the protocol and
+  <code>"80"</code> is the port, it will be necessary to always provide both the
+  protocol and port in the URL, or access to the plug-in will be blocked.
+  Note 2: Specifying default port might be also done by just omitting <code>"port"</code>
+  element of the structure.)</li>
+</ul>
+<p>A possible jsplugins.json is as follows:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>[
+{ <span style="color: #008000; font-weight: bold">&quot;plugin_id&quot;</span>: <span style="color: #BA2121">&quot;triggerreceiver.so&quot;</span>,
+  <span style="color: #008000; font-weight: bold">&quot;permissions&quot;</span>: [
+  { <span style="color: #008000; font-weight: bold">&quot;protocol&quot;</span>: <span style="color: #BA2121">&quot;http&quot;</span>, <span style="color: #008000; font-weight: bold">&quot;server&quot;</span>: <span style="color: #BA2121">&quot;myserver.example.com&quot;</span>, <span style="color: #008000; font-weight: bold">&quot;port&quot;</span>: <span style="color: #BA2121">&quot;DEFAULT&quot;</span> }
+  ]
+},
+{ <span style="color: #008000; font-weight: bold">&quot;plugin_id&quot;</span>: <span style="color: #BA2121">&quot;videoplayer.so&quot;</span>,
+  <span style="color: #008000; font-weight: bold">&quot;permissions&quot;</span>: [
+  { <span style="color: #008000; font-weight: bold">&quot;protocol&quot;</span>: <span style="color: #BA2121">&quot;http&quot;</span>, <span style="color: #008000; font-weight: bold">&quot;server&quot;</span>: <span style="color: #BA2121">&quot;myserver.example.com&quot;</span> },
+  { <span style="color: #008000; font-weight: bold">&quot;protocol&quot;</span>: <span style="color: #BA2121">&quot;http&quot;</span>, <span style="color: #008000; font-weight: bold">&quot;server&quot;</span>: <span style="color: #BA2121">&quot;myserver2.example.com&quot;</span>, <span style="color: #008000; font-weight: bold">&quot;port&quot;</span>: <span style="color: #666666">8080</span> },
+  { <span style="color: #008000; font-weight: bold">&quot;protocol&quot;</span>: <span style="color: #BA2121">&quot;file&quot;</span>, <span style="color: #008000; font-weight: bold">&quot;server&quot;</span>: <span style="color: #BA2121">&quot;localhost&quot;</span> }
+  ]
+},
+{ <span style="color: #008000; font-weight: bold">&quot;plugin_id&quot;</span>: <span style="color: #BA2121">&quot;slashproc.so&quot;</span>,
+  <span style="color: #008000; font-weight: bold">&quot;permissions&quot;</span>: [
+  { <span style="color: #008000; font-weight: bold">&quot;protocol&quot;</span>: <span style="color: #BA2121">&quot;http&quot;</span>, <span style="color: #008000; font-weight: bold">&quot;server&quot;</span>: <span style="color: #BA2121">&quot;[ALL].example.com&quot;</span>, <span style="color: #008000; font-weight: bold">&quot;port&quot;</span>: <span style="color: #BA2121">&quot;DEFAULT&quot;</span> }
+  ]
+}
+]
+</code></pre></div>
+
+<p>This will allow two of the example plug-ins to be instantiated in content
+served via HTTP from myserver.example.com on the default port for HTTP.
+videoplayer.so will also be allowed in content from myserver2.example.com
+served via HTTP on port 8080, and in content coming via files from localhost.</p>
+<p>In addition, the last line indicates that all hosts under the example.com
+domain will be allowed to serve content that instantiates the slashproc
+plug-in.</p>
+<h3 id="callback-permissions">Callback permissions</h3>
+<p>There is also a more advanced way of handling permissions. The plug-in
+itself may handle the security permissions, which may be necessary for
+complex security schemes. If the plug-in sets the <code>jsplugin_cap::allow_access</code>
+callback and the keyword <code>CALLBACK</code> is given in the protocol field of one of
+the plug-in's permission objects in <code>jsplugins.json</code>, the <code>allow_access</code>
+callback will be called to determine whether the plug-in is allowed to be
+instantiated or not in a particular document.</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>{ <span style="color: #008000; font-weight: bold">&quot;plugin_id&quot;</span>: <span style="color: #BA2121">&quot;videoplayer.so&quot;</span>, <span style="color: #008000; font-weight: bold">&quot;permissions&quot;</span>: [ { <span style="color: #008000; font-weight: bold">&quot;protocol&quot;</span>: <span style="color: #BA2121">&quot;CALLBACK&quot;</span> } ] }
+</code></pre></div>
+
+<p>Setting this will make the videoplayer's security be handled by the plug-in
+itself.</p>
+<p>The callback gets the protocol, the hostname of the accessing host, and the
+port number as arguments. It should return <em>non-zero</em> to grant access and
+<em>zero</em> to deny. <strong>Note:</strong> Vewd Core can cache plugin responses for given values of the
+(protocol, host, port) tuple, thus the plugin should not rely on the
+callback being called for each document load and the callback should
+always yield the same value for given input arguments.</p>
+<p>If there are multiple permission objects for a certain plug-in, they will
+be processed in the order defined.</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>[
+{ <span style="color: #008000; font-weight: bold">&quot;plugin_id&quot;</span>: <span style="color: #BA2121">&quot;videoplayer.so&quot;</span>,
+  <span style="color: #008000; font-weight: bold">&quot;permissions&quot;</span>: [
+  { <span style="color: #008000; font-weight: bold">&quot;protocol&quot;</span>: <span style="color: #BA2121">&quot;http&quot;</span>, <span style="color: #008000; font-weight: bold">&quot;server&quot;</span>: <span style="color: #BA2121">&quot;myserver.example.com&quot;</span> },
+  { <span style="color: #008000; font-weight: bold">&quot;protocol&quot;</span>: <span style="color: #BA2121">&quot;http&quot;</span>, <span style="color: #008000; font-weight: bold">&quot;server&quot;</span>: <span style="color: #BA2121">&quot;myserver2.example.com&quot;</span>, <span style="color: #008000; font-weight: bold">&quot;port&quot;</span>: <span style="color: #666666">8080</span> },
+  { <span style="color: #008000; font-weight: bold">&quot;protocol&quot;</span>: <span style="color: #BA2121">&quot;CALLBACK&quot;</span> }
+  ]
+}
+]
+</code></pre></div>
+
+<p>The example above will allow videoplayer.so plug-in to be instantiated in
+content served via HTTP from myserver.example.com on the default port for
+HTTP. The plug-in also will be allowed in content from myserver2.example.com
+served via HTTP on port 8080. Other conditions (protocols, domains and ports)
+will be handled by the plug-in itself.</p>
+<h3 id="comments-whitespace-and-strictness">Comments, whitespace, and strictness</h3>
+<p>There can be comments in the <code>jsplugins.json</code> file. That are comments which
+are allowed in ECMAScript code. Comment lines start with <code>//</code>.
+Multiple lines comments starts with <code>/*</code> and ends with <code>*/</code>. For example:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code><span style="color: #408080; font-style: italic">// this line is a comment</span>
+<span style="color: #408080; font-style: italic">/*</span>
+<span style="color: #408080; font-style: italic">These</span>
+<span style="color: #408080; font-style: italic">lines are also</span>
+<span style="color: #408080; font-style: italic">just a comment */</span>
+</code></pre></div>
+
+<p>Whitespaces are allowed everywhere and, unless placed inside values
+embraced in double quotation marks, they're ignored.</p>
+<p>Permission elements that are not parseable will be ignored.</p>
+<h2 id="the-global-context"><a name="global_context"></a>The global context</h2>
+<p>The global context is often given as a parameter to functions in the plug-in,
+and the plug-in often has to pass it back to Vewd Core. It can be viewed as a
+token or a reference to the JavaScript global context corresponding to the
+current document. It enables Vewd Core to create the plug-in in the right
+context with respect to global environment, execution permissions, and so
+forth.</p>
+<p>The global context should only be used for passing this context back to Vewd
+Core where required.</p>
+<h2 id="plug-in-private-data"><a name="plugin_private_data"></a>Plug-in private data</h2>
+<p><code>jsplugin_obj.plugin_private</code> is a pointer that the plug-in can use to
+store things that it needs to keep in between function calls (its context,
+basically). The structure <code>jsplugin_obj</code> is passed in as a parameter to
+most functions in the plug-in.</p>
+<p>Plug-in private data has to be allocated and deallocated by the plug-in
+itself. Good places for allocation are, for example, the global getters
+for JavaScript plug-in objects (or wherever needed and there exists a
+<code>jsplugin_obj</code>) and <code>handle_object</code> for OBJECT plug-ins. Deallocation is
+best performed in the destructor of the respective plug-in instance.</p>
+<h2 id="initialization-and-destruction"><a name="init_destroy"></a>Initialization and destruction</h2>
+<p>When a document that is allowed to instantiate a plug-in is created and
+destroyed, the plug-in is made aware of it. The plug-in will get calls
+to <code>jsplugin_cap::init</code> and <code>jsplugin_cap::destroy</code> to signal these events.
+These are useful hooks if the plug-in needs to prepare something (for
+example, some global data), as it shows when it can be initialized and
+when to destroy it.</p>
+<p>Please note that the destructor is called when the Vewd Core internal
+representation of the object is garbage collected. This may happen a
+long time after the user has navigated away from the page. This means
+that the timing of the global destructor is unpredictable.</p>
+<p>The same principle also applies to the JavaScript plug-in objects
+themselves. Their destructors are not automatically called when the
+objects themselves are deleted or when all references to them are
+removed. Instead, the destructors are called when the internal
+representation is garbage collected. As with global contexts, the
+timing of this is unpredictable.</p>
+<p>Note that navigating away from a page may trigger immediate unloading
+of all related objects, including plug-in objects and all functions
+and objects created in the context of the destroyed document.</p>
+<h2 id="getters-and-setters"><a name="getters_setters"></a>Getters and setters</h2>
+<p>Getters and setters occur in a number of places in the JavaScript
+plug-in API:</p>
+<ul>
+<li>A global getter and setter has to be filled in <code>jsplugin_cap.global_getter</code>
+  and <code>jsplugin_cap.global_setter</code> if the plug-in should be able to answer to
+  any requests at all using JavaScript objects. Extensions to the <code>&lt;object&gt;</code>
+  element do not have to use these.</li>
+<li>On the other hand, <code>jsplugin_cap.handle_object</code> has to give a getter and a
+  setter for looking up/setting attributes on the element.</li>
+<li>A JavaScript plug-in object also has to provide a getter and setter for its
+  local names, e.g., <code>VideoPlayer.id</code>.</li>
+</ul>
+<p><strong>Note:</strong> The getters/setters are quite commonly referred to as
+"getname"/"putname" in this documentation, as this is the denomination of
+the respective concepts in the ECMAScript specification.</p>
+<p>Getters and setters are used to look up names and, if the names exist, to
+get or set their values, or call functions. A reasonable behavior for a
+getter is typically to compare the string that is being looked up to the
+functions/properties that it recognizes and then to create and return
+either a function object (that will be called from the JavaScript interpreter)
+or a JavaScript value.</p>
+<p>When the plug-in returns a string via the <code>jsplugin_value.u.string</code>
+(regardless of whether it is a <code>JSP_TYPE_STRING_WITH_LENGTH</code> or plain
+<code>JSP_TYPE_STRING</code>), the string is copied on the Vewd side, and it will
+be duly garbage collected. Therefore, if the plug-in has allocated any
+memory to construct the string, it has the responsibility to deallocate
+it itself.</p>
+<p><strong>Important:</strong> When the plug-in stores native or plug-in object in the
+property or global name via mechanism of getter and setter, it is
+responsible for maintaining a GC mark on it while storing it, in order
+to prevent it from being prematurely garbage-collected. The common
+pitfall in plug-in implementation is to return, in getter, the
+previously stored objects without intermediate <code>gcmark</code> calls on it.
+Vewd Core will recognize such a condition and terminate with a fatal
+log message in order to facilitate the detection of a bug. For more
+details about garbage collection, see
+<a href="#gc">Garbage collection of native objects</a> section.</p>
+<p>When a value is successfully found and returned from a getter, the plug-in
+can return either with the code <code>JSP_GET_VALUE</code> or with <code>JSP_GET_VALUE_CACHE</code>.
+If <code>JSP_GET_VALUE_CACHE</code> is used latter, then the property will not be looked
+up again for the lifetime of the object, but it will be cached on the Vewd
+side. This may be useful for performance reasons.</p>
+<p>If an unknown value is requested from the getter, the plug-in should use the
+<code>JSP_GET_NOTFOUND</code> return value.</p>
+<p>The code in the <code>/examples</code> directory in this distribution showcase some
+usages of getters and setters.</p>
+<h2 id="string-handling"><a name="string_handling"></a>String handling</h2>
+<p>Most of the time, the API implemented by the plug-in does not expect strings
+to contain null bytes. In this case, string handling is simple:
+<code>jsplugin_value.type</code> will be set to <code>JSP_TYPE_STRING</code>, and the value will
+be stored as a null-terminated string in <code>jsplugin_value.u.string</code>. This is
+true both for values sent to Vewd Core from the plug-in and for values sent
+from Vewd Core to the plug-in.</p>
+<p>However, it is possible in JavaScript to have null bytes in the middle of a
+string. This is sometimes used to store binary data.</p>
+<p>Strings sent from Vewd Core that may contain null bytes will have their
+<code>jsplugin_value.type</code> field set to <code>JSP_TYPE_STRING_WITH_LENGTH</code>. The plugin
+needs to read the <code>jsplugin_value.u.len</code> field, which gives the length of
+the string in bytes, to know if the string extends beyond the first null
+byte encountered.</p>
+<p>Similarly, to send a string containing null bytes to Vewd Core, the plug-in
+must set <code>jsplugin_value.type</code> to <code>JSP_TYPE_STRING_WITH_LENGTH</code>, store the
+string data in <code>jsplugin_value.u.string</code> and store the length of the string,
+in bytes, in <code>jsplugin_value.u.len</code>. If <code>jsplugin_value.type</code> is set to
+<code>JSP_TYPE_STRING</code>, Vewd Core will ignore the value of<code>jsplugin_value.u.len</code>,
+and it will truncate the string at the first null byte.</p>
+<h2 id="handling-array-parameters"><a name="handling_array_params"></a> Handling array parameters</h2>
+<p>Sometimes it might be useful to get C array of <code>jsplugin_value</code>s from the
+<code>jsplugin_obj</code> representing JavaScript array.  In particular, argument of
+type <code>JSP_TYPE_NATIVE_OBJECT</code> passed to the plug-in function can be
+converted to the C array to ease iterating through it.</p>
+<p>It is possible by using <code>get_array_slice</code> callback on proper <code>jsplugin_obj</code>
+to get a slice of (or complete) array.  This will succeed on objects which
+are representing JavaScript array.</p>
+<p>To check if an object represents JavaScript array, plug-in can use
+<code>get_object_type</code> callback.  It returns one of the values:
+<code>JSP_OBJECT_TYPE_PLAIN</code>, <code>JSP_OBJECT_TYPE_ARRAY</code>, <code>JSP_OBJECT_TYPE_ARRAY_BUFFER</code>.
+<code>get_array_slice</code> can be used on the objects of type <code>JSP_OBJECT_TYPE_ARRAY</code>.</p>
+<p>There is one more complementary callback: <code>get_array_length</code>. It allows to
+retrieve the length of the given <code>jsplugin_obj</code> representing an array.</p>
+<p>Example usage below and in <code>storyteller</code> example plug-in:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>jsplugin_callbacks <span style="color: #666666">*</span>browser_callbacks;
+<span style="color: #408080; font-style: italic">// ...</span>
+<span style="color: #B00040">int</span> <span style="color: #0000FF">functionTakingArrayAsFirstParam</span>(..., <span style="color: #B00040">int</span> argc, jsplugin_value <span style="color: #666666">*</span>argv, ...)
+{
+  <span style="color: #408080; font-style: italic">// ...</span>
+  <span style="color: #008000; font-weight: bold">if</span> (argv<span style="color: #666666">-&gt;</span>type <span style="color: #666666">!=</span> JSP_TYPE_NATIVE_OBJECT)
+    <span style="color: #008000; font-weight: bold">return</span> JSP_CALL_ERROR;
+
+  <span style="color: #B00040">int</span> object_type;
+  <span style="color: #B00040">int</span> r <span style="color: #666666">=</span> browser_callbacks<span style="color: #666666">-&gt;</span>get_object_type(argv<span style="color: #666666">-&gt;</span>u.object, <span style="color: #666666">&amp;</span>object_type);
+  <span style="color: #008000; font-weight: bold">if</span> (r <span style="color: #666666">==</span> JSP_CALLBACK_OK <span style="color: #666666">&amp;&amp;</span> object_type <span style="color: #666666">==</span> JSP_OBJECT_TYPE_ARRAY) {
+    <span style="color: #B00040">uint32_t</span> size;
+    r <span style="color: #666666">=</span> browser_callbacks<span style="color: #666666">-&gt;</span>get_array_length(argv<span style="color: #666666">-&gt;</span>u.object, <span style="color: #666666">&amp;</span>size);
+    <span style="color: #008000; font-weight: bold">if</span> (r <span style="color: #666666">==</span> JSP_CALLBACK_OK) {
+      jsplugin_value<span style="color: #666666">*</span> values <span style="color: #666666">=</span> <span style="color: #008000; font-weight: bold">new</span> jsplugin_value[size];
+      r <span style="color: #666666">=</span> browser_callbacks<span style="color: #666666">-&gt;</span>get_array_slice(argv<span style="color: #666666">-&gt;</span>u.object, <span style="color: #666666">0</span>, size, values);
+      ...
+      <span style="color: #408080; font-style: italic">// It is caller&#39;s responsibility to allocate and free the array of jsplugin_values</span>
+      <span style="color: #008000; font-weight: bold">delete</span>[] values;
+    }
+  }
+  <span style="color: #408080; font-style: italic">// ...</span>
+}
+</code></pre></div>
+
+<h4 id="summary-of-array-related-functions">Summary of array-related functions:</h4>
+<table>
+<thead>
+<tr>
+<th>Function name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_array_length</code></td>
+<td>Returns the number of elements stored in the array.</td>
+</tr>
+<tr>
+<td><code>get_array_slice</code></td>
+<td>Retrieves the specified range of elements from the given array.</td>
+</tr>
+<tr>
+<td><code>set_array_slice</code></td>
+<td>Substitutes the specified elements from the array object with the given values. If new elements exceed the current length of the array, it is expanded to accommodate the extra data. If <code>null</code> values are provided, the elements are removed from the array.</td>
+</tr>
+<tr>
+<td><code>create_array</code></td>
+<td>Creates a new array of jsplugin_values that can be returned to JavaScript as a <code>jsplugin_obj</code>. The newly-created array can be populated using the <code>jsplugin_cb_set_array_slice</code> callback function.</td>
+</tr>
+</tbody>
+</table>
+<p>For the more detailed example code utilizing those functions, see the
+<em>storyteller</em> example plugin.</p>
+<h2 id="working-with-vewd-internal-javascript-objects-and-functions">Working with Vewd internal JavaScript objects and functions</h2>
+<p>It is possible to access functions and objects originating from the Vewd
+Core internal scripting environment from within NJSE plug-ins. This makes
+it possible to call functions and access/manipulate objects which are
+passed as function arguments to the plug-in.</p>
+<h3 id="calling-functions">Calling functions</h3>
+<p>A function can be passed into a JavaScript plug-in. Such a script would
+look something like this:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code><span style="color: #008000; font-weight: bold">function</span> jsFunction() {
+  console.log(<span style="color: #BA2121">&quot;Function&quot;</span>);
+}
+myNJSEObject.sendFunction(jsFunction);
+</code></pre></div>
+
+<p>If the argument passed from the script is indeed a function, the argument
+that Vewd Core passes to the plug-in function will have the value
+<code>JSP_TYPE_NATIVE_OBJECT</code>.  To execute this function, use the
+<code>call_function</code> callback with the appropriate callbacks.</p>
+<p>Note that this function call is asynchronous. When it returns, Vewd Core
+will call the <code>jsplugin_async_callback</code> callback specified in the call to
+<code>call_function</code>.</p>
+<p>The <code>storyteller</code> example plug-in shows how this functionality is used
+to implement listeners.</p>
+<h3 id="object-access">Object access</h3>
+<p>It is also possible to manipulate a JavaScript object from a JavaScript
+plug-in. Sending an object to a plug-in is done like this:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code><span style="color: #008000; font-weight: bold">function</span> myClass() {
+ <span style="color: #008000; font-weight: bold">this</span>.variable <span style="color: #666666">=</span> <span style="color: #666666">0</span>;
+}
+
+myObject <span style="color: #666666">=</span> <span style="color: #008000; font-weight: bold">new</span> myClass()
+myNJSEObject.sendObject(myObject);
+</code></pre></div>
+
+<p>If the argument passed from the script is indeed an object, the argument
+that Vewd Core passes to the plug-in function will have the value
+<code>JSP_TYPE_NATIVE_OBJECT</code>. To get values from this object, use the
+<code>get_property</code> callback with the appropriate callbacks. To set values in
+the object, use the <code>set_property</code> callback.</p>
+<h2 id="garbage-collection-of-native-objects"><a name="gc" ></a>Garbage collection of native objects</h2>
+<p>Memory for all objects allocated on the heap will be collected when there
+are no existing references, or when garbage collection is being performed
+by Vewd Core. A garbage collection trace will be triggered periodically,
+and the <code>gcmark</code> callback should then be called for all objects that
+should not be deleted by the garbage collector. The trace function can
+either be defined globally by specifying it in the plug-in's initialization
+function, or as a callback function by defining the callback when creating
+a new object using <code>jsplugin_handle_object</code>, <code>jsplugin_cb_create_function</code>
+or <code>jsplugin_cb_create_object</code>, where it is an output parameter.</p>
+<p>The storyteller example plug-in illustrates how the garbage collection
+feature can be used.</p>
+<p><strong>Note 1:</strong> Not marking the object in the <code>trace</code> function does not
+guarantee that the object will be instantaneously destroyed in the given
+garbage collection cycle.</p>
+<p><strong>Note 2:</strong> When the user is navigating away from a page, objects
+originating from that page may be forcibly unloaded without a trace call,
+even if the plug-in has previously marked them (See
+<a href="#init_destroy">Initialization and destruction</a>).</p>
+<h2 id="miscellaneous-tips">Miscellaneous tips</h2>
+<h3 id="using-c">Using C++&lt;</h3>
+<p>Plug-ins may be written in C++. Please note that the default linkage of a
+C++ compiled file is C++, so it is necessary to put <code>extern "C"</code> in front
+of the <code>jsplugin_init</code> function of the plug-in.</p>
+<h3 id="threading-guideline">Threading guideline</h3>
+<p>NSJE plug-ins operate on a separate thread, and any communication between
+plug-in callbacks called by Vewd Core and other integration code needs to
+take this into account.</p>
+<h2 id="copyright">Copyright</h2>
+<pre style="color: red">
+Copyright (C) 2021 Vewd Software AS.
+
+   THIS FILE CONTAINS DOCUMENTATION DESCRIBING HOW TO USE THE INTERFACE
+   ("API") TO JSPLUGIN, THE MODULAR JAVASCRIPT PLUGIN TECHNOLOGY FOR
+   VEWD CORE PROVIDED BY VEWD SOFTWARE AS.
+   THE API TOGETHER WITH DOCUMENTATION AND EXAMPLE CODE
+   IS PUBLICISED BY VEWD SOFTWARE AS, AND VEWD IS WILLING TO
+   PERMIT USE OF IT BY YOU ("LICENSEE"), ONLY UPON THE CONDITION THAT
+   YOU ACCEPT ALL OF THE TERMS CONTAINED IN A SEPARATE API LICENSE
+   AGREEMENT ("AGREEMENT"). PLEASE READ THE TERMS AND CONDITIONS OF
+   THIS LICENSE CAREFULLY. BY READING, COPYING OR USING THE API IN ANY
+   WAY, YOU ACCEPT THE TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU
+   ARE NOT WILLING TO BE BOUND, YOU ARE NOT ALLOWED TO STUDY THIS API
+   OR MAKE USE OF IT IN ANY WAY.
+</pre>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

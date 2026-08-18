@@ -1,0 +1,5 @@
+<map id="omi::msg::RestartOIPFApplication" name="omi::msg::RestartOIPFApplication">
+<area shape="rect" id="node1" title="Restart given OOIF application. Restarts an OIPF application by reloading its main document." alt="" coords="5,155,244,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="68,80,181,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="40,5,209,32"/>
+</map>

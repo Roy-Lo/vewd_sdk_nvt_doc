@@ -1,0 +1,5 @@
+<map id="omi::msg::MediaPlayerSetVolume" name="omi::msg::MediaPlayerSetVolume">
+<area shape="rect" id="node1" title="Sets volume in a media player window. Changes volume of a given media player. This can be sent only a..." alt="" coords="5,155,199,196"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="45,80,159,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="17,5,187,32"/>
+</map>

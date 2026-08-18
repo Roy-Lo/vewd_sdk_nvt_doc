@@ -1,0 +1,5 @@
+<map id="omi::evt::IMECancelled" name="omi::evt::IMECancelled">
+<area shape="rect" id="node1" title="Event fired when Vewd Core cancels current IME session." alt="" coords="5,155,177,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="45,80,137,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="36,5,147,32"/>
+</map>

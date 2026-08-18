@@ -1,0 +1,5 @@
+<map id="omi::evt::BrowserMemoryEvent" name="omi::evt::BrowserMemoryEvent">
+<area shape="rect" id="node1" title="Event to indicate a state change in the browser&#39;s memory allowance system. The browser starts out in ..." alt="" coords="5,155,233,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="73,80,165,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="64,5,175,32"/>
+</map>

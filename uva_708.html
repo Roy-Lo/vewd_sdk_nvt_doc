@@ -1,0 +1,77 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>CEA-608/708 support</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>CEA-608/708 support</h1>
+<h2 id="introduction">Introduction</h2>
+<p>CEA-708 and CEA-608 captions, except Teletext references, are supported in
+progressive playback with MPEG2TS container. Optional multiple subtitle tracks
+in CEA-708 is also supported.</p>
+<p>Vewd Core handles decoding, demuxing, and presentation of closed captions.</p>
+<p>The formatting of subtitles is translated into HTML and displayed. One-to-one
+conversion of formatting options is limited to features supported by HTML.</p>
+<h2 id="cea-708-support-details">CEA-708 support details</h2>
+<p>Closed Captions are implemented to fulfill minimum specification requirements,
+which means:</p>
+<ul>
+<li>Only one window on the screen at the same time</li>
+<li>TSP and NBTSP characters (the transparent spaces, without foreground
+  or background color) from G2 are partially supported. They are
+  replaced by corresponding normal spaces (SP from G0 and NBS from G1).</li>
+<li>Only left-to-right display order is supported</li>
+<li>Font and background colors limited to solid colors: white, black, red, green,
+  blue, yellow, magenta and cyan.</li>
+<li>No more than 4 rows.</li>
+<li>Standard font size.</li>
+<li>No words wrapping.</li>
+<li>Bottom to up scrolling.</li>
+<li>Snap display effect only.</li>
+<li>Only Predefined Pen Attribute Style 1 supported.</li>
+<li>No characters offsetting.</li>
+<li>Font styles support normal, italic, underline.</li>
+<li>No flashing font effect.</li>
+<li>No character edges coloring.</li>
+</ul>
+<p>On top of that Vewd Core supports following optional features:</p>
+<ul>
+<li>Up to 63 services</li>
+<li>Any number of internal windows</li>
+</ul>
+<h2 id="cea-708-specific-details">CEA-708 specific details</h2>
+<p>Internally, CEA-608 is translated to CEA-708 just after receiving
+InBandNtscCCEvent, then follows CEA-708 presentation mechanism.</p>
+<p>Additionally:</p>
+<ul>
+<li>All CEA-708 limitations</li>
+<li>Support for Primary Synchronous Caption Service only.</li>
+<li>White font, black background only.</li>
+<li>Basic character set.</li>
+<li>No TabOffset support. CC are left-aligned.</li>
+</ul>
+<h2 id="uva-backend-requirements">UVA backend requirements</h2>
+<ul>
+<li>If FFmpeg demuxing is activated, closed captions received in DTVCC Transport
+  Channel of the active video stream are handled internally by Vewd Core.</li>
+<li>For BACKEND_STREAMING UVAMediaBackend should report AVComponent for each
+  service of CEA-708 and for each channel of CEA-608. Then after activation of a
+  particular component backend should send
+  InBandNtscCCEvent(CEA-608)/InBandDtvccEvent(CEA-708) with complete data packet
+  and pts.</li>
+</ul>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

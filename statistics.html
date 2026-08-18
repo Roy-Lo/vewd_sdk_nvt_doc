@@ -1,0 +1,82 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Usage statistics</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Usage statistics</h1>
+<p>Vewd Core contains a metric collection feature.</p>
+<h2 id="what-is-this-features-purpose">What is this feature's purpose?</h2>
+<p>This feature is used to analyze deployments, stability, performance and
+usage of Vewd Core APIs and features, to detect and debug problems, and to
+allow improvements in future releases.</p>
+<h2 id="gathered-data">Gathered data</h2>
+<p>In general, Vewd uses a set of counters to track a number of events during
+the browser session. They include the following:</p>
+<ul>
+<li>Counters of window create calls on different types of browser windows.</li>
+<li>Counters of loaded URLs in different types of windows.</li>
+<li>Counters of browser and renderer process crashes.</li>
+<li>Counters of OMI messages posted to Vewd Core.</li>
+<li>Counter of OOMs that have occured.</li>
+<li>Information about video codecs, formats, protocols and encountered errors.</li>
+</ul>
+<p>To be able to differentiate between different devices, a unique ID is
+generated and stored on the device and included in the report. This ID
+is just a random number and used by Vewd to ensure that all devices
+are metered, and that no device is counted more than once. Some data
+that is specific for the device platform is also sent with the
+transaction, such as device-model, chipset architecture and OS name
+and version.</p>
+<p>There is no personal information gathered or sent, and the feature complies
+with Vewd's Privacy Statement
+(<a href="https://www.vewd.com/contract/vewd-privacy-policy/">www.vewd.com/contract/vewd-privacy-policy/</a>).</p>
+<h2 id="reporting-to-the-server">Reporting to the server</h2>
+<p>The gathered usage statistics data is uploaded to a secure Vewd server.
+The connection used to upload the data is encrypted.</p>
+<p>Statistics reports are sent to URL:</p>
+<ul>
+<li><code>https://metrics.core.cloud.vewd.com</code></li>
+</ul>
+<p>The usage-statistics reporting timing may vary slightly, but by
+default one reports will be sent every 24 hours.</p>
+<h2 id="impact-on-performance-storage-and-traffic">Impact on performance, storage, and traffic</h2>
+<h3 id="storage">Storage</h3>
+<p>Counters are stored in the <code>$BROWSER_HOME</code> directory between browser
+sessions. They are persisted in the following file:</p>
+<ul>
+<li><code>metrics.json</code></li>
+</ul>
+<p>The stored size on disk will not exceed a total of 500kB.</p>
+<h3 id="network-traffic">Network traffic</h3>
+<p>Size of data sent over the network should not exceed 1kB per report,
+usually less. If the server should be temporarily unavailable,
+resending of the data will occur to some extent.</p>
+<h3 id="performance-and-memory-consumption">Performance and memory consumption</h3>
+<p>This feature should not have a measurable impact on performance or
+memory consumption.</p>
+<h2 id="disabling-feature">Disabling feature</h2>
+<p>Disabling this usage statistics feature is not recommended. As
+mentioned above no user specific data is stored and the data gathered
+helps preserve and streamline current use cases in future releases of
+the SDK.</p>
+<p>To disable the feature, the <a href="preferences.html#statistics_service.enabled">statistics_service.enabled</a>
+preference should be used.</p>
+<p>Note that disabling the feature using the preference should remove
+all written statistics data on disk. The remaining data may be cleared
+manually by removing <code>$BROWSER_HOME/metrics.json</code>.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

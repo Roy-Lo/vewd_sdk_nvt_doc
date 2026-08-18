@@ -1,0 +1,156 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Command-line options</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Command-line options</h1>
+<p>This document describes the command-line options that are available in
+Vewd Core for runtime configuration. Please note that even though
+Chromium options are exposed, many of them are not supported and well
+tested; therefore, they might have unexpected consequences.</p>
+<h2 id="options-specific-to-vewd-core">Options specific to Vewd Core</h2>
+<p>These options are supported by Vewd Core.</p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--certificate-dir=&lt;path&gt;</code></td>
+<td>Use this flag to override the default location of the NSS database. See <a href="certificate_management.html">Certificate management</a> for more information about certificates.</td>
+</tr>
+<tr>
+<td><code>--disable-mouse-cursor</code></td>
+<td>This flag disables the mouse cursor displayed by Vewd Core.</td>
+</tr>
+<tr>
+<td><code>--enable-memory-cache</code> <a id="enable-memory-cache"></a></td>
+<td>This chooses the in-memory implementation of the HTTP cache instead of disk-based implementation. By default, the disk cache implementation is used.</td>
+</tr>
+<tr>
+<td><code>--jsplugins-dir=&lt;path&gt;</code> <a id="jsplugins-dir"></a></td>
+<td>This specifies additional directories that contain <a href="njse_howto.html">NSJE plug-ins</a> to be loaded.</td>
+</tr>
+<tr>
+<td><code>--locale=&lt;locale&gt;</code> <a id="locale"></a></td>
+<td>This specifies the locale that should be used. The default locale is "en-US".</td>
+</tr>
+<tr>
+<td><code>--browser_dir=&lt;path&gt;</code></td>
+<td>Use this command line option to override the default location of the browser_dir directory. This flag takes precedence over the <code>$BROWSER_DIR</code> environment variable, i.e. if this flag is set, the path set by <code>$BROWSER_DIR</code> will be ignored.</td>
+</tr>
+<tr>
+<td><code>--browser_home=&lt;path&gt;</code></td>
+<td>Use this command line option to override the default location of the browser_home directory. This flag takes precedence over the <code>$BROWSER_HOME</code> environment variable, i.e. if this flag is set, the path set by <code>$BROWSER_HOME</code> will be ignored.</td>
+</tr>
+<tr>
+<td><code>--user-agent=&lt;user-agent&gt;</code> <a id="user-agent"></a></td>
+<td>This specifies the user agent that should be used when sending HTTP requests. This will replace the whole user agent. The default user-agent components <strong>will not</strong> be appended to it.</td>
+</tr>
+<tr>
+<td><code>--user-agent-suffix=&lt;user-agent-suffix&gt;</code> <a id="user-agent-suffix"></a></td>
+<td>This specifies the user agent suffix to be added to default user agent string used when sending HTTP requests. This command line switch is not respected when user agent string is overridden either by --user-agent command line switch or SetPref message called for relevant OMI window.</td>
+</tr>
+<tr>
+<td><code>--inband-texttrack-backend-handling</code></td>
+<td>This flag disables internal handling of inband text-track streams. When present, UVA will attach all inband text-track's sources to backend. This overrides the default behaviour of handling inband text-tracks internally.</td>
+</tr>
+<tr>
+<td><code>--unsafely-treat-insecure-origin-as-secure=&lt;coma-separated-urls&gt;</code> <a id="unsafely-treat-insecure-origin-as-secure"></a></td>
+<td>Use this command line option to provide list of origins that should be treated as secure (like HTTPS). It can be useful for testing features like Geolocation, EME, Notifications, getUserMedia, Device motion. WARNING: The switch should be used only for testing due to security reasons.</td>
+</tr>
+<tr>
+<td><code>--disable-auto-upgrade-mixed-content</code> <a id="disable-auto-upgrade-mixed-content"></a></td>
+<td>Disables auto upgrade of mixed content requests from HTTP to HTTPS.</td>
+</tr>
+<tr>
+<td><code>--disable-cpplib-check</code></td>
+<td>Disable runtime verification of <em>libstdc++</em>.</td>
+</tr>
+<tr>
+<td><code>--disable-upgrade-handling</code> <a id="disable-upgrade-handling"></a></td>
+<td>This flag disables the Vewd Core upgrade mechanism. Check the Upgrade Handling section in <a href="tv_browser.html">TV Browser</a> documentation for details.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="options-specific-to-particular-reference-examples">Options specific to particular reference examples</h2>
+<p>The reference examples accept some additional command line options that are implemented on the integration level. Below are links to where these options are described:</p>
+<ul>
+<li><a href="simple.html#running-the-pre-built-binary">Simple Browser</a></li>
+</ul>
+<h2 id="chromium-command-line-options">Chromium command-line options</h2>
+<p>Chromium provides a vast amount of command-line options and many of them can be
+used with Vewd Core. But even though tuning of Vewd Core is possible by using those
+flags, it is not recommended nor supported for a number of reasons:</p>
+<ul>
+<li>Many of the command line flags provide experimental features which are not
+    yet considered stable. Once the feature is stable it will likely be enabled
+    by default.</li>
+<li>Some may have a serious impact on security, like <code>--disable-web-security</code>.
+    Usage of flags that reduces security is highly discouraged.</li>
+<li>Some could affect stability and performance.</li>
+<li>Chromium may remove support for the flag at any time,</li>
+</ul>
+<p>Below is a list of some of the command-line options that are currently
+available and might be useful.</p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--enable-smooth-scrolling</code></td>
+<td>This enables smooth scrolling, which provides better looking scrolling than normal, especially when using hardware acceleration.</td>
+</tr>
+<tr>
+<td><code>--enable-spatial-navigation</code></td>
+<td>This enables spatial navigation. More information about spatial navigation can be found <a href="spatial_navigation.html">here</a>.</td>
+</tr>
+<tr>
+<td><code>--enable-crash-reporter</code></td>
+<td>Enables the crash reporter. Useful for providing debug information to Vewd in case of hard-to-reproduce crashes. Enabling this flag will store crash reports on disk, do not use for production units. See <a href="generating_crash_reports.html">Generating crash reports</a> documentation.</td>
+</tr>
+<tr>
+<td><code>--force-gpu-mem-available-mb=&lt;size&gt;</code></td>
+<td>This is described in the <a href="hardware_acceleration.html#memory-control">Memory Control</a> section in the <a href="hardware_acceleration.html">Hardware acceleration</a> documentation.</td>
+</tr>
+<tr>
+<td><code>--force-gpu-mem-soft-limit-mb=&lt;size&gt;</code></td>
+<td>This is described in the <a href="hardware_acceleration.html#memory-control">Memory Control</a> section in the <a href="hardware_acceleration.html">Hardware acceleration</a> documentation.</td>
+</tr>
+<tr>
+<td><code>--disable-gpu-rasterization</code></td>
+<td>Disables use of GPU rasterization.</td>
+</tr>
+<tr>
+<td><code>--log-level=&lt;level&gt;</code></td>
+<td>This specifies the level of logging. The available levels are as follows: <ul style="margin-left: 17px"> <li>info</li> <li>warning</li> <li>error</li> <li>fatal</li> </ul> More information about how to use it can be found <a href="run.html#logging">here</a>.</td>
+</tr>
+<tr>
+<td><code>--remote-debugging-port=&lt;port&gt;</code> <a id="remote-debugging-port"></a></td>
+<td>This enables remote debugging on the specified port. More information about debugging can be found <a href="content_debug.html">here</a>.</td>
+</tr>
+</tbody>
+</table>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

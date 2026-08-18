@@ -1,0 +1,60 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Autofill feature</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Autofill feature</h1>
+<h2 id="overview">Overview</h2>
+<p><strong>Autofill</strong> is a feature which makes it possible for the browser to
+automatically fill in form fields.
+Vewd Core 4.24.3 provides the subset of autofill
+functionality known as <em>Autocomplete</em>.</p>
+<p><strong>Autocomplete</strong> functionality attempts to predict the remainder of a word that
+is being entered, for example based on words previously entered in similar form
+fields. The goal is to increase text input speed and/or accuracy.</p>
+<h2 id="autocomplete-in-vewd-core">Autocomplete in Vewd Core</h2>
+<p>Autocomplete functionality is enabled in
+OMI windows
+presenting open web content.
+When the user interacts with a form field on a web page, Vewd Core queries a
+database of previous inputs to form fields with the same name. As the user
+types, a pop-up menu appears with suggestions.
+Additionally, suggestions pre-defined by the web page author using the
+<code>&lt;datalist&gt;</code> HTML tag may be displayed.</p>
+<h2 id="using-autofill">Using autofill</h2>
+<p>Items inside the autofill popup can be navigated using directional keys
+(<code>DOWN</code> and <code>UP</code>) and selection can be confirmed with <code>ENTER</code> or <code>TAB</code> keys.
+Additionally, the virtual keyboard (and other IMEs) as well as the pointing
+device (mouse) can be used to interact with the autofill popup.</p>
+<p>Undesired suggestions can be removed from the autofill database by pressing the
+<code>DELETE</code> key on the highlighted item or clicking the
+X button next to it.</p>
+<h2 id="disabling-autofill-functionality">Disabling autofill functionality</h2>
+<p>Autofill can be disabled with the
+<a href="preferences.html#autofill.enabled">autofill.enabled</a> preference.</p>
+<h2 id="storage">Storage</h2>
+<p>Vewd Core stores the data entered by the user together with the
+corresponding form field name and the time stamp into the database located
+in <code>$BROWSER_HOME/contexts/&lt;context&gt;/Web Data</code>.</p>
+<p>Passwords are not stored in this database.</p>
+<p>The number of stored items can be limited by setting the
+<a href="preferences.html#autofill.limit">autofill.limit</a> preference to the required
+value.</p>
+<p>The database may be cleared by the integration code by sending the
+<a href="omi/classomi_1_1msg_1_1ClearWebFormsData.html">ClearWebFormsData</a> OMI message.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

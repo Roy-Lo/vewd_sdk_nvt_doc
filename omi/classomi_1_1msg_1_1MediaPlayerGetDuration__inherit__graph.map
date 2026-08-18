@@ -1,0 +1,5 @@
+<map id="omi::msg::MediaPlayerGetDuration" name="omi::msg::MediaPlayerGetDuration">
+<area shape="rect" id="node1" title="Query the duration of content loaded in a media player window. Queries given media player for current..." alt="" coords="5,155,200,196"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="46,80,159,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="18,5,187,32"/>
+</map>

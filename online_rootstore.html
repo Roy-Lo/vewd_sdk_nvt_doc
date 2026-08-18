@@ -1,0 +1,35 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Online Rootstore</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Online Rootstore</h1>
+<p>As a last resort if Vewd Core fails to verify a server certificate chain due to
+not being able to find a trusted root, Vewd Core has the Online Rootstore
+feature. Vewd Core will make contact with the Vewd Server located at
+<code>certs-store.core.cloud.vewd.com</code>. At said location an updated list of trusted
+root certificates is stored. If the server-provided root certificate is trusted
+by the Vewd Online Rootstore, Vewd Core will use that information to verify the
+chain of the web server.</p>
+<p>The Vewd Online Rootstore is updated from the Mozilla Common CA Database (CCADB)
+periodically. As the root certificate list is security critical, Vewd Core
+checks that all content downloaded from the Online Rootstore is signed by Vewd.</p>
+<p>The Online Rootstore feature enables Vewd Core to communicate with a larger set
+of web servers if the system Vewd Core runs on does not have an up to date list
+of trusted root certificates.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

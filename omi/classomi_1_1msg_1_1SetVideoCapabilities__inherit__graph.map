@@ -1,0 +1,5 @@
+<map id="omi::msg::SetVideoCapabilities" name="omi::msg::SetVideoCapabilities">
+<area shape="rect" id="node1" title="Inform OMI of the video playback capabilities of the platform. Setting video capabilities is required..." alt="" coords="5,155,232,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="62,80,175,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="34,5,203,32"/>
+</map>

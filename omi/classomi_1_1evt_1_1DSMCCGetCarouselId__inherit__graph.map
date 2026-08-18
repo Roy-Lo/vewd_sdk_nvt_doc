@@ -1,0 +1,5 @@
+<map id="omi::evt::DSMCCGetCarouselId" name="omi::evt::DSMCCGetCarouselId">
+<area shape="rect" id="node1" title="Sent by Vewd Core to request the DSM&#45;CC module for carousel_id corresponding to the given service_id ..." alt="" coords="5,155,229,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="71,80,163,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="62,5,173,32"/>
+</map>

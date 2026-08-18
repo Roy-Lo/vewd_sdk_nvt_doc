@@ -1,0 +1,142 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Security in Vewd Core</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Security in Vewd Core</h1>
+<p>This document outlines security measures in place within Vewd Core, and
+also provides guidelines for how to deploy Vewd Core securely.</p>
+<h2 id="process-separation-and-sandboxing-in-vewd-core">Process separation and sandboxing in Vewd Core</h2>
+<p>A running Vewd Core instance typically spawns multiple processes for different
+purposes. In Vewd Core, we mostly parse, handle and execute web content
+in a sandboxed child process, either Render or Utility process. These processes
+are launched and controlled by the Browser process, which is in turn the main
+process of Vewd Core.</p>
+<p>Any vulnerability in code executing within this sandboxed child process becomes
+very limited due to the process sandboxing in Chromium based browsers. Without
+combining the vulnerability with a sandbox escape vulnerability, untrusted
+malicious code can in the typical worst case cause excessive CPU/memory usage,
+or crash the process.</p>
+<p>This security model creates a multi-layered problem for an attacker, requiring
+chaining multiple vulnerabilities in order to create a full exploit.</p>
+<p>A properly setup sandbox has a small extra cost in startup time. This
+cost is considered low compared to the risks of running without a sandbox.</p>
+<h3 id="levels-of-sandboxing">Levels of sandboxing</h3>
+<p>Depending on how recent the Linux kernel version of the target platform is,
+there are up to two layers of sandbox available for sandboxed processes. These
+two layers have different responsibilities:</p>
+<ol>
+<li>Remove access to the file system, the network and to interacting with other
+   processes (for debugging or sending signals).</li>
+<li>Remove all Linux kernel system calls but a selected subset. This allows even
+   further restriction to memory allocation for example.</li>
+</ol>
+<p>Without access to the file system, network or signaling other processes -
+sandboxed processes are very limited in what they can do. The only interaction that
+a sandboxed process can have with another process, be it remote or local, comes in
+the form of native handles (pipes/file descriptors) that were opened before the
+sandbox is applied. The sandbox is applied very early in the sandboxed process
+lifespan, before any untrusted code is loaded.</p>
+<p>More on sandboxing on Linux based systems can be found within the
+<a href="https://chromium.googlesource.com/chromium/src/+/refs/heads/main/docs/linux/sandboxing.md">Chromium documentation</a>.</p>
+<h3 id="setup-sandboxing">Setup sandboxing</h3>
+<p>In case sandboxing is not properly set up, a watermark warning will be
+shown on screen to indicate an insecure environment. To get rid of the
+watermark, both <em>layer-1</em> and <em>layer-2</em> sandboxing must be working properly.</p>
+<p>The status of the sandboxing can be seen in the following console
+message when starting Vewd Core:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>[18903:18934:0804/110401.488467:865675129023:INFO:shell_browser_main_parts.cc(259)] Sandbox raw status=110 suid=0 namespace=1 pid=1 net=1 seccomp=1 tsync=1 yama=0 layer1=good layer2=good
+</code></pre></div>
+
+<h4 id="layer-1-sandbox">Layer-1 sandbox</h4>
+<p>Layer 1 sandboxing is supported by two different implementations.</p>
+<ol>
+<li>The setuid sandbox implements sandboxing with a separate binary
+   (<code>$BROWSER_DIR/chrome-sandbox</code>) executing as root as the effective
+   user by setting the setuid bit.</li>
+<li>The user namespace sandbox is based on unprivileged user namespaces
+   in the Linux kernel. It requires a kernel of version 3.10 or
+   later. This is the preferred method of <em>layer-1</em> sandboxing.</li>
+</ol>
+<p>If the kernel supports user namespaces and has been compiled with
+the needed configurations this sandbox is turned on as the default
+option. The following kernel configurations provide the support needed
+for this sandbox implementation:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code><span style="color: #388038">CONFIG_NAMESPACES</span><span style="color: #666666">=</span><span style="color: #b83838">y</span>
+<span style="color: #388038">CONFIG_USER_NS</span><span style="color: #666666">=</span><span style="color: #b83838">y</span>
+<span style="color: #388038">CONFIG_PID_NS</span><span style="color: #666666">=</span><span style="color: #b83838">y</span>
+<span style="color: #388038">CONFIG_NET_NS</span><span style="color: #666666">=</span><span style="color: #b83838">y</span>
+</code></pre></div>
+
+<p>In case the user namespace sandbox is not supported by the kernel,
+Vewd Core tries to use the setuid sandbox, provided it is correctly
+setup. The setup has been simplified by providing a helper script in
+the SDK package. This needs to be run as the <em>root</em> user.</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code><span style="color: #444444">#</span> ./setup_sandbox.sh
+</code></pre></div>
+
+<p>Setuid binaries can be a bit tricky to set up in some
+environments. Common problems if the setuid sandbox is not working
+after the setup script has been executed are:</p>
+<ul>
+<li>The mount point has the <code>nosuid</code> option set. This prevents the
+  kernel from to modify the effective user when executing setuid
+  binaries.</li>
+<li>Some file systems (for instance nfs) does not support the <code>suid</code>
+  mount option.</li>
+<li>The sandbox process needs to be able to gain new privileges which
+  means the <code>PR_SET_NO_NEW_PRIVS</code> process bit needs to be
+  <em>unset</em>. This is ensured internally in Vewd Core but since this
+  property is inherited by child processes, the binary integrating
+  with the OMI API need to keep this unset as well.</li>
+</ul>
+<h4 id="layer-2-sandbox">Layer-2 sandbox</h4>
+<p>Layer-2 sandboxing support is provided by the seccomp filter feature
+of the Linux kernel. This is enabled automatically if the kernel
+supports it (from version 3.5) and the related kernel configurations have
+been enabled:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code><span style="color: #388038">CONFIG_SECCOMP</span><span style="color: #666666">=</span><span style="color: #b83838">y</span>
+<span style="color: #388038">CONFIG_SECCOMP_FILTER</span><span style="color: #666666">=</span><span style="color: #b83838">y</span>
+</code></pre></div>
+
+<h2 id="deployment-best-practices">Deployment best practices</h2>
+<p>Vewd Core is a web browser, which can fetch, parse and execute untrusted content
+from the internet. For web browsers and even applications in general, there are
+some best practices for deployment which can improve security. These best
+practices include:</p>
+<ul>
+<li>Running Vewd Core as a non-privileged user.</li>
+<li>Use user and/or cgroup/container separation to sandbox unrelated
+  applications from one another.</li>
+<li>Make sure that file system permissions do not allow the user running
+  one application to write and/or read unrelated files.</li>
+<li>Ensure that your Vewd Core instance does not have the process
+  sandbox disabled, and that it is running on a Linux kernel which can
+  enable the process sandbox.</li>
+<li>Make sure that all web services from which Vewd Core fetches
+  resources serves content over HTTPS/TLS. This way Vewd Core can
+  validate the identity of the remote server.</li>
+<li>Make sure testing facilities such as devtools remote access or test
+  setup APIs are disabled or protected by appropriate permissions.</li>
+<li>Do not enable command line options reserved for testing that might
+  decrease the security of your browser, such as
+  <code>--disable-web-security</code>.</li>
+</ul>
+<p>In order to ensure that your deployment of Vewd Core is secure, make sure that
+these best practices are used.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Using windows</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Using windows</h1>
+<h2 id="windows-overview">Windows overview</h2>
+<p>A window represents a decoupled browser that is rendered independently to other windows.</p>
+<p>Windows are structured in a stack-like list.</p>
+<p>Windows can be of any size and contain transparent contents, being stacked above or below other windows.</p>
+<p>Each windows has three properties:</p>
+<ul>
+<li>Visibility</li>
+<li>Focus</li>
+<li>Stacking order</li>
+</ul>
+<p>The properties are decoupled such that if you, for example, change a window's Focus-state,
+the SDK will not change the window's Visibility nor change its Stacking order;
+If you also would like to <a href="omi/classomi_1_1msg_1_1StackAtTop.html">bring the window to the top of the stack</a>
+you must do that by sending a separate message.</p>
+<p>The messages used to control these properties are described in the
+<a href="omi/group__window.html#details">window API documentation</a>, alongside
+messages for creating, destroying, resizing and moving windows.</p>
+<h2 id="notes-on-focus">Notes on focus</h2>
+<p>Only one window can be <a href="omi/classomi_1_1msg_1_1Focus.html">focused</a> at the time.
+If the integration <a href="omi/classomi_1_1msg_1_1Hide.html">hides</a> a
+window that has focus, that window will keep focus until another window is
+focused. As long as the focused window is hidden, it can only receive key input messages
+that specifically target it with
+<a href="omi/classomi_1_1msg_1_1KeyInput.html#ad1f58b99be3bfdc2c07d81632d410aa7">omi::msg::KeyInput::forced_target</a>
+If the integration makes the hidden window visible again
+by <a href="omi/classomi_1_1msg_1_1Show.html">showing</a> it,
+it will once again receive any untargeted key input.</p>
+<p>While a focused window is hidden, any other visible window can be given focus.
+However, you <em>cannot</em> set focus to an (unfocused) hidden window.</p>
+<p>If the integration destroys the currently focused window, no window will be focused
+until the integration specifically focuses another window (or until the mouse does so).</p>
+<h2 id="targeted-key-input">Targeted key input</h2>
+<p>Normally, a hidden window cannot receive key input events. However, if you
+supply a specific target window as a parameter for the
+<a href="omi/classomi_1_1msg_1_1KeyInput.html">key input message</a>
+the message will bypass visibility- and focus checks and
+reach targeted window. This feature should only be used when
+you really need to send messages to a hidden, unfocused window for
+processing in a JavaScript environment or similar. It is not intended for
+directing regular key input to visible windows. As this feature
+bypasses the focus system, use this feature with caution or it may lead to
+a confusing browser behavior for the end user.</p>
+<h2 id="window-bounds">Window bounds</h2>
+<p>When specifying window bounds, please note that there are a few special
+interpretations of the size and position values in
+<a href="omi/classomi_1_1Rect.html">OMI Rects</a>.</p>
+<p>The default value for the
+bounds parameter of the <a href="omi/classomi_1_1msg_1_1CreateWindow.html">create window</a>
+message is an empty <code>Rect</code> object, meaning that it has an <code>x</code> and <code>y</code> of <code>0</code> and a
+<code>width</code> and <code>height</code> of <code>-1</code>. Vewd Core interprets
+this as a request to make the window full screen. If the screen has not yet been created or the screen's
+size is unknown, the window will automatically be made full screen once screen size
+information is available. If the screen size later changes however, the
+window will <em>not</em> be automatically resized to cover the newly resized
+screen.</p>
+<p>If the integration sends a <a href="omi/classomi_1_1msg_1_1SetBounds.html">set bounds-message</a>
+with a Rect's width and height set to <code>-1</code>, Vewd Core will only modify the position of the window, leaving the width
+and height unchanged.</p>
+<p>Note that web apps' JavaScript may request a window's bounds to change by calling
+<code>window.moveTo()</code>, <code>window.moveBy()</code>, <code>window.resizeTo()</code> or <code>window.resizeBy()</code>.
+In these cases the integration will receive a
+<a href="omi/classomi_1_1evt_1_1ScriptRequestWindowChangeBounds.html">ScriptRequestWindowChangeBounds</a>-event.
+If the integration allows the window
+to be moved or resized the integration should explicitly answer by sending a
+<a href="omi/classomi_1_1msg_1_1SetBounds.html">SetBounds</a>-message
+that includes the window's new bounds.</p>
+<h2 id="window-types">Window types</h2>
+<p>There are several types of windows available in the Core SDK. Each provides
+a different, specialized set of features:</p>
+<ul>
+<li>Regular windows &mdash; as created by the
+  <a href="omi/classomi_1_1msg_1_1CreateWindow.html">omi::msg::CreateWindow</a>
+  message &mdash; for rendering web contents as you would expect it to look
+  and function in a regular web browser.</li>
+<li>TV Store windows, used for legacy applications.</li>
+<li>BrowserUI window, used by the Open Internet Module (Vewd Browser)
+  &mdash; a full-featured browser implementation.</li>
+<li>OIPF windows, designed to run OIPF applications
+  and serve application management facilities.</li>
+<li>HbbTV windows, designed to run HbbTV applications,
+  serve application management facilities,
+  parse AIT data and handle DVB protocols.</li>
+<li>Media player windows, lightweight windows used for media
+  playback. See <a href="omi/group__media__player.html">media player documentation</a>.</li>
+</ul>
+<p><strong>Note that certain features are only available in certain window types so
+integrators need to carefully choose a window type that fits their project's requirements.</strong></p>
+<p>The type of a window can only be decided when it is created and not changed
+later.</p>
+<h2 id="more-information">More information</h2>
+<p>For more information, see the
+<a href="omi/group__window.html#details">window API documentation</a>.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

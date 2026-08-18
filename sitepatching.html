@@ -1,0 +1,88 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Site patching</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Site patching</h1>
+<p>Web designers sometimes use non-standard tools and tricks to design
+their pages and only test these in specific browsers. This may cause pages
+to break in browsers for which they have not been tested.</p>
+<p>Alternatively, some pages include fixes for bugs in older versions of
+Vewd Core. When these bugs are fixed, however, the web developer
+may not be aware of this and will keep the original fixes.</p>
+<p>Site patching helps to avoid the frustration this situation causes.</p>
+<h2 id="what-is-site-patching">What is site patching?</h2>
+<p>Browser JavaScript is a collection
+of <a href="userjs.html">User JavaScripts</a> that are developed
+and maintained by Vewd. These scripts patch web pages
+so that they are fully functional in Vewd. Additionally,
+as some techniques are often reused by web developers,
+a single patch may be applied to many web pages.</p>
+<p>The scripts are contained in the <code>browser.js</code> file,
+which is located in the BROWSER_HOME directory and is run for every web page.</p>
+<p>Warning: This file is signed, so do not attempt to modify it.
+Vewd will only accept <code>browser.js</code> files
+that have been properly signed, for security reasons.</p>
+<h2 id="how-to-use-site-patching">How to use site-patching?</h2>
+<p>Site-patching is enabled by default and cannot be turned off, as it is
+considered a security feature.</p>
+<h2 id="how-to-get-updated-versions">How to get updated versions</h2>
+<p>Note: If you are using Wget or similar software, be careful when downloading this file,
+because the server responds with different files, depending on the user agent string,
+and it may not work.</p>
+<h3 id="automatic-updates">Automatic updates</h3>
+<p>Vewd will automatically
+check if there is any updated <code>browser.js</code> file available. The
+update check will take place when Vewd Core starts before anything is loaded,
+and then once a week, in case Vewd Core has not been restarted.</p>
+<p>Whenever an update is available, Vewd will download the
+updates automatically without any notification to the
+integration. Meta data for site patching related to automatic updates
+is stored in <code>$BROWSER_HOME/sitepatching.json</code></p>
+<h2 id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 id="will-vewd-core-automatically-download-new-site-patching-updates-if-i-remove-browserjs-and-sitepatchingjson">Will Vewd Core automatically download new site-patching updates if I remove <code>browser.js</code> and <code>sitepatching.json</code> ?</h3>
+<p>Yes, Vewd Core will download a new <code>browser.js</code> when it can not read and verify
+the <code>browser.js</code> file on the system.</p>
+<h3 id="how-do-i-force-vewd-core-to-discover-site-patching-updates-for-debugging-purposes">How do I force Vewd Core to discover site-patching updates for debugging purposes?</h3>
+<p>Vewd Core uses timestamps to identify whether there are any new updates on the
+update server.  Timestamps are saved in your <code>sitepatching.json</code> and are used
+when comparing against the timestamps on the server. If they differ,
+the integration is notified that there are updates available.
+The timestamps in your <code>sitepatching.json</code> look like this:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code><span style="color: #888888">{</span>
+   <span style="color: #2838b0">&quot;update&quot;</span><span style="color: #888888">:</span> <span style="color: #888888">{</span>
+      <span style="color: #2838b0">&quot;browser_js&quot;</span><span style="color: #888888">:</span> <span style="color: #888888">{</span>
+         <span style="color: #2838b0">&quot;local&quot;</span><span style="color: #888888">:</span> <span style="color: #444444">1398757520.0</span><span style="color: #888888">,</span>
+         <span style="color: #2838b0">&quot;server&quot;</span><span style="color: #888888">:</span> <span style="color: #444444">1398757520.0</span>
+      <span style="color: #888888">},</span>
+      <span style="color: #2838b0">&quot;last_check&quot;</span><span style="color: #888888">:</span> <span style="color: #444444">1399891989.923577</span><span style="color: #888888">,</span>
+      <span style="color: #2838b0">&quot;prefs_override&quot;</span><span style="color: #888888">:</span> <span style="color: #888888">{</span>
+         <span style="color: #2838b0">&quot;local&quot;</span><span style="color: #888888">:</span> <span style="color: #444444">0.0</span><span style="color: #888888">,</span>
+         <span style="color: #2838b0">&quot;server&quot;</span><span style="color: #888888">:</span> <span style="color: #444444">0.0</span>
+      <span style="color: #888888">}</span>
+   <span style="color: #888888">}</span>
+<span style="color: #888888">}</span>
+</code></pre></div>
+
+<p>To force Vewd to discover new updates, you could change these numbers
+to something different. Note: If you have not yet downloaded any updates,
+you may notice that these settings might be missing from your
+<code>sitepatching.json</code> file,
+however an update will still be triggered, as Vewd will treat
+the missing timestamps as "zero".</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

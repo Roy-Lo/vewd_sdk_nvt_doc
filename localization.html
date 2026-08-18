@@ -1,0 +1,223 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Language support in Vewd Core</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Language support in Vewd Core</h1>
+<p>The Vewd Core SDK support multiple "locales". The extension of
+localization (translation) support varies between components and
+languages.</p>
+<p>Localization is applied on the following components:</p>
+<ul>
+<li><a href="#generic-browser-strings">Generic browser strings</a>: Web elements,
+  error/warning pages, ...</li>
+<li><a href="#the-open-internet-module">The Open Internet Module</a>: User
+  interface &mdash; menus, speed dials, etc.</li>
+<li><a href="#virtual-keyboard">Virtual keyboard</a>: Layouts and dictionaries.</li>
+<li><a href="#chromevox-screen-reader">Chromevox screen reader</a>: For example
+  strings representing HTML elements and navigation actions.</li>
+</ul>
+<h2 id="configuration">Configuration</h2>
+<p>The Vewd Core SDK's language is controlled by the <code>--locale</code> command line flag.
+<br><br>
+For partial translations, see also the related preference:
+<a href="preferences.html#intl.app_locale">intl.app_locale</a>.</p>
+<h2 id="limitations">Limitations</h2>
+<p>These areas are not translated and will always be displayed in English:</p>
+<ul>
+<li>The End User License Agreement of the Open Internet Module, seen on first startup.</li>
+<li><code>about:</code> &mdash; the built-in about-page that describes the Vewd Core version in use.</li>
+</ul>
+<p>Apps and content are localized by their server side backends and is
+not covered by this documentation.</p>
+<h2 id="available-language-support">Available language support</h2>
+<p>Many languages are packaged by default in Vewd Core SDK.
+If a language is not supported, consider removing the translation file to
+<a href="footprint_reduction.html">reduce the static footprint</a>.</p>
+<h3 id="generic-browser-strings">Generic browser strings</h3>
+<p>Chromium, the web engine, includes translations for the strings shown
+at standard HTML elements. The coverage of the language support
+may vary, but generally the languages supported by Chromium strings are
+also available in Vewd.</p>
+<p>The locales supported for generic browser strings in Vewd Core are:</p>
+<ul>
+<li>Afrikaans (af)</li>
+<li>Albanian (sq)</li>
+<li>Amharic (am)</li>
+<li>Arabic (ar)</li>
+<li>Armenian (hy)</li>
+<li>Assamese (as)</li>
+<li>Azerbaijani (az)</li>
+<li>Basque (eu)</li>
+<li>Belarusian (be)</li>
+<li>Bengali (bn)</li>
+<li>Bosnian (bs)</li>
+<li>Bulgarian (bg)</li>
+<li>Burmese (my)</li>
+<li>Catalan; Valencian (ca)</li>
+<li>Central Khmer (km)</li>
+<li>Chinese (zh-CN, zh-HK, zh-TW)</li>
+<li>Croatian (hr)</li>
+<li>Czech (cs)</li>
+<li>Danish (da)</li>
+<li>Dutch, Flemish (nl)</li>
+<li>English (en-GB, en-US)</li>
+<li>Estonian (et)</li>
+<li>Fake English (en-XA)</li>
+<li>Filipino (fil)</li>
+<li>Finnish (fi)</li>
+<li>French (fr, fr-CA)</li>
+<li>Galician (gl)</li>
+<li>Georgian (ka)</li>
+<li>German (de)</li>
+<li>Greek (el)</li>
+<li>Gujarati (gu)</li>
+<li>Hebrew (he)</li>
+<li>Hindi (hi)</li>
+<li>Hungarian (hu)</li>
+<li>Indonesian (id)</li>
+<li>Italian (it)</li>
+<li>Japanese (ja)</li>
+<li>Kannada (kn)</li>
+<li>Kazakh (kk)</li>
+<li>Kirghiz (ky)</li>
+<li>Korean (ko)</li>
+<li>Latvian (lv)</li>
+<li>Lithuanian (lt)</li>
+<li>Macedonian (mk)</li>
+<li>Malay (ms)</li>
+<li>Malayalam (ml)</li>
+<li>Marathi (mr)</li>
+<li>Mongolian (mn)</li>
+<li>Norwegian, Bokm&aring;l (nb)</li>
+<li>Oriya (or)</li>
+<li>Panjab (pa)</li>
+<li>Persian (fa)</li>
+<li>Polish (pl)</li>
+<li>Portuguese (pt-BR, pt-PT)</li>
+<li>Romanian (ro)</li>
+<li>Russian (ru)</li>
+<li>Serbian (sr)</li>
+<li>Sinhala (si)</li>
+<li>Slovak (sk)</li>
+<li>Slovenian (sl)</li>
+<li>Spanish (es, es-419)</li>
+<li>Swahili (sw)</li>
+<li>Swedish (sv)</li>
+<li>Tamil (ta)</li>
+<li>Telugu (te)</li>
+<li>Thai (th)</li>
+<li>Turkish (tr)</li>
+<li>Ukrainian (uk)</li>
+<li>Urdu (ur)</li>
+<li>Uzbek (uz)</li>
+<li>Vietnamese (vi)</li>
+<li>Zulu (zu)</li>
+</ul>
+<p>Note that language support for generic browser strings is made available "as is".
+Some specific translation strings may be missing in a language depending on the
+extent of the language support in Chromium.</p>
+<p>For additions to these, see <a href="#extensions">the extensions section</a>.</p>
+<h3 id="the-open-internet-module">The Open Internet Module</h3>
+<ul>
+<li>Afrikaans (af)</li>
+<li>Albanian (sq)</li>
+<li>Arabic (ar)</li>
+<li>Assamese (as)</li>
+<li>Bengali (bn)</li>
+<li>Bosnian (bs)</li>
+<li>Bulgarian (bg)</li>
+<li>Catalan; Valencian (ca)</li>
+<li>Chinese (zh-CN, zh-TW)</li>
+<li>Czech (cz)</li>
+<li>Danish (da)</li>
+<li>Dutch, Flemish (nl)</li>
+<li>English (en, en-GB)</li>
+<li>Estonian (et)</li>
+<li>Finnish (fi)</li>
+<li>French (fr)</li>
+<li>French (fr, fr-CA)</li>
+<li>German (de)</li>
+<li>Greek (el)</li>
+<li>Gujarati (gu)</li>
+<li>Croatian (hr)</li>
+<li>Hebrew (he)</li>
+<li>Hindi (hi)</li>
+<li>Hungarian (hu)</li>
+<li>Indonesian (id)</li>
+<li>Irish (ga)</li>
+<li>Italian (it)</li>
+<li>Japanese (ja)</li>
+<li>Kannada (kn)</li>
+<li>Kazakh (kk)</li>
+<li>Korean (ko)</li>
+<li>Latvian (lv)</li>
+<li>Lithuanian (lt)</li>
+<li>Macedonian (mk)</li>
+<li>Malay (ms)</li>
+<li>Malayalam (ml)</li>
+<li>Marathi (mr)</li>
+<li>Norwegian, Bokm&aring;l (nb)</li>
+<li>Montenegrin (sr-Latn-ME)</li>
+<li>Oriya (or)</li>
+<li>Panjab (pa)</li>
+<li>Persian (fa)</li>
+<li>Polish (pl)</li>
+<li>Portuguese (pt, pt-BR)</li>
+<li>Romanian (ro)</li>
+<li>Russian (ru)</li>
+<li>Serbian (sr)</li>
+<li>Slovak (sk)</li>
+<li>Slovenian (sl)</li>
+<li>Spanish (es, es-419)</li>
+<li>Swahili (sw)</li>
+<li>Swedish (sv)</li>
+<li>Tamil (ta)</li>
+<li>Telugu (te)</li>
+<li>Thai (th)</li>
+<li>Turkish (tr)</li>
+<li>Ukrainian (uk)</li>
+<li>Vietnamese (vi)</li>
+<li>Zulu (zu)</li>
+</ul>
+<h3 id="virtual-keyboard">Virtual Keyboard</h3>
+<p>The keyboard supports input in the following languages:</p>
+<ul>
+<li>Chinese (Mandarin)</li>
+<li>English</li>
+<li>French</li>
+<li>German</li>
+<li>Italian</li>
+<li>Polish</li>
+<li>Portuguese</li>
+<li>Spanish</li>
+</ul>
+<h3 id="chromevox-screen-reader">Chromevox screen reader</h3>
+<p>The Vewd Core SDK include a version of Google's <a href="tts.html#screen-reader">ChromeVox screen reader</a> that Vewd has adapted and tailored for use on TVs.</p>
+<p>The screen reader's output language follows the browser locale, set by the <code>--locale</code> flag. If no <code>--locale</code> flag is set, the screen reader outputs English words.</p>
+<p>One use case of the screen reader is to inform users about the HTML elements they navigate to. As an example, when a user focuses a
+<code>&lt;select&gt;</code> drop-down list, the screen reader will by default output "Combo box" (English). When running with <code>--locale="de"</code>, the screen reader will output "Kombinationsfeld".</p>
+<p>The current list of languages Google's ChromeVox supports can be
+deferred from available translations in
+<a href="https://chromium.googlesource.com/chromium/src/+/refs/heads/main/chrome/browser/resources/chromeos/accessibility/strings">the Chromium code repository</a>.
+Availability in the Vewd Core SDK needs to be confirmed.</p>
+<h2 id="extensions">Extensions</h2>
+<p>There are possibilities to extend the default language support, but
+this can be expected to come with additional cost and needs to be
+discussed with a Vewd representative on a case-to-case bases.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

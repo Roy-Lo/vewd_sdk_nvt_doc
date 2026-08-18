@@ -1,0 +1,106 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Selenium testing, using ChromeDriver</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Selenium testing, using ChromeDriver</h1>
+<p>Chromium offers a tool called ChromeDriver for the automated testing of
+web applications. ChromeDriver is an executable that acts as a bridge
+between a Chromium-based browser and the Selenium WebDriver.
+ChromeDriver is based on the DevTools protocol, so it allows testing on
+devices by using the remote debugging feature.</p>
+<h2 id="chromedriver">ChromeDriver</h2>
+<p>ChromeDriver is a standalone server that implements WebDriver's wire
+protocol for Chromium, and it is being developed by members of the
+Chromium and WebDriver teams.</p>
+<p>The ChromeDriver code is open source and lives in the Chromium
+repository. Information about how to check out the Chromium source tree
+and build ChromeDriver can be found on the <a href="https://sites.google.com/chromium.org/driver/contributing">Contributing -
+ChromeDriver</a>
+page. Binaries for ChromeDriver can be downloaded from the <a href="https://sites.google.com/chromium.org/driver/downloads">Downloads -
+ChromeDriver</a>
+page.</p>
+<p>See the following page for information about ChromeDriver:</p>
+<ul>
+<li><a href="https://sites.google.com/chromium.org/driver">ChromeDriver</a></li>
+</ul>
+<h2 id="selenium-webdriver">Selenium WebDriver</h2>
+<p>The Selenium WebDriver is a browser driver that sends commands to the
+browser and then retrieves the results. Currently, the Selenium
+WebDriver has bindings to various programming languages including
+Python, Ruby, Java, and C#.</p>
+<p>See the following pages for information about Selenium:</p>
+<ul>
+<li><a href="https://www.selenium.dev/">Selenium - Web Browser Automation</a></li>
+<li><a href="https://github.com/seleniumhq/selenium/">Selenium - Browser automation framework - Github </a></li>
+</ul>
+<h2 id="example">Example</h2>
+<p>The following step-by-step instructions describes how ChromeDriver can
+be used to run a simple Python-based Selenium test in a Vewd Core reference
+integration.</p>
+<ol>
+<li>Download or build the ChromeDriver binary. In this example, the
+    binary is expected to be called chromedriver.</li>
+<li>Make sure the Selenium Driver and the Python language bindings can
+    be found on the computer that will be used for testing. On Ubuntu,
+    this can be done by installing the python-selenium package.</li>
+<li>
+<p>Save the following test case as <code>test.py</code> and replace the <strong> &lt;IP
+    address&gt; </strong> in the test case with the IP address of the device (or
+    computer) the reference integration will run on (or the forwarding
+    host's IP):</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code><span style="color: #2838b0">from</span> <span style="color: #289870">selenium</span> <span style="color: #2838b0">import</span> webdriver
+capabilities <span style="color: #666666">=</span> <span style="color: #888888">{</span>
+  <span style="color: #b83838">&#39;goog:chromeOptions&#39;</span><span style="color: #888888">:</span> <span style="color: #888888">{</span>
+    <span style="color: #b83838">&#39;debuggerAddress&#39;</span> <span style="color: #888888">:</span> <span style="color: #b83838">&#39;&lt;IP address&gt;:9222&#39;</span>
+  <span style="color: #888888">}</span>
+<span style="color: #888888">}</span>
+driver <span style="color: #666666">=</span> webdriver<span style="color: #666666">.</span>Remote<span style="color: #888888">(</span><span style="color: #b83838">&#39;http://localhost:9515&#39;</span><span style="color: #888888">,</span> capabilities<span style="color: #888888">)</span>
+driver<span style="color: #666666">.</span>get<span style="color: #888888">(</span><span style="color: #b83838">&#39;http://google.com&#39;</span><span style="color: #888888">)</span>
+driver<span style="color: #666666">.</span>get<span style="color: #888888">(</span><span style="color: #b83838">&#39;https://www.xperi.com&#39;</span><span style="color: #888888">)</span>
+driver<span style="color: #666666">.</span>quit<span style="color: #888888">()</span>
+</code></pre></div>
+
+</li>
+<li>
+<p>Start up the ChromeDriver binary on the computer:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code><span style="color: #000080; font-weight: bold">$</span> ./chromedriver --verbose
+</code></pre></div>
+
+</li>
+<li>
+<p>Start up the Vewd reference integration like you would for <a href="content_debug.html">content
+    debugging using DevTools</a>:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code><span style="color: #000080; font-weight: bold">$</span> ./run_browser.sh simple --remote-debugging-port<span style="color: #666666">=9222</span>
+</code></pre></div>
+
+</li>
+<li>
+<p>Run the test case saved in step 3:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code><span style="color: #000080; font-weight: bold">$</span> python test.py
+</code></pre></div>
+
+</li>
+</ol>
+<p>After completing the final step, www.google.com and www.xperi.com are loaded in
+the reference integration.</p>
+<h2 id="limitations">Limitations</h2>
+<p>There is no direct interaction with the UI when running Selenium tests
+in Vewd Core, so testing of pop-up menus, dialogs, and
+switching windows is not supported.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

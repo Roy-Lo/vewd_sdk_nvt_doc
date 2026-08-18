@@ -1,0 +1,53 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Static footprint reduction</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Static footprint reduction</h1>
+<h2 id="overview">Overview</h2>
+<p>It's possible to decrease static footprint of Vewd Core by a customer.
+Some of the files are optional and they may be removed from a disk
+without any concern (reminding the fact, that features using those
+files won't work).</p>
+<p>Some of the files might have been already removed, before shipping to
+a customer.</p>
+<h2 id="removable-files">Removable files</h2>
+<!--Keep this list in sync with resources/remove_optional_files.sh-->
+<ul>
+<li><strong>browser_dir/browser_ui.pak</strong> &mdash; File responsible for the UI in
+  the BrowserUI web browser. Without it, example browser_ui won't work.
+  <a href="tv_browser.html">Details...</a></li>
+<li><strong>browser_dir/chrome_crashpad_handler</strong> &mdash; Crash handler for generating
+  minidumps. Used when running with the command line flag
+  <code>--enable-crash-reporter</code> but otherwise unused. See
+  <a href="generating_crash_reports.html">Generating crash reports</a> for usage.</li>
+<li><strong>browser_dir/chromevox.pak</strong> &mdash; File containing chromevox/TTS
+  features. Without it, TTS won't work.
+    <a href="tts.html">Details...</a></li>
+<li><strong>browser_dir/locale/*.pak</strong> &mdash; Language packages to support
+  different system languages. Unrequired languages may be
+  removed. (Default locale: "en-US")</li>
+<li><strong>browser_dir/virtual_keyboard_v2.pak</strong> &mdash; Without this file,
+  Virtual Keyboard is disabled and input method is set to OmiEvents.
+  <a href="virtual_keyboard.html">Details...</a></li>
+<li><strong>browser_dir/uva_tts_backends/pico_lang/*.bin</strong> &mdash; Voices for SVOX Pico
+  Text to Speech Backend. Unrequired voices may be removed. (Default voice:
+  "en-US")</li>
+</ul>
+<p>See <strong>remove_optional_files.sh</strong> for a convenient way of removing unrequired files.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

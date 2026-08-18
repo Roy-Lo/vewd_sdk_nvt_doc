@@ -1,0 +1,5 @@
+<map id="omi::evt::DSMCCIsSameCarousel" name="omi::evt::DSMCCIsSameCarousel">
+<area shape="rect" id="node1" title="Sent by Vewd Core to request the DSM&#45;CC module to determine whether two DVB locators represent the sa..." alt="" coords="5,155,243,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="78,80,170,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="69,5,179,32"/>
+</map>

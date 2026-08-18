@@ -1,0 +1,88 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>The Vewd Core component library</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>The Vewd Core component library</h1>
+<p>This document provides an introduction to the component library
+of Vewd Core, as well as briefly describing its
+constituent parts.</p>
+<p>The component library is a way to provide helper utilities that
+are used by the example integrations. Its a single static library,
+separate from <code>libomi</code>. The component
+library is not required to use the OMI API, but it can simplify
+some common tasks, or serve as a set of low-level reference
+solutions.</p>
+<p>Utilities available in the component library are described
+below. For more detailed documentation of each class, see the
+in-package <a href="components/namespaceomi_1_1components.html">doxygen documentation</a>.## Helpers for DirectFB</p>
+<p>This section contains descriptions of helper classes that are
+useful for DirectFB based software stacks.</p>
+<h3 id="directfb-display">DirectFB display</h3>
+<p>The <a href="components/classomi_1_1components_1_1DirectFBDisplay.html">DirectFBDisplay</a>
+class provides a simplified interface for managing the contents
+of the screen. It also allows integrations to initialize DirectFB
+input layer.</p>
+<h3 id="directfb-instance">DirectFB instance</h3>
+<p>The <a href="components/classomi_1_1components_1_1DirectFBInstance.html">DirectFBInstance</a>
+class is a simple wrapper class responsible for creating,
+maintaining and releasing an <code>IDirectFB</code> instance.</p>
+<h3 id="directfb-utilities">DirectFB utilities</h3>
+<p>This component provides a convenience function
+called <a href="components/namespaceomi_1_1components_1_1directfb__utils.html#a5069c64f9b382952848fdd7ab62d47c6">InitializeDirectFBComponents</a>.
+It simplifies DirectFB component selection for the target platform.## Input-utilities</p>
+<p>The component library provides support for a few different input
+systems. All available input system handlers implement common
+<a href="components/classomi_1_1components_1_1input_1_1InputReader.html">InputReader</a> interface. This
+makes it easy to switch between them without doing any major
+refactoring of the integration layer code. The number of available
+implementations depends on the target platform. The most common ones
+are described briefly below.</p>
+<p>All available input readers can be used directly. However, a
+more convenient solution is to pass the desired input reader
+implementation to the <a href="components/classomi_1_1components_1_1AsyncInputHelper.html">AsyncInputHelper</a>
+class. This helper handles additional complexity that is usually
+involved in input handling (threading, event aggregation and forwarding).### DirectFB input</p>
+<p>The <a href="components/classomi_1_1components_1_1input_1_1DirectFBInput.html">DirectFBInput</a>
+class supports handling of input via the DirectFB input driver.### Linux input</p>
+<p>The <a href="components/classomi_1_1components_1_1input_1_1LinuxInput.html">LinuxInput</a>
+helper abstracts Linux /dev/input  and (optionally) Linux
+Infrared Remote Control (LIRC) sub-systems. This implementation is
+often paired with OpenGL ES graphics backend used on non-x11 based
+systems.</p>
+<h2 id="miscellaneous-utilities">Miscellaneous utilities</h2>
+<p>This section contains descriptions of a group of helper
+utilities that does not fit under any of the more specific
+categories.</p>
+<h3 id="command-line-utility">Command-line utility</h3>
+<p>The <a href="components/classomi_1_1components_1_1CommandLine.html">CommandLine</a>
+class provides methods for parsing and handling command-line options.</p>
+<h3 id="integration-utilities">Integration utilities</h3>
+<p>This component provides a convenience function called
+<a href="components/namespaceomi_1_1components_1_1system__clock.html#a9ccd27865828cec5af09271a7dca17eb">VerifyClock</a>
+for setting and verifying system time and date.</p>
+<h3 id="browser-controller">Browser controller</h3>
+<p>The <a href="components/classomi_1_1components_1_1BrowserController.html">BrowserController</a>
+is a helper class for controlling the Browser instance from the
+integration. This class wraps the Browser instance and simplifies
+the initial setup and event handling. In particular, event
+handlers can be registered in a type-safe way instead of
+manually checking the event type in a <code>switch (event.type())</code>
+construct, as in
+the <a href="omi_introduction.html#notifications">basic event handling example</a>.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

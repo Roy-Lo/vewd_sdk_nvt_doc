@@ -1,0 +1,5 @@
+<map id="omi::evt::PreventDisplaySleepCancel" name="omi::evt::PreventDisplaySleepCancel">
+<area shape="rect" id="node1" title="Sent when the browser no longer wants to prevent the platform from turning off the screen." alt="" coords="5,155,188,196"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="51,80,143,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="41,5,152,32"/>
+</map>

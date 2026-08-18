@@ -1,0 +1,54 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Page Lifecycle API</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Page Lifecycle API</h1>
+<p>The page lifecycle API is a web standard that specifies how browsers
+can preserve resources by freezing and discarding a web page when
+it's unused. It defines Javascript events to inform web applications
+of such actions in order allow them to keep the user experience
+uninterrupted. The details can be looked up in the <a href="https://wicg.github.io/page-lifecycle/spec.html">online
+specification</a>.</p>
+<p>In Vewd Core, these actions and events are hooked up into the
+<a href="omi/group__suspend.html#details">Suspend/Resume</a> OMI API.
+Suspending a window will freeze the related web pages with the corresponding
+<a href="https://wicg.github.io/page-lifecycle/spec.html#dom-document-onfreeze">onfreeze</a>
+event being fired on the document object.
+Resuming a window will unfreeze the web pages and fire the
+<a href="https://wicg.github.io/page-lifecycle/spec.html#dom-document-onresume">onresume</a> event.
+Suspending and resuming the whole browser will trigger the page life
+cycle events on all windows belonging to the browser instance.</p>
+<p>These events could also be triggered via the
+<a href="https://developer.chrome.com/blog/back-forward-cache/">back/forward cache</a>
+in Chromium. This does <strong>not</strong> apply to Vewd Core which have this
+optimization disabled.</p>
+<h2 id="handling-the-events-in-applications">Handling the events in applications</h2>
+<p><a href="https://developer.chrome.com/blog/page-lifecycle-api/">This</a> blog
+post gives a good overview of how to handle these events from a web
+application.
+Note that it also includes the events from the <a href="https://html.spec.whatwg.org/multipage/interaction.html#page-visibility">Page visibility
+API</a>. Well
+behaved web applications should consider both specs to provide a good
+uninterrupted user experience.</p>
+<p>Note that the
+<a href="https://developer.chrome.com/blog/page-lifecycle-api/#state-discarded">discarded</a>
+state is <strong>not</strong> implemented in Linux Vewd Core currently. This is a possible
+future enhancement so it's recommended to consider this in your web
+application if applicable to be prepared for this being enabled.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

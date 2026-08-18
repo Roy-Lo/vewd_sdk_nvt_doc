@@ -1,0 +1,5 @@
+<map id="omi::evt::DASHSubscribeStreamEvent" name="omi::evt::DASHSubscribeStreamEvent">
+<area shape="rect" id="node1" title="Sent by Vewd Core to register the DVB&#45;DASH stream event listener." alt="" coords="5,155,236,196"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="75,80,167,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="65,5,176,32"/>
+</map>

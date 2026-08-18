@@ -1,0 +1,5 @@
+<map id="omi::msg::HideAll" name="omi::msg::HideAll">
+<area shape="rect" id="node1" title="Hides all visible windows. Windows affected by this msg can be restored with msg::RestoreAll." alt="" coords="21,155,159,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="33,80,147,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="5,5,175,32"/>
+</map>

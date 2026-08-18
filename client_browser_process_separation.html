@@ -1,0 +1,142 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Vewd Core client-browser process separation</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Vewd Core client-browser process separation</h1>
+<p>This document describes the multi process architecture of the Vewd
+SDK, with focus on the browser service based setup introduced in Vewd
+Core 4.22. The latter improves stability of Vewd Core. For general architecture,
+see <a href="architecture.html">Vewd Core Architecture</a>.</p>
+<h2 id="overview">Overview</h2>
+<p>Vewd Core is built with a multi process architecture that separates
+different parts of the browser core into distinct operating system
+processes. The browser core is made up of the browser process that
+spawns sub processes as needed for HTML renderers and other utilities
+like the network stack.</p>
+<p>There is also a process separation between the OMI API integration
+(customer integration) and the browser core, which is the focus
+of this document. The client process contains the OMI integration and the OMI
+API frontend exposed by the OMI library (libomi.so). The browser
+process contains the browser service together with backend
+integrations, for instance media backends via <a href="uva.html">UVA</a>, <a href="njse_about.html">Native
+Javascript Extensions (NJSE)</a> and <a href="opengl_rendering.html">GFX
+backend</a>.</p>
+<p>In this document, the terms <em>multi process</em> and <em>single process</em>
+refers to the client-browser separation unless otherwise stated.</p>
+<h3 id="_1"><a name="figure_1"></a></h3>
+<p align="center"><img alt="Multi process architecture" src="service_architecture.svg" /> <br>
+<strong>Figure 1:</strong> Multi process architecture. Blue boxes are Vewd Core
+API integrations.</p>
+<p>The client-browser separation has several benefits for the integration
+with Vewd Core.</p>
+<ul>
+<li>The <em>dependencies</em> are separated. For instance, different versions
+  of the same library can be used in the client and browser.</li>
+<li>The browser and client operate in <em>separate memory spaces</em> which
+  means that they can use different malloc implementations, memory
+  tracking and memory policies etc.</li>
+<li>The <em>lifetime</em> of the client and browser is loosely coupled
+  and allows for more flexible lifetime management.</li>
+</ul>
+<p>The communication between the processes is done with inter process
+communication (IPC). Both the client and browser need to run on the same host.</p>
+<h3 id="memory-management">Memory management</h3>
+<p>The browser service is employing a memory limit described in the
+<a href="memory_control.html">memory control</a> section. The controller is
+restricted to the browser process and its sub processes (renderers and
+utilities) while client memory is allocated outside the browser memory
+budget. This is different from the <em>single process</em> setup that was used
+in pre-4.22 versions of the Vewd Core, where the client and browser
+core lived in the same process and client memory was also accounted
+for.</p>
+<h3 id="stability">Stability</h3>
+<p>Browser crashes are rare but could happen, for instance because of a
+malfunctioning driver on the platform. The architecture described here
+will allow the Vewd Core browser service to go away while keeping the
+client running. The default behavior triggers shutdown of the client
+process if the browser process exits prematurely for backwards
+compatibility reasons but this is configurable when starting the
+service. See <a href="omi_introduction.html#handling-browser-service-fatal-errors">OMI
+introduction</a>
+for details.</p>
+<h2 id="browser-as-a-service">Browser as a service</h2>
+<p>The multi process architecture is mostly transparent to the OMI API
+integration. The integration links with OMI library and whether the
+browser resides in a separate process or not can in many cases be
+viewed as an internal implementation detail of Vewd Core. However, to
+take full advantage of the architecture, it is recommended to consider
+this internal setup in the integration. Below are the recommended way
+of running Vewd Core as a browser service:</p>
+<ol>
+<li>Start the browser early. Having the browser service running and
+   initialized allows for faster startup times of apps and windows.</li>
+<li>Start and stop OMI windows and apps on demand. Only have the apps
+   running that are in use to preserve memory.</li>
+<li>Use <a href="omi/group__suspend.html">suspend</a> functionality to put
+   browser service in hibernating mode when not in use, in order to
+   preserve platform resources. It is faster to resume a suspended
+   browser compared to starting it from scratch.</li>
+</ol>
+<p>These are rules of thumb that should be used as a starting point. Some
+use cases need other setups, depending on the requirements and
+resources available on the platform. For instance, it can be
+better to keep an app running in the background if switching to it
+needs to be instant or state must be preserved.</p>
+<h2 id="integrating-with-the-multi-process-architecture">Integrating with the multi process architecture</h2>
+<p>Integrating with the different Vewd Core API:s in the <em>multi process</em>
+architecture is not different from integrating in a <em>single process</em>
+setup.</p>
+<p>However, because of the client/browser separation, plugin and backend
+integrations that run in different processes can't communicate freely
+in a shared memory space and IPC has to be used instead. Such
+communication channels have to be setup outside of Vewd Core.  As can
+be seen in <a href="#figure_1">figure 1</a>, this includes backends or native
+Javascript extensions (see below) interfacing with OMI integration
+code.</p>
+<h3 id="native-javascript-extensions">Native Javascript Extensions</h3>
+<p>NJSE plugins can not make direct calls into the OMI integration
+code. If such a connection is needed, we recommend replacing a plugin
+solution with a <a href="platform_messages.html">platform messages</a>
+based solution if appropriate.</p>
+<h3 id="sharing-of-native-handles">Sharing of native handles</h3>
+<p>A use case that can't be solved with IPC is sharing of native
+handles between the client and browser processes. Examples of this
+can be GFX handles or other hardware handles that are used in
+both backends and OMI integration.</p>
+<p>If such usage is desired, reconsider if this is really needed. Many
+platforms support multi process access to the hardware but may need
+specific set up. If the system is too restricted to support this in
+multiple processes, contact your Vewd representative for discussing
+alternative solutions.</p>
+<h2 id="the-browser-service-demo">The browser service demo</h2>
+<p>A new reference integration has been added to demonstrate how the
+browser service can be utilized to optimize system memory footprint
+and improve stability of a Vewd application when running in a
+multi-application environment. For more information, see the <code>--help</code>
+option:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>./run_browser.sh browser_service_demo -h
+</code></pre></div>
+
+<p>The source code, with in-line comments, is available in
+<a href="../src/browser_service_demo/">src/browser_service_demo/</a>.</p>
+<p>Example of output when using the <a href="memory_control.html#in-package-sysmem_monitor-tool">Vewd sysmem_monitor
+tool</a> to profile
+system memory footprint while running the demo:
+<a href="sysmem_profile.png"><img alt="" src="sysmem_profile.png" style="width:100%" /></a></p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

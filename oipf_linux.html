@@ -1,0 +1,121 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Vewd Open IPTV Forum (OIPF)</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Vewd Open IPTV Forum (OIPF)</h1>
+<p>OIPF feature is based on the
+version 2.3 of the <a href="https://oipf.tv/docs/OIPF-T1-R2_Specification-Volume-5-Declarative-Application-Environment-v2_3-2014-01-24.pdf">DAE specification</a>.
+It uses two points of integration with the platform, the OMI API and the UVA
+backend API, which are C++ interfaces. The OMI API is fully message-driven.
+It is used for instantiating and controlling the browser. What Vewd Core sends to the
+integration is called events, while, for opposite direction, messages are sent.
+This is contrary to the UVA backend API, which is exposed in the form of
+C++ abstract interfaces that must be implemented by integrators
+(it is for hardware integration). The OMI API is used for:</p>
+<ul>
+<li>Window management, including OIPF window management.</li>
+<li>Input handling.</li>
+<li>OIPF Applications management.</li>
+<li>Receiving status related to the lifecycle of OIPF applications.</li>
+</ul>
+<p>The UVA API is used for:</p>
+<ul>
+<li>Integrating a media player.</li>
+<li>Integrating DRM.</li>
+<li>Integrating OIPF DAE interfaces with the platform (OOIF-UVA backends), with
+  exception of: <code>ApplicationManager</code>, <code>Application</code>,
+  <code>ApplicationPrivateData</code> and <code>KeySet</code>, each of which is implemented
+  inside the Vewd browser and exposed via the OMI API.</li>
+</ul>
+<p>The OMI API is based on a 'Window' concept, where the driving program
+can instantiate a window and give it a certain type like: Open Browsing, HbbTV,
+TVStore etc. Such windows are called OMI windows. So, there is also
+a predefined OMI window where the OIPF integration can be fired.
+It is called <code>OIPFWindow</code>, which can be instantiated by sending a
+<code>CreateOIPFWindow</code> message from the calling program. Every OIPF application
+is hosted within this <code>OIPFWindow</code>, which manages the applications tree.
+Remaining part of DAE API is handled by <a href="uva.html">UVA</a>.</p>
+<h2 id="oipf-vs-hbbtv-and-other-tv-specifications">OIPF vs. HbbTV and other TV specifications</h2>
+<p>Each TV standard that is based on the DAE specification has a dedicated OMI
+window, with a different set of features (the OMI API may vary); however, the
+UVA backend API is designed in a generic way. This means integrators do not
+need to implement separate UVA backends for each TV standard. UVA contains
+one set of methods common to all video standard implementations, and some
+methods specific to each supported standard. The mandatory integration
+requirements for given TV specs are clearly stated in the API documentation.</p>
+<h2 id="limitations-of-the-supported-oipf-applications">Limitations of the supported OIPF applications</h2>
+<p>Vewd supports only Broadcast - Independent applications loaded directly
+using URLs. It is impossible to use XML AITs and binary AITs in the OIPF window.</p>
+<h2 id="extensibility">Extensibility</h2>
+<p>The OIPF solution is delivered as an internal component of Vewd
+Core. This means that integrators are not able to modify the OIPF API
+without Vewd's support. However, there is still a possibility to add
+new DAE APIs in a separate jsplugin, provided it does not affect the
+existing ones.</p>
+<h2 id="supported-oipf-dae-interfaces">Supported OIPF DAE interfaces</h2>
+<p>The list below might be changed during development process and may look
+different in the next Vewd Core releases.</p>
+<ul>
+<li>ObjectFactory: limited to creation of only supported DAE interfaces.</li>
+<li>ApplicationManager: with exclusion of the widgets API.</li>
+<li>Application</li>
+<li>ApplicationCollection</li>
+<li>ApplicationPrivateData: with exclusion of the wake up
+  and the free memory API.</li>
+<li>Keyset</li>
+<li>Configuration</li>
+<li>LocalSystem</li>
+<li>NetworkInterface</li>
+<li>AVOutput</li>
+<li>Tuner</li>
+<li>SignalInfo</li>
+<li>LNBInfo</li>
+<li>DownloadTrigger</li>
+<li>DownloadManager</li>
+<li>Download</li>
+<li>DownloadCollection</li>
+<li>DRMControlInformation</li>
+<li>DrmAgent</li>
+<li>GatewayInfo</li>
+<li>ParentalControlManager</li>
+<li>ParentalRatingScheme</li>
+<li>ParentalRatingSchemeCollection</li>
+<li>ParentalRating</li>
+<li>RecordingScheduler</li>
+<li>ScheduledRecording</li>
+<li>ScheduledRecordingCollection</li>
+<li>Recording</li>
+<li>RecordingCollection</li>
+<li>Bookmark</li>
+<li>BookmarkCollection</li>
+<li>SearchManager</li>
+<li>MetadataSearch</li>
+<li>Query</li>
+<li>SearchResults</li>
+<li>VideoBroadcast</li>
+<li>Channel</li>
+<li>ChannelList</li>
+<li>ChannelConfig</li>
+<li>FavouriteList</li>
+<li>FavouriteListCollection</li>
+<li>Programme</li>
+<li>ProgrammeCollection</li>
+<li>A/V Control (VideoOnDemand)</li>
+</ul>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

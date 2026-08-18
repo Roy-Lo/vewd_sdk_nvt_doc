@@ -1,0 +1,5 @@
+<map id="omi::msg::ClearCookies" name="omi::msg::ClearCookies">
+<area shape="rect" id="node1" title="Clear all cookies in all browser contexts." alt="" coords="5,155,183,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="37,80,151,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="9,5,179,32"/>
+</map>

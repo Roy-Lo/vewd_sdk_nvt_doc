@@ -1,0 +1,5 @@
+<map id="omi::msg::GrantScarceDrmResources" name="omi::msg::GrantScarceDrmResources">
+<area shape="rect" id="node1" title="Grant access to scarce DRM resources. After this call, the Vewd browser will be granted access to any..." alt="" coords="5,155,204,196"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="48,80,161,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="20,5,189,32"/>
+</map>

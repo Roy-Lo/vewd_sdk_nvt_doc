@@ -1,0 +1,258 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Platform-specific issues</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+
+</head>
+
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+  <h1>Platform-specific issues</h1>
+  <p>
+    The intent of this document is to describe issues that have been identified
+    on some specific platforms, and how to apply workarounds, where possible.
+  </p>
+
+  <h2>Broadcom (all devices)</h2>
+  <ul>
+    <li>
+      <strong>AVC 5.1 support</strong><br/>
+      In order to support AVC 5.1 profile, the Nexus platform must be initialized with proper configuration.<br/><br/>
+      <strong>Multi-process Nexus</strong><br/>
+      If the platform supports multi-process, then the master process initializes Nexus and it must enable
+      AVC 5.1. If nxserver is used as the master process, the command line option "-avc51" should be used:
+      <pre class="code">
+./nxserver -avc51</pre>
+      The reference media backend implementation for multi-process platforms supports AVC 5.1, and if
+      the master process did not initialize AVC 5.1 support in the Nexus platform, the media backend will log
+      a warning, but will play correctly content that does not use this profile.<br/><br/>
+    </li>
+    <li>
+      <strong>SD output is by default on, increasing memory usage and degrading performance</strong><br/>
+      To switch the SD output off, nxserver should be run with the following argument:
+      <pre class="code">
+./nxserver -sd off</pre>
+    </li>
+    <li>
+      <strong>MPC backend : secure video is by default only used with DRM-enabled contents</strong><br/>
+      If nxserver was configured to have only secure video memory, this will prevent non-DRM playback from working at all.</br>
+      To configure MPC backend to always use secure video memory, export environment variable:
+      <pre class="code">
+LLD_USE_SVP_IF_NO_DRM=1</pre>
+    </li>
+    <li>
+      <strong>MPC backend : playing video through GFX textures does not work in secure-only mode</strong><br/>
+      When nxserver is configured to have only secure video memory, playback with texture mode will fail.<br/>
+      This is caused by inability to copy decoded video to non-secure GFX textures.<br/>
+      Broadcom advises to change video heap security mode in runtime, to allow non-secure video playback for use in texture mode.<br/>
+      For this approach to work, media backend needs several configuration environment variables:
+      <pre class="code">
+LLD_USE_SVP_IF_NO_DRM=0
+LLD_USE_SVP_IF_TEXTURE_MODE=0
+LLD_CHANGE_SECURE_HEAP_STATUS_TO_SECURE=1
+LLD_CHANGE_SECURE_HEAP_STATUS_IF_NO_DRM=0
+LLD_CHANGE_SECURE_HEAP_STATUS_IF_TEXTURE_MODE=1</pre>
+      This setting will dyamically switch Nexus video picture heap to/from secure mode depending on use case.<br/>
+      To make this possible, nxserver needs to be run in a mode that allows such secure mode switching in runtime. Add nxserver option:
+      <pre class="code">
+-svp_urr</pre>
+      Also, all NxClient_Join calls needs to be done in eVerified mode.<br/>
+      Known limitation in nxserver : nxserver only allows changing heap type when all video decoders are closed.
+      But nxserver closes video decoder after some delay (about 600 ms) from when media player requested it.
+      Due to that, changing heap security mode can fail if two playback with different security mode are ttempted in rapid succession.
+      Current workaround in media backend is to retry the heap status change several times with 100ms delay (and only after 1s of failures report an error).<br/>
+      Id: 46453.
+      <br/><br/>
+    </li>
+    <li>
+      <strong>Video textures performance might be too low for smooth playback.</strong><br/>
+      Broadcom advises to switch video texture format to NEXUS_PixelFormat_eUIF_R8_G8_B8_A8.<br/>
+      This can be activated in SDK compile time. Also, can be activated in runtime, by exporting env:
+      <pre class="code">
+NEXUS_TEXTURE_PIXEL_FORMAT_UIF=1</pre>
+      Id: 47034.
+      <br/><br/>
+    </li>
+    <li>
+      <strong>Widevine backend : Refsw 17.3 : CDM 3.2 is modified to disable provider ID in provisioning request</strong><br/>
+      OEMCrypto 12 has hardcoded keybox provisioning method.<br/>
+      CDM 3.2 configuration requires certificates for provisioning (keybox will not be used) as well as provider ID.<br/>
+      CDM falls back to cert.bin file provisioning, because of CDM configuration it cannot be completed due to the lack of Provider ID.<br/>
+      <br/>
+      This makes it necessary to use setServiceCertificate CDM API beforehand to establish provider ID regardless of privacy mode setting.<br/>
+      Provider ID requirement can be brought back with environment variable:
+      <pre class="code">
+CUSTOM_WIDEVINE_CDM_USE_PROVIDER_ID_IN_PROVISIONING_REQUEST=1</pre>
+      Id: 47246.
+      <br/><br/>
+    </li>
+    <li>
+      <strong>AVC codec profile 5.2 fail to play</strong><br/>
+      Broadcom decoder firmware fails to decode such contents. It also fails to report that the content is unsupported.
+      The visual result is lack of video playback. No workaround for this issue is known. Id: 35271.
+      <br/><br/>
+    </li>
+    <li>
+      <strong>Some e-ac3 contents fail to produce any sound</strong><br/>
+      This is a Broadcom decoder firmware limitation. No workaround for this issue is known. Id: 33200.
+      <br/><br/>
+    </li>
+    <li>
+      <strong>Default framebuffer size is 720p. It is limiting factor for OSD graphics quality</strong><br/>
+      By default nxserver configures graphics and HDMI output as follows:
+      <pre class="code">
+Framebuffer: 1280x720
+HDMI output: depends on TV EDID info. Usually FullHD.</pre>
+      So the quality of OSD graphics is limited by the size of framebuffer (1280x720) and then it is upscaled to FullHD
+      (FullHD Video is displayed without loss of quality as it uses other memory heaps dedicated for video decoding).<br/>
+      To get the best OSD graphics quality on e.g. BCM7252s you can kill nxserver and run it with the following set of parameters:
+      <pre class="code">
+/usr/local/bin/nxserver/nxserver -fbsize 1920,1080 -display_format 3840x2160p60</pre>
+      This will set:
+      <pre class="code">
+Framebuffer: 1920x1080
+HDMI output: 4K @ 60HZ (be sure your TV supports it)</pre>
+      and then run:
+      <pre class="code">
+BROWSER_EGL_SCREEN_SIZE="1920x1080" ./run_browser.sh simple -u example.com --show-fps-counter</pre>
+      It will result in FullHD OSD upscaled to 4K on HDMI output.<br/>
+      BCM7252s doesn't support framebuffers larger than 1920x1080, so no point in setting BROWSER_EGL_SCREEN_SIZE="3840x2160".
+      It works slower, consumes much more memory for OpenGL surfaces and if anything it looks worse compared to 1920x1080 EGL window.
+      <br/><br/>
+    </li>
+    <li>
+      <strong>Setting optimal graphics memory size</strong><br/>
+      Let's take the example of BCM7252s with 2GB RAM.<br/>
+      After Linux initialization and nxserver startup (with default settings) there is ~930MB system memory available
+      ( for malloc). The rest is reserved by nxserver for Nexus memory partitions (heaps). It can be viewed by:
+      <pre class="code">
+cat /proc/brcm/core
+Core:
+heap offset memc size MB vaddr used peak mapping
+0 0x010000000 0 0x8e00000 142 0xd1418000 31% 33% DRIVER APP
+3 0x019000000 0 0x7000000 112 0x08e01000 46% 46% SECURE
+4 0x020000000 0 0xf001000 240 0x00000000 83% 83% MANAGED NOT_MAPPED
+5 0x080000000 1 0x106c4000 262 0x00000000 99% 99% MANAGED NOT_MAPPED
+6 0x0906c4000 1 0x10000000 256 0x0fe01000 4% 4% APP
+7 0x0a06c4000 1 0x400000 4 0xda219000 0% 0% DRIVER APP MANAGED
+9 0x0a0ac4000 1 0x4000000 64 0x00000000 0% 0% MANAGED HIGH_MEMORY ONDEMAND_MAPPED
+memory blocks: Allocated:0(0) Relocatable:0(0)</pre>
+      The heap for graphics (frame buffer, EGL, Open GL surfaces) is heap #6, 256MB in size.
+      If you don't want to change the size and layout of other Nexus memory heaps, the max graphics heap size is 694MB.
+      This is a limitation due to the fact that other memory heaps on memory controller 1 occupy 330MB and each memory
+      controller is limited to 1024MB (there are 2 RAM modules on this box, 1024MB each).<br/>
+      The other limitation is that when the system memory goes down to around 120MB the linux starts to swap very aggresively and
+      becomes totaly unresponsive, so be carefull not to allocate too much memory for graphics. It seems that around 400MB
+      for graphics might be a good tradeoff.
+      <pre class="code">
+/usr/local/bin/nxserver/nxserver -heap gfx,400M</pre>
+      Just look at current memory usage in
+      <pre class="code">
+/proc/brcm/core</pre>
+      and
+      <pre class="code">
+/proc/meminfo</pre>
+      to find the best balance between the system and graphics memory.
+      <br/><br/>
+    </li>
+    <li>
+      <strong>CBCS decryption is very fragile with samples over 64kB</strong><br/>
+      Due to need for PES-size fragmentation for nexus video decoder, CBCS subsample decryption parameters cannot be passed normally
+      to DRM decryption layer (e.g. Widevine CDM).<br/>
+      Current solution relies on Broadcom's oemcrypto implementation detail, which gurantees that all subsamples are handled
+      as one decryption operation when Cdm::decrypt(last=true) is called. (This is not a standard behavior for CBCS mode.)<br/>
+      This was verified to work on RefSw up to 19.2.1, and Widevine 14.2.<br>
+      Id: 51978.
+      <br/><br/>
+    </li>
+    <li>
+      <strong>CBCS subsample decryption is very slow</strong><br/>
+      This has been identified as a problem in vendor's oemcrypto layer, checked and confirmed for oemcrypto up to 14
+      and RefSw up to 19.2.1.<br/>
+      The decryption is particularly slow when CBCS patterns are in use.<br/>
+      There is no known solution for this problem.<br/>
+      Id: 49714.
+      <br/><br/>
+    </li>
+    <li>
+      <strong>Audio is silent in slow/fast playback when using MS12 audio driver.</strong><br/>
+      Broadcom advises to explicitly disable MS12 driver when running an application that expects audio to have correct sound
+      in such scenario.<br/>
+      In order to force MS12 driver to be automatically disabled when starting playback, export:
+      <pre class="code">
+        BCM_NEXUS_FORCE_ENABLE_MS12_AUDIO=0</pre>
+      In order to force MS12 driver to be automatically enabled when starting playback, export:
+      <pre class="code">
+        BCM_NEXUS_FORCE_ENABLE_MS12_AUDIO=1</pre>
+      After playback is done, MS12 setting can be automatically restored, when exported:
+      <pre class="code">
+        BCM_NEXUS_RESTORE_MS12_AFTER_PLAYBACK=1</pre>
+      By deafult, no change to the settings are done, and the setting is not restored after playback.<br/>
+      Id: 50573.
+      <br/><br/>
+    </li>
+    <li>
+      <strong>Pausing audio playback when ms12 driver is enabled may cause audio driver crash.</strong><br/>
+      This was observed on RefSw 20.1, when "-ms12" option was given to nxserver.<br/>
+      The media player is working around this issue by always pausing audio decoder before pausing playback.
+      But this workaround has a very low probability of failing to prevent the driver crash.</br>
+      Broadcom has provided a hotfix in the drivers for this issue, but it might not be available
+      in default RefSw sources until later RefSw versions.<br/>
+      Id: 55324
+    </li>
+  </ul>
+
+  <h2>MStar (msd6886)</h2>
+  <ul>
+    <li>
+      <strong>Playback cannot be started with less than 7 video frames</strong><br/>
+      When seeking to a position where there is less than 7 video frames left to play/display
+      the platform decoder will not start playback (indefinitely waiting for more video frame).<br/>
+      This has been identified as a platform driver limitation, and reported to the platform vendor<br/>
+      Id: MTK-97
+      <br/><br/>
+    </li>
+    <li>
+      <strong>Choosing AC4 preselection_id works only when track is being changed.</strong><br/>
+      Selection does not work when starting playback. This is a platform API limitation.<br/>
+      Id: 55279
+    </li>
+  </ul>
+
+  <h2>Novatek NT72691</h2>
+  <ul>
+    <li>
+      <strong>Choosing AC4 preselection_id only works after first audio frame is already decoded.</strong><br/>
+      This is a platform API limitation, with no known workaround.<br/>
+      Id: 55272
+    </li>
+  </ul>
+
+  <h2>All platforms supporting MPC media backend</h2>
+  <ul>
+    <li>
+      <strong>Negative playback rates are not implemented.</strong>
+    </li>
+    <li>
+      <strong>Playback will immediately jump to first available audio/video timestamp if requested playback from earlier position</strong><br/>
+      If playback is requested to start/seek to position X, but first available audio and video frames have higher timestamps (e.g. X+N),
+      then playback will immediately jump to first available audio/video timestamp.<br/>
+      Previously, on some platforms, playback was waiting to reach first a/v timestamp, explicitly waiting N seconds before showing/playing anything.<br/>
+      Id: 49304.
+    </li>
+  </ul>
+
+  <p id="footer">
+    <a href="index.html">Return to the Documentation index</a>.<br/>
+    © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+  </p>
+
+</div>
+</body>
+</html>

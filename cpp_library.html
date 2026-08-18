@@ -1,0 +1,142 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>C++ standard library</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>C++ standard library</h1>
+<p>Vewd Core packages are built with a hybrid toolchain solution based on
+Clang and GCC. The chromium code base is not GCC compatible and
+requires C++20 support which forces <em>libomi.so</em> to be built with Clang
+and a <em>libstdc++</em> library compatible with C++20. Vewd Core supports
+older GCC toolchains and integration code can be built with GCC
+toolchains without C++20 support if the platform requires it.</p>
+<p>To use an older toolchain, some further requirements are needed to get an
+overall compatible system, both at build time and runtime. GCC 5.1
+introduced
+<a href="https://en.wikipedia.org/wiki/Application_binary_interface">ABI</a>
+incompatible changes in the <em>libstdc++</em> library which complicates Vewd
+Core integrations with older toolchains a bit.
+This page describes the details of these requirements and how to do the
+setup for different versions of platform GCC toolchains.</p>
+<p><strong>The recommended solution is to use a system toolchain on the target
+platform that is compatible with C++20.</strong> Note that this will
+still be a hybrid build but the same <em>libstdc++</em> will be used, both in
+libraries and example integrations. If this is not possible, the
+details below should help with the setup.</p>
+<h2 id="c-requirements-of-vewd-core-libraries">C++ requirements of Vewd Core libraries</h2>
+<p><code>libomi.so</code> and other libraries that comes with the Vewd Core packages
+must use a <code>libstdc++.so.6</code> library of version <strong>6.0.29</strong> (released in
+GCC 11.1.0) or later during <strong>runtime</strong>.</p>
+<h2 id="building">Building</h2>
+<h3 id="compatible-toolchains">Compatible toolchains</h3>
+<p>As stated above, the recommended setup is to use a system wide
+C++20 compatible toolchain on the target platform. Building Vewd Core
+with such a toolchain will result in an overall compatible system.</p>
+<h3 id="using-older-toolchains">Using older toolchains</h3>
+<p>It is also possible to use an older GCC toolchain for code integrating
+against Vewd Core, as long as <code>libomi.so</code> and other libraries that ships
+with Vewd Core use a compatible <code>libstdc++.so.6</code> during runtime.</p>
+<p>This section covers the case where Vewd Core libraries are built with
+one version of the <em>libstdc++</em> library and the integration is built
+with another <em>libstdc++</em> library that is in some way incompatible
+with the requirements of the Vewd Core libraries.</p>
+<p>For <strong>GCC 5.1.0</strong> and later no extra steps are required for ABI
+compatibility.</p>
+<p>Vewd Core 4.24.0 and newer no longer support pre-GCC 5.1 toolchains.
+All libraries that Vewd provides require cxx11 ABI support in the
+target toolchain.</p>
+<p>Read more
+<a href="https://developers.redhat.com/blog/2015/02/05/gcc5-and-the-c11-abi/">here</a>
+about the GCC 5 ABI.</p>
+<h4 id="linking">Linking</h4>
+<p>Because <code>libomi.so</code> internally depends on the <em>libstdc++</em> <em>6.0.29</em>
+library that shipped with GCC 11.1.0, it is usually not possible to have
+the linker check for unresolved symbols in depending shared libraries at
+link time if you are using an older <em>libstdc++</em>. Doing that may cause
+linker errors because some symbols needed by <code>libomi.so</code> is not
+satisfied by the <em>libstdc++</em> library used at link time.</p>
+<p>The default behavior depends on the linker. The following flags related to
+the gold and bfd linker can be used to force ignoring of shared library
+dependencies:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>--unresolved-symbols=ignore-in-shared-libs
+--allow-shlib-undefined
+</code></pre></div>
+
+<p>Consult your linker manual for more information.</p>
+<h2 id="running">Running</h2>
+<p>The runtime requirement of Vewd Core is that a compatible
+<code>libstdc++.so.6</code> library is used by the binary that integrates with Vewd
+Core. Note that the runtime requirements are more strict than the build
+time requirements. At runtime C++20 support is required.</p>
+<h3 id="system-wide-compatible-c-library">System wide compatible C++ library</h3>
+<p>If the system wide <code>libstdc++.so.6</code> is compatible, everything should
+work fine and nothing needs to be done. This is the recommended setup
+since it eliminates linking the wrong c++ library as source for errors.</p>
+<h3 id="local-compatible-c-library">Local compatible C++ library</h3>
+<p>This Vewd Core package contains the <em>libstdc++</em> library that was used
+to build the package, in the <code>std-c++-libs</code> directory. This library can
+be used at runtime to satisfy the requirements of Vewd Core.  The
+<code>run_browser.sh</code> script will ask for permission to use this library
+by adding it to the <code>LD_LIBRARY_PATH</code> environment variable.  It is
+important to understand and agree to the corresponding license, the
+<a href="https://gcc.gnu.org/onlinedocs/libstdc++/manual/license.html">GNU General Public License version 3, with version 3.1 of the GCC Runtime
+Library Exception</a>.
+The final setup on the target device may differ.</p>
+<p>It is important to make sure that the intended <em>libstdc++</em> library
+is picked up by the binary. To ensure that this will happen, the
+following setup for the final binary is recommended:</p>
+<ul>
+<li>It does not have an <code>DT_RPATH</code> elf field that points to a location where
+  an incorrect <code>libstdc++.so.6</code> can be picked up.</li>
+<li>It has a <code>DT_NEEDED</code> elf field for <code>libstdc++.so.6</code>.</li>
+</ul>
+<p>Then the <code>libstc++.so.6</code> in the directory pointed to by
+<code>LD_LIBRARY_PATH</code> should be picked up and handle all the C++ symbols.</p>
+<p>To check the requirements use the <code>readelf</code> command on the linked binary:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>readelf -d path/to/binary | grep <span style="color: #BA2121">&#39;RPATH\|NEEDED&#39;</span>
+</code></pre></div>
+
+<p>Usually, the toolchain includes the dependency on <code>libstdc++.so.6</code>
+automatically if any code from the library is used in the binary. If
+that is not the case, it's possible to add the required <code>DT_NEEDED</code>
+field manually by using the tool
+<a href="https://github.com/NixOS/patchelf">patchelf</a> of version 0.9 or later.</p>
+<p>Vewd Core implement runtime checks that verifies that the minimum
+required version of <em>libstdc++</em> is satisfied. The process is terminated
+with an error message if the required version is less than the
+expected. The check can be overridden with the
+<code>--disable-cpplib-check</code> command line flag.</p>
+<h2 id="actions-per-toolchain-version">Actions per toolchain version</h2>
+<p>This section contains short versions of actions needed to be taken,
+depending on platform GCC toolchain version.</p>
+<h3 id="gcc-older-than-111">GCC older than 11.1</h3>
+<ul>
+<li>At runtime, use the Vewd Core package version of <code>libstdc++.so.6</code>.</li>
+</ul>
+<h3 id="gcc-111-and-later">GCC 11.1 and later</h3>
+<ul>
+<li>At runtime, use the system <code>libstdc++.so.6</code>.</li>
+</ul>
+<h2 id="external-links">External links</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Application_binary_interface">Application binary interface at Wikipedia</a></li>
+<li><a href="https://gcc.gnu.org/onlinedocs/libstdc++/manual/using_dual_abi.html">libstdc++ manual about using dual ABI</a></li>
+<li><a href="https://developers.redhat.com/blog/2015/02/05/gcc5-and-the-c11-abi/">GCC5 and the C++11 ABI blog post</a></li>
+<li><a href="https://github.com/NixOS/patchelf">patchelf</a></li>
+</ul>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

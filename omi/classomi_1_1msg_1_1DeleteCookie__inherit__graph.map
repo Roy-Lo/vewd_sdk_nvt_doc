@@ -1,0 +1,5 @@
+<map id="omi::msg::DeleteCookie" name="omi::msg::DeleteCookie">
+<area shape="rect" id="node1" title="Delete cookie." alt="" coords="5,155,184,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="38,80,151,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="10,5,179,32"/>
+</map>

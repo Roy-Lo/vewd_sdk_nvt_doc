@@ -1,0 +1,5 @@
+<map id="omi::msg::CreateBrowserUIWindow" name="omi::msg::CreateBrowserUIWindow">
+<area shape="rect" id="node1" title="Creates a full&#45;screen Browser UI window for the Open Internet Module. Creates a fixed&#45;size window wit..." alt="" coords="5,155,259,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="75,80,189,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="47,5,217,32"/>
+</map>

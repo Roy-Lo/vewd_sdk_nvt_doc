@@ -1,0 +1,1577 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Release Notes - Vewd Core</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Release Notes - Vewd Core</h1>
+<h1 id="_1"><a name="Top"></a></h1>
+<p>This file describes known issues and new features in the releases
+of Vewd Core.</p>
+<h1 id="changelog">Changelog</h1>
+<p>In order to see all changes in this or previous releases of the Vewd
+Core please see the <a href="CHANGELOG.html">changelog</a>.</p>
+<h1 id="release-notes-for-vewd-core-424">Release Notes for Vewd Core 4.24</h1>
+<p>Major releases contains also all updates from previous 4.N-1.[1..4] releases.
+For the full difference between 4.24.0 and 4.23.0 please therefore refer also to
+release notes of 4.23.[1..4].</p>
+<h2 id="new-features-and-important-highlights">New Features and important highlights</h2>
+<p>This section lists changes in the release which may directly affect migration
+to the new product from an older version of Vewd Core.</p>
+<h4 id="vewd-core-4243">Vewd Core 4.24.3</h4>
+<ul>
+<li>Updated chromium to version 122.0.6261.70. TVSDK-82213.</li>
+<li>Security patches for CVE-2024-1060, CVE-2024-1077, CVE-2024-1059, CVE-2024-1284,
+  CVE-2023-7024, CVE-2023-6702, CVE-2024-2625. TVSDK-81767, TVSDK-81769, TVSDK-81768,
+  TVSDK-81845, TVSDK-80988, TVSDK-80830, TVSDK-82665.</li>
+<li>Example of how to use addJavascriptInterface method in Android
+  integrations. TVSDK-81873.</li>
+<li>Partial implementation of Android permissions to facilitate integration to accept
+  requests to capture audio or video. TVSDK-59102.</li>
+<li>Network error pages are now aligned with upstream versions. TVSDK-80708.</li>
+<li>Components from libffmpeg are now built with fortify source for improved
+  security. TVSDK-79594.</li>
+<li>Updated cURL to 8.5.0. TVSDK-80724.</li>
+<li>Updated minimum supported Android API level to 26 (Oreo, 8). TVSDK-81954.</li>
+<li>The Android compile and target API levels are now 34 (Android U). TVSDK-81954.</li>
+<li>Updated supported OpApp specification to 1.2.1. VCRP-2409, VCRP-2560, VCRP-2561.</li>
+<li>Support for Widevine 17.1.1. TVSDK-74835, TVSDK-79688.</li>
+<li>Media Session support enabled by default. TVSDK-77871.</li>
+<li>Aligned AC4 support with Chromium, dropped in-house patches. TVSDK-80190.</li>
+<li>Aligned Dolby Vision support with Chromium, dropped in-house patches. TVSDK-80190.</li>
+<li>Support for SourceBuffer.changeType on Android. TVSDK-80762.</li>
+</ul>
+<h4 id="vewd-core-4242">Vewd Core 4.24.2</h4>
+<ul>
+<li>Support of JSON-RPC WebSocket server for HbbTV 2.0.4 Voice and Accessibility
+  features, and operator application presented channels. TVSDK-80071.</li>
+<li>Support for partial HTTP response for progressive video playback. TVSDK-79197.</li>
+<li>Enabled AC4 playback on AML-T950D4 and AML-T962D4. TVSDK-78999.</li>
+<li>Add support for audio/mpeg4 mime type. TVSDK-78382.</li>
+<li>Support for WebRTC on NT72676. TVSDK-77948.</li>
+<li>Handle MediaSession controls. Propagate media session actions with handlers.
+  TVSDK-77468.</li>
+<li>In native adaptive streaming playback, support MP4 segments with multiple traf
+  boxes. TVSDK-74679.</li>
+<li>Update chromium to version 119.0.6045.200. TVSDK-80338.</li>
+<li>Dynamic URL filter changes. TVSDK-79589</li>
+<li>Data URLs are no longer exposed to dynamic URL filter due to potential size
+    of strings. Use the static URL filter for filtering of data URLs.</li>
+<li>On Android, URLs are truncated to 10kiB. Processing based on truncated URLs
+    is still possible.</li>
+<li>WebNotifications improvements. TVSDK-75946.</li>
+<li>An OMI API to manage WebNotification has been added and is enabled by default.</li>
+<li><code>webnotifications.enabled</code> preference has been removed.</li>
+<li><code>webnotifications_whitelist</code> preference has been renamed to
+    <code>webnotifications.whitelist</code>.</li>
+<li><code>webnotifications.internal_ui</code> preference has been added to trigger the
+    internal UI for notifications.</li>
+<li>Support for User-Agent Client Hints (UA-CH). TVSDK-78899.</li>
+<li>The UA-CH is populated with Vewd Core and Chromium details as well as Model
+  from device_model_name in StaticConfiguration.</li>
+<li>user_agent_client_hints_brands preference has been added.</li>
+<li>Fix of textured video for Novatek targets. TVSDK-78742, TVSDK-77825.</li>
+<li>Updated cURL to version 8.4.0, fixes CVE-2023-38545 and CVE-2023-38546.
+  TVSDK-79117.</li>
+</ul>
+<h4 id="vewd-core-4241">Vewd Core 4.24.1</h4>
+<ul>
+<li>Update chromium to version 116.0.5845.188. TVSDK-77704.</li>
+<li>Third party library updates.</li>
+<li>Update NSS to version 3.92 ESR. TVSDK-78081.</li>
+<li>Updated cURL to version 8.3.0. TVSDK-78424.</li>
+<li>[AMLogic] Soft GPU Memory limit tuned to 100MB. TVSDK-76835.</li>
+<li>history_on_back pref now allow to prevent the default keyup action by calling
+  preventDefault() either on keydown or keyup. TVSDK-77572.</li>
+<li>A new window preference ‘accepts_located_events ‘ have been added. When set to
+  false the window will not get mouse and touch events which may be prefered for
+  non-interactive overlay windows. TVSDK-77675.</li>
+<li>Support for actions,
+  https://developer.mozilla.org/en-US/docs/Web/API/Notification/actions, in
+  WebNotifications on Linux. TVSDK-75942.</li>
+<li>API for removing all cookies from a specified domain for Android. TVSDK-75924.</li>
+<li>Vewd Core on Android now trigger dynamic re-layout when native view size
+  changes. TVSDK-75251.</li>
+<li>Added dynamic WebView sizing on Android. TVSDK-75251.</li>
+<li>Improved ViewBase.addJavascriptInterface in several aspects: exception
+  handling, const properties, and module and binding name detection.
+  TVSDK-76284, TVSDK-77165, TVSDK-76421.</li>
+<li>Added WebView serialization and deserialization. TVSDK-76412.</li>
+<li>Improved ViewClient.onBeforeUrlRequest usability with is_main_frame and denial
+  with no error page option. TVSDK-75259, TVSDK-75259.</li>
+<li>Added experimental improved MediaSession interface. TVSDK-77018.</li>
+<li>Support for audio/mpeg4 mime type. TVSDK-78382.</li>
+<li>Support CBCS encryption scheme for native adaptive streaming. TVSDK-43523.</li>
+<li>Support MSE playback in JS workers. TVSDK-76345.</li>
+<li>Support persistent PlayReady sessions on Linux. TVSDK-72911.</li>
+<li>Support for HbbTV 2.0.4. VCRP-2233.</li>
+</ul>
+<h4 id="vewd-core-4240">Vewd Core 4.24.0</h4>
+<ul>
+<li>Update chromium to version 114.0.5735.198. TVSDK-76788</li>
+<li>Third party library updates.<ul>
+<li>Update cURL to version 8.1.2. TVSDK-76162.</li>
+</ul>
+</li>
+<li>Support for inputmode="none" in IME and virtual keyboard. TVSDK-75693.</li>
+<li>New translations for top row in virtual keyboard. TVSDK-74389.</li>
+<li>getPrimaryDisplay() API for BBC 2024. TVSDK-73826</li>
+<li>Improvement of video geometry updates on Android. TVSDK-72683, TVSDK-72683.</li>
+<li>Improvement of playback of video with high FPS on Android, TVSDK-72421.</li>
+<li>Support for multiple Playready DRM sessions on all Android devices.
+  TVSDK-73574.</li>
+<li>Support for DTS and DTS:X (DTS-UHD) in native playback and MSE.
+  TVSDK-73933, TVSDK-73791.</li>
+<li>Accept non-standard HLS mime type in native adaptive streaming. TVSDK-74652.</li>
+<li>Support for <code>html5_media_variable_rate</code> capability. TVSDK-74865.</li>
+<li>Introduced asynchronous processing of blocking GST calls. TVSDK-73893.</li>
+<li>Support for WebVTT inband subtitles in native adaptive streaming.
+  TVSDK-74075.</li>
+</ul>
+<h2 id="documentation-updates">Documentation updates</h2>
+<h4 id="vewd-core-4243_1">Vewd Core 4.24.3</h4>
+<ul>
+<li>Updated third party &amp; textured video documentation. TVSDK-79363, TVSDK-79074.</li>
+</ul>
+<h4 id="vewd-core-4242_1">Vewd Core 4.24.2</h4>
+<ul>
+<li>Updated third party license documentation. TVSDK-78650.</li>
+</ul>
+<h4 id="vewd-core-4241_1">Vewd Core 4.24.1</h4>
+<ul>
+<li>A few references was changed from vewd.com to xperi.com as main site for
+  product has changed. TVSDK-76227.</li>
+</ul>
+<h4 id="vewd-core-4240_1">Vewd Core 4.24.0</h4>
+<ul>
+<li>TVStore documentation has been updated to focus on API rather than the
+  TVStore reference example and portal. TVSDK-73315.</li>
+</ul>
+<h2 id="deprecated-or-removed-features-migration-details">Deprecated or removed features, migration details</h2>
+<h4 id="vewd-core-4243_2">Vewd Core 4.24.3</h4>
+<ul>
+<li>TVStore window type is deprecated and will be removed in a future release. TVSDK-82383.</li>
+</ul>
+<h4 id="vewd-core-4242_2">Vewd Core 4.24.2</h4>
+<ul>
+<li>Removal of standalone player source code. TVSDK-73143.</li>
+<li>Legacy OPR/ component has been removed from the default UA string.
+  TVSDK-78715.</li>
+<li><code>webnotifications.enabled</code> preference has been removed use
+  <code>webnotifications.internal_ui</code> to trigger use of internal UI for
+  WebNotifications. TVSDK-75946.</li>
+</ul>
+<h4 id="vewd-core-4241_2">Vewd Core 4.24.1</h4>
+<h4 id="vewd-core-4240_2">Vewd Core 4.24.0</h4>
+<ul>
+<li>On Android, the Vewd Open Internet Browser (BrowserUI) has been removed.
+  Android Vewd Browser (AVB) is the replacement. TVSDK-69483.</li>
+<li>The TVStore reference example has been removed. TVSDK-73315.</li>
+<li>CSS3 nav-dir support has been removed. TVSDK-74207.<ul>
+<li>nav-dir was never properly adopted as a web standard and was dropped from
+  HbbTV spec with the 2.0.4 version.</li>
+</ul>
+</li>
+<li>NotiFire support is deprecated as an effect of legacy <a href="https://firebase.google.com/support/faq#fcm-23-deprecation">FCM API deprecation</a>. TVSDK-76738</li>
+<li>Removal of viewright DRM backend. TVSDK-74605.</li>
+<li>Removal of Standalone Player. TVSDK-73122.</li>
+</ul>
+<h2 id="bug-fixes">Bug fixes</h2>
+<h4 id="vewd-core-4243_3">Vewd Core 4.24.3</h4>
+<ul>
+<li>Fixed crashes on destruction of Android pipeline, TVSDK-80986, AVB-2165.</li>
+<li>Activate media objects on time in media synchronizer, TVSDK-76481.</li>
+<li>Fix UVA crash on unrecognized MSE codec. TVSDK-80844.</li>
+<li>Reconnect MediaService after GPU process dies in Android.TVSDK-81438.</li>
+<li>Add missing color format data to UVAStreamConfig for progressive streams. TVSDK-81860.</li>
+<li>Corrected signaling of Dolby Vision streams in progressive streaming. TVSDK-82428.</li>
+<li>Fixed bug on autocomplete for Android touch screen devices. TVSDK-80898.</li>
+</ul>
+<h4 id="vewd-core-4242_3">Vewd Core 4.24.2</h4>
+<ul>
+<li>Fixed handling of UTF-16 Smooth Streaming manifests. TVSDK-79993.</li>
+<li>In native adaptive streaming playback, recognize elementary streams with .ts PMT info.
+  TVSDK-78183.</li>
+<li>Fix for a memory leak related to MP4 sidx objects. TVSDK-79379.</li>
+</ul>
+<h4 id="vewd-core-4241_3">Vewd Core 4.24.1</h4>
+<ul>
+<li>Virtual Keyboard's KeyboardEvent now set keyCode. TVSDK-77132.</li>
+<li>Fixed crash when playing low latency DASH stream. TVSDK-77399.</li>
+<li>Fixed crash related to Widevine CBCS playback. TVSDK-76740.</li>
+<li>Fixed PlayReady session failure due to carrying LA URL override from previous
+  session. TVSDK-76465.</li>
+</ul>
+<h4 id="vewd-core-4240_3">Vewd Core 4.24.0</h4>
+<ul>
+<li>Fix for a case where Browser UI mouse cursor stayed on screen after exit. TVSDK-74421.</li>
+<li>Fix for truncation of some video streams on Android, VCRP-2593, TVSDK-71727.</li>
+<li>Set referrer header on UVA network requests. TVSDK-74440.</li>
+<li>Correctly support seek before playback. TVSDK-74698.</li>
+<li>Fix for crash in DRM backend. Ensure android pipeline waits for media crypto
+  after reinitialization. TVSDK-76381.</li>
+<li>Fix for black screen when switching to third-party app. Release
+  media resource on backend deactivation. TVSDK-72831.</li>
+<li>Fix for freeze on some media switching. Make <code>downgradeResource</code>
+  unsupported by Android media backend. TVSDK-76294.</li>
+</ul>
+<h2 id="known-issues">Known issues</h2>
+<p>This section lists issues in Vewd Core not sorted in current release
+as well as limitations coming from external components.</p>
+<h4 id="vewd-core-4243_4">Vewd Core 4.24.3</h4>
+<ul>
+<li>[Novatek] Stressing creation and destruction of media player may in rare cases cause
+  instability. TVSDK-82502.</li>
+</ul>
+<h4 id="vewd-core-4242_4">Vewd Core 4.24.2</h4>
+<h4 id="vewd-core-4241_4">Vewd Core 4.24.1</h4>
+<h4 id="vewd-core-4240_4">Vewd Core 4.24.0</h4>
+<h2 id="features-scheduled-in-subsequent-releases">Features scheduled in subsequent releases</h2>
+<p>This section lists features not available in current release but already under
+development</p>
+<p><strong><a href="#Top">Back to top</a></strong></p>
+<hr />
+<h1 id="release-notes-for-vewd-core-423">Release Notes for Vewd Core 4.23</h1>
+<p>Major releases contains also all updates from previous 4.N-1.[1..4] releases.
+For the full difference between 4.23.0 and 4.22.0 please therefore refer also to
+release notes of 4.22.[1..4].</p>
+<h2 id="platforms-actively-maintained-for-the-development-and-testing-purposes">Platforms actively maintained for the development and testing purposes</h2>
+<h3 id="linux-based">Linux based</h3>
+<ul>
+<li>Amlogic T950D4</li>
+<li>Amlogic T962D4</li>
+<li>Broadcom BCM72180</li>
+<li>MStar MSD6886</li>
+<li>Novatek NT72690</li>
+<li>Novatek NT72691</li>
+</ul>
+<h3 id="android-based">Android based</h3>
+<ul>
+<li>MStar T31</li>
+<li>Nvidia Shield TV</li>
+</ul>
+<h2 id="new-features-and-important-highlights_1">New Features and important highlights</h2>
+<p>This section lists changes in the release which may directly affect migration
+to the new product from an older version of Vewd Core.</p>
+<h4 id="vewd-core-4233">Vewd Core 4.23.3</h4>
+<ul>
+<li>Update chromium to version 110.0.5481.208. TVSDK-74284.</li>
+<li>Suport for HbbTV 2.0.4 Annex O: "HbbTV and DVB-I". VCRP-2165.</li>
+<li>Increased default MSE video limit to 96MB for UHD config. TVSDK-74540.</li>
+<li>Enabled 4K support on AML-T962D4.</li>
+<li>Support for DTS-UHD in MSE and native DASH. TVSDK-73791.</li>
+<li>Memory consumption traces in Video components. TVSDK-46192.</li>
+<li>Update cURL to 8.0.1. TVSDK-74748.</li>
+<li>Update NSS to version 3.79.4. TVSDK-74754.</li>
+<li>Added <code>voice_reader_service</code> capable of collecting PCM samples from
+   Bluetooth RCU and file voice sources.</li>
+<li>Support for PowerSaveBlocker. TVSDK-73817.<ul>
+<li>New API to prevent the display to sleep.</li>
+<li>On Linux this adds the OMI events PreventDisplaySleep &amp; PreventDisplaySleepCancel</li>
+<li>On Android this is hooked up to platform API:s</li>
+<li>A preference setting for granting the WakeLock API has been added.</li>
+</ul>
+</li>
+<li>Default size for HTTP cache increased to 24MB. TVSDK-72366.</li>
+<li>Changes in shared memory handling and added memory alloc counter on Linux. TVSDK-72650, TVSDK-74331.</li>
+<li>On Linux a C++20 compatible standard library is needed to run Vewd Core 4.23.3 and newer. See 'cpp_library.html' for details.</li>
+</ul>
+<h4 id="vewd-core-4232">Vewd Core 4.23.2</h4>
+<ul>
+<li>Updated chromium to version 108.0.5359.128. TVSDK-72419.</li>
+<li>Added <code>user_script</code> argument to the <code>CreateWindow</code> OMI message. It makes
+  it possible to have a user script that is confined to a single
+  window. TVSDK-67607.</li>
+<li>Script code cache and configuration for pinning urls.<ul>
+<li>Added support for pinning URL:s to the script code
+  cache. TVSDK-71323.</li>
+<li>Added preference setting for script code cache. It is enabled by
+  default with a size of 16MB per context for Javascript and
+  WebAssembly individually. TVSDK-70695.</li>
+</ul>
+</li>
+<li>New interface <code>ViewClient.onDownloadCancelled</code> for Android which
+  notifies browser client of when a file download has been
+  cancelled. TVSDK-68157.</li>
+<li>Improved site-isolation makes renderer processes to not be bound to the
+  tab/view. TVSDK-69705.</li>
+<li>cURL binary has been removed from Vewd Core packages. TVSDK-69690.</li>
+<li>API for discarding tabs on Android. TVSDK-70018.</li>
+<li>Update of third party code. NSS to 3.79.2, cURL to
+  7.86.0. TVSDK-71874 and TVSDK-71873.</li>
+<li>The Android compile and target API levels are now 33 (Android T). TVSDK-70296.</li>
+<li>Android Java source and target compatibility is now set to version 11 in the Gradle integration examples.
+  This also affects the bytecode format of provided .jar files, which require processing with modern Android build-tools. TVSDK-69005.</li>
+<li>Added <code>discard()</code> API in Android WebView. TVSDK-70018.</li>
+<li>Added <code>setUserScript()</code> API in Android WebView. TVSDK-69997.</li>
+<li>Parsing TTML subtitles on side thread. TVSDK-68805.</li>
+<li>Removed video maximum bitrate limit. TVSDK-68542.</li>
+<li>Media Synchronizer on Android stabilization. VCRP-2183, TVSDK-70825, TVSDK-69410.</li>
+<li>Added internal DIAL server to handle HbbTV companion screen and content applications. VCRP-1947.</li>
+</ul>
+<h4 id="vewd-core-4231">Vewd Core 4.23.1</h4>
+<ul>
+<li>Added command line parameters <code>--device-attributes-url</code>, <code>--jwt-client-id</code> for uplodaing device attributes to server. TVSDK-68350.</li>
+<li>Added parameter <code>deviceAttributesUrl</code> for device attributes configuration file to change uploading device attributes server address. TVSDK-68350.</li>
+<li>Added compile time selection of Hardware Id on Android platform. SUC-1729. SUC-1725.</li>
+<li>Added vendor specific attributes on Android platform. SUC-1577.</li>
+<li>Switched to an external ID provider instance (DAC apk) on Android
+   if it is present on the device. SUC-1655.</li>
+<li>Added support for the primary tuner delegate in Vewd One on Android.
+   DVB data can be now easily accessed without HbbTV view. VCRP-2001.</li>
+<li>OMI Media Player with API compatible with DVB-I DASH playback requirements.
+   VCRP-1367, TVSDK-64958.</li>
+<li>Added support for AC4 in HLS. TVSDK-65323.</li>
+<li>Extended video metrics with HDR information. TVSDK-63520.</li>
+<li>Added ability to setup initial bandwidth policy for HLS and MSS. TVSDK-54934.</li>
+<li>HLS and MSS considers buffer saturation in adaptation algorithm. TVSDK-62677.</li>
+<li>Improved media resources management in multi-window scenario.
+   TVSDK-69016, TVSDK-68959.</li>
+<li>Update chromium to version 104.0.5112.124. TVSDK-70397.</li>
+<li>Update curl to version 7.85.0. TVSDK-70220.</li>
+<li>Update sqlite to 3.39.3. TVSDK-70398.</li>
+<li>Added documentation of page lifecycle API is handled in Vewd
+   Core. TVSDK-69553.</li>
+<li>Removed curl binary from package. TVSDK-67821, TVSDK-69690.</li>
+<li>Explicit configuration of low-end-device-mode. Default to off on
+   all targets. TVSDK-69696.</li>
+<li>Tuned the number of skia surfaces to 4 on Linux, now aligned with
+   Android configuration. TVSDK-69597.</li>
+<li>Unified OIPF DRM backend APIs allowing to implement CI+ DRM backends much easier. VCRP-1945.</li>
+<li>Added support for DVB-I metadata fetching. VCRP-1325.</li>
+</ul>
+<h4 id="vewd-core-4230">Vewd Core 4.23.0</h4>
+<ul>
+<li>Update to Chromium version 102.0.5005.113.</li>
+<li>Support the progressive coding of pixels format of object data segments for
+   DVB subtitles system. TVSDK-51470.</li>
+<li>UVA API to allow downgrading media resources. TVSDK-67507.</li>
+<li>Control over associated audio mix levels for AC-4 content. TVSDK-66558,
+  TVSDK-64865.</li>
+<li>Control over audio track selections in specific media players on Android. TVSDK-62771.</li>
+<li>New Android OpApp discovery management. VCRP-851.</li>
+<li>Channel list management and IP channels support on Android as required by FVP 2022. VCRP-1470.</li>
+<li>Limited support for demuxing AC-4 audio tracks in progressive content.
+   TVSDK-65530.</li>
+<li>Dual decoding is default on Android for T31. TVSDK-64750.</li>
+<li>Increase performance of decoding on Android when two decoders are in use.
+   TVSDK-63874.</li>
+<li>API and messages to initialize and deinitialize DRM. TVSDK-62992, TVSDK-62036.</li>
+<li>Passing Dolby Vision profile from Chromium down the pipeline, parsing
+   other Dolby Vision data needed for DolbySDK certification. TVSDK-63213.</li>
+<li>Miscellaneous improvements in native quality adaptation algorithm,
+   particularly taking into account buffer length. VCRP-857, TVSDK-27059.</li>
+<li>[Online rootstore] Vewd Core will from 4.23.0 potentially connect to
+   a secure server to complement the devices existing public key
+   infrastructure if Vewd fail to verify a certificate chain. With this
+   feature users will be able to connect to https sites requiring roots
+   not shipped with the Core version used on device. TVSDK-68073,
+   VCRP-1229.</li>
+<li>Support for legacy opera:// URL scheme has been removed. Please use
+   chrome:// instead. TVSDK-67677.</li>
+<li>Tuning block of large &gt;4k images, are blocked to avoid draining
+   memory. TVSDK-56906.</li>
+<li>New reference example for utilizing service based
+   architecture. TVSDK-59237.</li>
+<li>Tuning of key handling on x86/x11 to handle keyup, down and pressed
+   according to specification. TVSDK-62399.</li>
+<li>Performance: Allow more shaders to be cached on disk. TVSDK-64031.</li>
+<li>Performance: Use lowest compression level for Javascript sources. TVSDK-62432.</li>
+<li>Updates to fonts on Linux: Add Noto Color Emoji font. Update versions of Noto
+   fonts. Default values for font_family preferences are updated to
+   use in package fonts. TVSDK-63319, TVSDK-63320, TVSDK-64772.</li>
+<li>OMI Keys are extended. New keys: OMI_KEY_GO_HOME, OMI_KEY_SETTINGS,
+   OMI_KEY_TV. Number of OMI_KEY_CSP_KEY's are extended to 30. TVSDK-64123.</li>
+<li>Update of copyright headers. TVSDK-59097.</li>
+<li>Update of third party code documentation and versions. TVSDK-61484.</li>
+<li>Update of third party code. NSS to 3.77, cURL to 7.82.0. TVSDK-67078.</li>
+<li>Support for HbbTV TA (Targeted Advertising). VCRP-1305, VCRP-1476, VCRP-1486.</li>
+</ul>
+<h2 id="documentation-updates_1">Documentation updates</h2>
+<h4 id="vewd-core-4233_1">Vewd Core 4.23.3</h4>
+<ul>
+<li>DVB-I Dash player API doc and integration guide. TVSDK-66372.</li>
+<li>Updated IP policy added to documentation. TVSDK-73372.</li>
+<li>Updated Linux documentation about C++20 compatible standard library requirements. TVSDK-72215.</li>
+<li>Architecture documentation added. TVSDK-72028.</li>
+<li>Footer used in chrome://credits updated. TVSDK-72382.</li>
+</ul>
+<h4 id="vewd-core-4232_1">Vewd Core 4.23.2</h4>
+<ul>
+<li>Updated info about C++ version and standard library. TVSDK-70640.</li>
+<li>Updated info about system libraries. TVSDK-70810.</li>
+</ul>
+<h4 id="vewd-core-4231_1">Vewd Core 4.23.1</h4>
+<ul>
+<li>Internal Preserving Hardware ID documetation. SUC-1706.</li>
+</ul>
+<h4 id="vewd-core-4230_1">Vewd Core 4.23.0</h4>
+<h2 id="deprecated-or-removed-features-migration-details_1">Deprecated or removed features, migration details</h2>
+<h4 id="vewd-core-4233_2">Vewd Core 4.23.3</h4>
+<ul>
+<li>Removed support for T22 platform.</li>
+<li>Deprecated Standalone Player.</li>
+<li>The TVStore reference example is now deprecated and will be removed some time in the future.</li>
+</ul>
+<h4 id="vewd-core-4232_2">Vewd Core 4.23.2</h4>
+<ul>
+<li>The deprecated <code>RequestQuotaPermission</code> event in the OMI API and the
+  <code>ChromeClient.onRequestPersistentStorageQuotaPermission</code> call in the
+  Android Java API is now never called and will be removed with Vewd
+  Core 4.24. TVSDK-70605.</li>
+</ul>
+<h4 id="vewd-core-4231_2">Vewd Core 4.23.1</h4>
+<ul>
+<li>Removed falling back Hardware Id on Android (from OTP Id to SSAID). SUC-1729.</li>
+<li>Deprecated Android ViewBase::pauseJavascript, use ViewBase::setFrozen
+  instead. TVSDK-68343.</li>
+<li>Deprecated Open Internet Browser for Android, the new “Web Browser
+  by Vewd” is available for Android as replacement product. Note that
+  the Linux version of Open Internet Browser will remain
+  supported. TVSDK-69630.</li>
+<li>When the Android browser service detects an external id provider (DAC apk) running
+  on a device, it starts using it as the preferred source of truth to acquire
+  any identifier. Consequently the service stops using its IDs stored by an
+  internal instance of the id provider and uses those provided by DAC apk.
+  From the Vewd Cloud perspective the device performs a reprovisioning.
+  VCRP-1051.</li>
+</ul>
+<h4 id="vewd-core-4230_2">Vewd Core 4.23.0</h4>
+<h2 id="bug-fixes_1">Bug fixes</h2>
+<h4 id="vewd-core-4233_3">Vewd Core 4.23.3</h4>
+<ul>
+<li>Miscellaneous improvements related to decreasing frame dropping in Android pipeline. TVSDK-73700.</li>
+<li>Decreased frame droping in MSE by correcting video_drop_threshold. TVSDK-72400.</li>
+<li>Improved exceptions handling in Android pipeline. TVSDK-72434.</li>
+<li>On Android, JS console logs are now correctly logged at <code>-v=1</code> or <code>--vmodule=log_console_message=1</code> only.
+   Default setting does not print any JS console logs. TVSDK-72456.</li>
+<li>Handling exceptions thrown from MediaCodec's releaseOutputBuffer(). TVSDK-70732.</li>
+<li>Handle data scheme URI in ContentTypeSniffer. Fixed crash in case of usage
+   of the |crossorigin| media element's attribute TVSDK-70259.</li>
+<li>Fixed memory consumption by adding upper bound for maximum number of samples buffered. TVSDK-74186.</li>
+<li>Fixed high manifest reload frequency in MSSS. TVSDK-73538.</li>
+<li>Tuning of decoded image cache to make BCC ACT-1435 animation smoother on low end devices. TVSDK-71193.</li>
+<li>Userjs script is now dropped if metadata parsing of such script fails. TVSDK-72964.</li>
+</ul>
+<h4 id="vewd-core-4232_3">Vewd Core 4.23.2</h4>
+<ul>
+<li>
+<p>Linux now use a Low quality interpolation configuration for down
+  scaling images. Same configuration as Android has always used. This to
+  avoid GPU driver memory leaks from the use of texture mipmaps. TVSDK-69601</p>
+</li>
+<li>
+<p>Fixed corner case scenario for Low Latency playback. TVSDK-70655.</p>
+</li>
+<li>Handling data scheme URI as media element source. TVSDK-70259.</li>
+<li>Fixed handling exceptions thrown from Android's MediaCodec. TVSDK-70732.</li>
+<li>Fixed possible AC4 stuttering when changing tracks. TVSDK-56038.</li>
+<li>Android media pipeline stability fixes. TVSDK-69914, AVB-1728.</li>
+<li>Fixed Android media pipeline crash when surfing mangalek.com. Handling unexpected DRM robustness value. TVSDK-72131.</li>
+</ul>
+<h4 id="vewd-core-4231_3">Vewd Core 4.23.1</h4>
+<ul>
+<li>Fixed reading software version (visible in UI). FUN-304.</li>
+<li>Fixed closing DB handler in DAC on Android. SUC-1723.</li>
+<li>Fixed permissions in DAC on Android. SUC-1736.</li>
+<li>Fixed setting attributes on Android. SUC-1674.</li>
+<li>Fixed DAC Android privileges checking after installation. SUC-1656.</li>
+<li>Fixed Media Session 'has_audio' state which prevented from effectively using
+  media keys. TVSDK-69162.</li>
+<li>Decreased video frame drops in case of AC4 passthrough playback on Android.
+  TVSDK-68574.</li>
+<li>Decreased video frame drops when pausing and resuming playback on Androud.
+  TVSDK-68493.</li>
+<li>Stability fixes. TVSDK-70259, TVSDK-70030, TVSDK-69914, TVSDK-69913.</li>
+</ul>
+<h4 id="vewd-core-4230_3">Vewd Core 4.23.0</h4>
+<ul>
+<li>Fixed stream availability time in case live streaming used time zone shift.
+  TVSDK-66992.</li>
+<li>Fixed resource handling in targeted advertising triggered media switch on dual
+  decoder platforms. TVSDK-67704.</li>
+<li>Added insecure form navigation throttle. TVSDK-67488</li>
+</ul>
+<h2 id="known-issues_1">Known issues</h2>
+<p>This section lists issues in Vewd Core not sorted in current release
+as well as limitations coming from external components.</p>
+<h4 id="vewd-core-4233_4">Vewd Core 4.23.3</h4>
+<h4 id="vewd-core-4232_4">Vewd Core 4.23.2</h4>
+<h4 id="vewd-core-4231_4">Vewd Core 4.23.1</h4>
+<h4 id="vewd-core-4230_4">Vewd Core 4.23.0</h4>
+<h2 id="features-scheduled-in-subsequent-releases_1">Features scheduled in subsequent releases</h2>
+<p>This section lists features not available in current release but already under
+development</p>
+<p><strong><a href="#Top">Back to top</a></strong></p>
+<hr />
+<h1 id="release-notes-for-vewd-core-422">Release Notes for Vewd Core 4.22</h1>
+<p>Release notes for 4.22.0 describe all major updates since 4.21.0. Note
+that majority of these changes are also included in a 4.21.[1..4] releases.</p>
+<h2 id="platforms-actively-maintained-for-the-development-and-testing-purposes_1">Platforms actively maintained for the development and testing purposes</h2>
+<h3 id="linux-based_1">Linux based</h3>
+<ul>
+<li>Broadcom BCM72180</li>
+<li>MStar MSD6886</li>
+<li>Novatek NT72671</li>
+</ul>
+<h3 id="android-based_1">Android based</h3>
+<ul>
+<li>MStar T22</li>
+<li>Nvidia Shield TV</li>
+</ul>
+<h2 id="new-features-and-important-highlights_2">New Features and important highlights</h2>
+<p>This section lists changes in the release which may directly affect migration
+to the new product from an older version of Vewd Core.</p>
+<h4 id="vewd-core-4224">Vewd Core 4.22.4</h4>
+<ul>
+<li>Updated the minimum Android API Level to 24 (Android N / 7.0). TVSDK-51898.</li>
+<li>Exposed audio service type metadata in OMI and Android APIs. TVSDK-64866.</li>
+<li>Exposed media track label in OMI and Android APIs. TVSDK-64866.</li>
+<li>Exposed control over associated audio mix levels for AC-4 content.
+  TVSDK-66558, TVSDK-64865.</li>
+<li>Exposed more control over audio track selections in specific media players
+  on Android. TVSDK-62771.</li>
+<li>Added basic/limited support for demuxing AC-4 audio tracks in progressive
+  content. TVSDK-65530.</li>
+<li>Improved resource management related to WebAudio playback. TVSDK-66652.</li>
+<li>Performance: improvements for handling DRM sessions after device (re)start.
+  TVSDK-65835.</li>
+<li>Performance: improvements for buffering media data of progressive content.
+  TVSDK-65564.</li>
+<li>Merged internal library <code>libnetview</code> into the <code>libomi</code>. This means that
+  <code>libnetview.so</code> file will no longer be present. TVSDK-43682.</li>
+<li>Added support for the ci:// protocol in OpApp. VCRP-1595.</li>
+<li>Updated third party code: NSS to 3.77, cURL to 7.82.0, libexpat to 2.4.7,
+  libxml to 2.9.13, libxslt to 1.1.35. TVSDK-67078, TVSDK-67078, TVSDK-67014,
+  TVSDK-66997, TVSDK-66999.</li>
+<li>Security patches: CVE-2022-1364, CVE-2022-23308, CVE-2022-1310,
+  CVE-2022-1305, CVE-2022-1232, CVE-2022-1134, CVE-2022-1125,
+  CVE-2022-1096, CVE-2022-0971, CVE-2022-1482, CVE-2022-1480, crbug
+  1274113, crbug 1296876, crbug 1292905. TVSDK-67304, TVSDK-67225,
+  TVSDK-67090, TVSDK-67073, TVSDK-67068, TVSDK-66880, TVSDK-667993,
+  TVSDK-66785, TVSDK-66672, TVSDK-67479, TVSDK-67477, TVSDK-66619,
+  TVSDK-66463, TVSDK-65677.</li>
+</ul>
+<h4 id="vewd-core-4223">Vewd Core 4.22.3</h4>
+<ul>
+<li>Dual decoding is default on Android for T31. TVSDK-64750.</li>
+<li>Increased performance of decoding on Android when two decoders are in use.
+  TVSDK-63874.</li>
+<li>Extended video metrics with container format and DRM encryption type.
+  TVSDK-62149.</li>
+<li>Extended number of videos played metric with element/object info. TVSDK-62738.</li>
+<li>For WebRTC, fall back to software VP8 decoding when HW VP8 decoder is not
+  available on a platform. TVSDK-61513.</li>
+<li>New getMediaObjectInfo and switchMediaObjectTrack APIs in ViewBase for media
+  inspection and control. TVSDK-59488, TVSDK-62771.</li>
+<li>Performance: Allow more shaders to be cached on disk. TVSDK-64031.</li>
+<li>Performance: Use lowest compression level for Javascript sources. TVSDK-62432.</li>
+<li>Updates to fonts on Linux: Added Noto Color Emoji font. Updated versions of Noto
+  fonts. Default values for font_family preferences were updated to
+  use in package fonts. TVSDK-63319, TVSDK-63320, TVSDK-64772.</li>
+<li>Extended OMI Keys. New keys: OMI_KEY_GO_HOME, OMI_KEY_SETTINGS,
+  OMI_KEY_TV. Extended number of OMI_KEY_CSP_KEY's to 30. TVSDK-64123.</li>
+<li>Updated copyright headers. TVSDK-59097.</li>
+<li>Updated third party code: libjpeg-turbo to 2.1.1, libjxl to 0.6.1,
+  lzma_sdk to 19.00, expat to 2.4.6, libxml to commit eab86522.
+  TVSDK-64330, TVSDK-64502, TVSDK-64331, TVSDK-65966, TVSDK-65775.</li>
+<li>Security patches: CVE-2022-0457, CVE-2022-0305, CVE-2022-0301,
+  CVE-2022-0298, CVE-2022-0104, CVE-2022-0102, CVE-2022-0100,
+  CVE-2021-4059, CVE-2021-4057, CVE-2021-4056, CVE-2022-0607,
+  CVE-2022-0608, CVE-2022-0609, CVE-2021-4059. TVSDK-65400,
+  TVSDK-65138, TVSDK-65134, TVSDK-65132, TVSDK-64739, TVSDK-64737,
+  TVSDK-64735, TVSDK-64245, TVSDK-64243, TVSDK-64242, TVSDK-65723,
+  TVSDK-65724, TVSDK-65725, TVSDK-64245.</li>
+</ul>
+<h4 id="vewd-core-4222">Vewd Core 4.22.2</h4>
+<ul>
+<li>Enabled DRM backends in Release builds.TVSDK-62919.</li>
+<li>API and messages to initialize and deinitialize DRM. TVSDK-62992, TVSDK-62036.</li>
+<li>Ability to suspend/resume PR driver. TVSDK-63032.</li>
+<li>Passing Dolby Vision profile from Chromium down the pipeline, parsing
+  other Dolby Vision data needed for DolbySDK certification. TVSDK-63213.</li>
+<li>Miscellaneous improvements in native quality adaptation algorithm,
+  particularly taking into account buffer length. VCRP-857, TVSDK-27059.</li>
+<li>Update of third party code, NSS to 3.73. TVSDK-64126.</li>
+<li>Security patches: CVE-2021-43527, CVE-2021-38011, CVE-2021-38010,
+  CVE-2021-38005, CVE-2021-38006, CVE-2021-38007, CVE-2021-38003,
+  CVE-2021-38002, CVE-2021-38001, CVE-2021-37979, CVE-2021-37978,
+  CVE-2021-37976, CVE-2021-4098, CVE-2021-4102. TVSDK-64127, TVSDK-63684,
+  TVSDK-63683, TVSDK-63682, TVSDK-63681, TVSDK-63678, TVSDK-63252, TVSDK-63251,
+  TVSDK-63250, TVSDK-63249, TVSDK-62989, TVSDK-62721, TVSDK-62720, TVSDK-62683,
+  TVSDK-64417, TVSDK-64421.</li>
+<li>Operator Applications - discovery and installation detached from the OpAppView
+  on Android platform. VCRP-851.</li>
+</ul>
+<h4 id="vewd-core-4221">Vewd Core 4.22.1</h4>
+<ul>
+<li>Partial removal of exceptions usage in Netview - prerequisite for disabling
+  exceptions during Netview compilation. TVSDK-43681.</li>
+<li>Android reference examples upgraded to use Gradle 7.2, Android plugin 7.2.0.
+  TVSDK-62111.</li>
+<li>Update of third party code documentation and versions. TVSDK-61484.</li>
+<li>Update of third party code, libwebm to 1.0.0.28, libxml to 2.9.12,
+  cURL to 7.79.1, NSS to 3.71. TVSDK-62584, TVSDK-62057, TVSDK-62586.</li>
+<li>Tuning block of large &gt;4k images, are blocked to avoid draining
+  memory. TVSDK-56906.</li>
+<li>Security patches: CVE-2021-37975, CVE-2021-30633, CVE-2021-30632,
+  CVE-2021-30630, CVE-2021-30627, CVE-2021-30625. TVSDK-62869,
+  TVSDK-62544, TVSDK-62051, TVSDK-62050, TVSDK-62048, TVSDK-62045,
+  TVSDK-62043.</li>
+<li>Added reference example for utilizing service based
+  architecture. TVSDK-59237.</li>
+<li>Tuned key handling on x86/x11 to handle keyup, down and pressed
+  according to specification. TVSDK-62399.</li>
+</ul>
+<h4 id="vewd-core-4220">Vewd Core 4.22.0</h4>
+<ul>
+<li>Update to Chromium version 92.0.4515.159.</li>
+<li>Browser service architecture introduced. VCRP-122.</li>
+<li>BCM72180 support (RefSw 20.1). VCRP-600.</li>
+<li>Support of CEA-708/608 closed captions. VCRP-189.</li>
+<li>CMAF support. VCRP-348.</li>
+<li>AV1 support for all streaming types (MSE, Adaptive, Progressive). VCRP-564.</li>
+<li>AV1 support on Broadcom. TVSDK-55024.</li>
+<li>Switch to WebAudio implementation provided by Chromium. TVSDK-18623.</li>
+<li>PlayReady CBCS support on BCM. TVSDK-55337, TVSDK-58529.</li>
+<li>CBCS encryption scheme support in Android media backend. TVSDK-47001.</li>
+<li>Support for PlayReady keysystem strings, as mandated by Disney+. TVSDK-55863.</li>
+<li>PR 3.x 16-byte IVs support on Broadcom. TVSDK-55278.</li>
+<li>PlayReady multi sessions support in Android backend. TVSDK-59476.</li>
+<li>Widewine license acquisition without KID from PSSH/default_KID. TVSDK-55458.</li>
+<li>Support for CDM v16.3 in Widevine DRM backend. TVSDK-52596.</li>
+<li>Support for HDCP policy queries. TVSDK-55365, TVSDK-55752.</li>
+<li>Websocket subtitle server in Standalone Player. TVSDK-56239.</li>
+<li>AC4 preselection support for Novatek. TVSDK-55272.</li>
+<li>AC4 support (playback and preselection) for Broadcom. TVSDK-56466.</li>
+<li>Support for DTS audio in MSE. TVSDK-56129.</li>
+<li>Support for video-textures on x86 platform. TVSDK-57696, TVSDK-57765.</li>
+<li>Policies defining the adaptive streaming initial bitrate. TVSDK-52392.</li>
+<li>Enable by default Dolby Vision demuxing in Chromium. TVSDK-55417.</li>
+<li>Support for MediaCapabilities API. TVSDK-52283.</li>
+<li>PoC on cloud gaming. VCRP-766, VCRP-883.</li>
+<li>WebRTC support (beta quality). VCRP-882, VCRP-307.</li>
+<li>New broadcast backend architecture on x86 and Broadcom platforms called BSS. VCRP-332.</li>
+<li>Support for broadcast + si/psi requirements specific for Italy'21. VCRP-1001.</li>
+<li>Dolby MS 12 v2.5 support in the broadcast. VCRP-1085.</li>
+<li>IEC 62216 requirements support for Spain. VCRP-1075.</li>
+<li>Channel List Management (CLM) and IP Channels support for the UK on Android. VCRP-1020.</li>
+<li>Operator Applications - discovery and installation detached from the OMI window
+  on Linux platforms. VCRP-402, VCRP-727.</li>
+<li>Upgrade of the HbbTV module to version 2.0.3 VCRP-664.</li>
+<li>Text to Speech (TTS) backend based on SVOX Pico. See details in TTS
+  documentation, <code>tts.html</code>. TVSDK-56037, VCRP-895.</li>
+<li>Extended language support, Vewd Core now includes all upstream
+  supported locales for generic browser strings. Note that this
+  increases static footprint with ~9MB. See language support details
+  in <code>localization.html</code> and details on footprint and cleaning in
+  <code>footprint_reduction.html</code>. TVSDK-41501.</li>
+<li>Upgrade support has been extended to all web storage types on all
+  browser contexts. This includes for example HbbTV and Vewd
+  Application Store contexts, as well as the context used for generic
+  windows. TVSDK-54188.</li>
+<li>OMI APIs to Suspend and Resume specific Windows. TVSDK-52265.</li>
+<li>Reduction of default LocalStorage limit from 64 to 16
+  MB. TVSDK-51552.</li>
+<li>Support for in place IME changes and composition. Existing IME
+  integrations need to be adjusted to new API. TVSDK-56471.</li>
+<li>Support to remove 3DES cipher from TLS via preferences. TVSDK-61028.</li>
+<li>Watermark is displayed if sandbox setup is insufficient. TVSDK-60390.</li>
+<li>Support for 4K/UHD use case in the default values of MSE media
+  buffers size and bitrate. TVSDK-55340.</li>
+</ul>
+<h2 id="documentation-updates_2">Documentation updates</h2>
+<h4 id="vewd-core-4224_1">Vewd Core 4.22.4</h4>
+<h4 id="vewd-core-4223_1">Vewd Core 4.22.3</h4>
+<h4 id="vewd-core-4222_1">Vewd Core 4.22.2</h4>
+<h4 id="vewd-core-4221_1">Vewd Core 4.22.1</h4>
+<ul>
+<li>Clarification of WebRTC integration along media backends. TVSDK-61568.</li>
+</ul>
+<h4 id="vewd-core-4220_1">Vewd Core 4.22.0</h4>
+<ul>
+<li>Documentation of service based architecture. TVSDK-57731.</li>
+<li>Updated OMI introduction documentation to reflect the browser
+  service architecture. TVSDK-58863.</li>
+<li>Documentation for new WebAudio implementation. TVSDK-57733.</li>
+<li>Tuner Delegate is recommended and default for HbbTV integrations on Android.
+  TVSDK-59754.</li>
+</ul>
+<h2 id="deprecated-or-removed-features-migration-details_2">Deprecated or removed features, migration details</h2>
+<h4 id="vewd-core-4224_2">Vewd Core 4.22.4</h4>
+<h4 id="vewd-core-4223_2">Vewd Core 4.22.3</h4>
+<h4 id="vewd-core-4222_2">Vewd Core 4.22.2</h4>
+<h4 id="vewd-core-4221_2">Vewd Core 4.22.1</h4>
+<h4 id="vewd-core-4220_2">Vewd Core 4.22.0</h4>
+<ul>
+<li>Separated interface and default implementation for UVADRMBackend, TVSDK-58759.</li>
+<li>Removed external OpApp discovery APIs. Now this feature is part of the Vewd Core. TVSDK-54789.</li>
+<li>Removed window id parameter from the DVB OMI API. TVSDK-57793.</li>
+<li>Removed font_cache_size preference setting and replaced with default value
+  optimized for the platform. TVSDK-56478.</li>
+<li>Removed the message based software rendering OMI API. TVSDK-48518.</li>
+<li>Removed TLS1.0 and 1.1 override policy via command-line. TVSDK-61028.</li>
+<li>Removed the deprecated JSPP framework. TVSDK-52457.</li>
+<li>Support for the File System API and the related Quota OMI API has
+  been deprecated. TVSDK-52981.</li>
+</ul>
+<h2 id="bug-fixes_2">Bug fixes</h2>
+<h4 id="vewd-core-4224_3">Vewd Core 4.22.4</h4>
+<h4 id="vewd-core-4223_3">Vewd Core 4.22.3</h4>
+<ul>
+<li>Fixed misc. crashes on elemental dual DRM TCs (Vewd Certify for Devices tests
+  8158, 8159, 8160, 8161, 8162, 8163, 8164, 8165) on Android. TVSDK-65111,
+  TVSDK-64938, TVSDK-64838, TVSDK-64615.</li>
+<li>Fixed average bitrate computation for metrics when duration of the samples are
+  not known. TVSDK-60688.</li>
+<li>Fixed handling timestamps over 2^31 on Novatek platforms. TVSDK-64220.</li>
+<li>Fixed issues in playback with zero video frames on Novatek and Amlogic
+  platforms. TVSDK-65294.</li>
+</ul>
+<h4 id="vewd-core-4222_3">Vewd Core 4.22.2</h4>
+<ul>
+<li>Fixed instability related to Widevine licence renewal on Android
+  in MSE, triggered by a negative response from the server about
+  content licences. TVSDK-63389.</li>
+<li>Fixed occasional render process deadlock caused by not properly
+  exiting paused state if already reached EOS. TVSDK-63315.</li>
+</ul>
+<h4 id="vewd-core-4221_3">Vewd Core 4.22.1</h4>
+<ul>
+<li>Fixed crash related to live segment's end computation. TVSDK-62748.</li>
+<li>Allowed AdaptationSets within Early Available Periods. TVSDK-62137.</li>
+<li>Fixed <code>ViewBase</code> accessibility issue on Android. TVSDK-61010.</li>
+<li>Multiple-session Widevine DRM fixes on Android. TVSDK-58124.</li>
+<li>Android MediaCodec initialization fixes around DRM. TVSDK-59476.</li>
+</ul>
+<h4 id="vewd-core-4220_3">Vewd Core 4.22.0</h4>
+<ul>
+<li>Accept dash segments with negative start. TVSDK-58668.</li>
+<li>Handle EOS sample in passthrough mode on Android after playback ends.
+  Fix video freeze and jumping forward near the end of playback of
+  some streams with AC4 audio. TVSDK-57563.</li>
+<li>Use AC4 prefix without CRC and Fix AC4 audio on BCM. TVSDK-59354.</li>
+<li>Fixed some HLS streams playback by creating audio, video tracks for every
+  unique Rendition Group. TVSDK-55526.</li>
+<li>Prevented occasional crash on stress tests by full migration of mojo code to
+  new Remote<T>/Receiver<T> types. TVSDK-47453, TVSDK-56094, TVARCH-18.</li>
+<li>Handle broken HLS playlist with different discontinuity sequences, preventing
+  crash. TVSDK-47120.</li>
+<li>Fixed choosing SecureTime versus AntiRollbackClock in PlayReady DRM
+  in runtime on Broadcom platforms. TVSDK-55831.</li>
+<li>Fixed incorrect synchronizing to platform vsync on Novatek when it was
+  changed right after playback starts. TVSDK-55694.</li>
+<li>Avoid potential high-cpu usage in WebAudio. TVSDK-56022.</li>
+<li>Disabled immediate playback stop when encountering video decoder error
+  on Broadcom. TVSDK-55884.</li>
+<li>Aligned mapping between Selections and Adaptation in case of unsupported
+  types/codecs. TVSDK-52977.</li>
+<li>Included AC4 preselection in Adaptation selection. TVSDK-54254.</li>
+</ul>
+<h2 id="known-issues_2">Known issues</h2>
+<p>This section lists issues in Vewd Core not sorted in current release
+as well as limitations coming from external components.</p>
+<h4 id="vewd-core-4224_4">Vewd Core 4.22.4</h4>
+<h4 id="vewd-core-4223_4">Vewd Core 4.22.3</h4>
+<h4 id="vewd-core-4222_4">Vewd Core 4.22.2</h4>
+<ul>
+<li>HbbTV 2.0.3 is now the default version of the HbbTV module.
+  Previously there were some incompatibilities with some HbbTV applications and
+  those applications has now been updated to be compatible with the newest profile.
+  TVSDK-61078</li>
+</ul>
+<h4 id="vewd-core-4221_4">Vewd Core 4.22.1</h4>
+<h4 id="vewd-core-4220_4">Vewd Core 4.22.0</h4>
+<ul>
+<li>HbbTV 2.0.2 is still the default version of the HbbTV module
+  due to incompatibilities with some HbbTV applications. To use version 2.0.3,
+  the proper platform profile must be set while instantiating
+  the HbbTV OMI window (Linux) / HbbTV view (Android). TVSDK-60908, TVSDK-61078.</li>
+<li><code>ViewBase</code> subclasses cannot obtain TalkBack accessibility focus on Android.
+  TVSDK-61010.</li>
+<li>On some platforms, like the BCM72180, WebRTC apps that exclusively use VP8 codec
+  will only work if the command line switch --enable-features=WebRTCSWDecoders is
+  used. This is because the BCM72180 lacks a VP8 hardware decoder.</li>
+</ul>
+<h2 id="features-scheduled-in-subsequent-releases_2">Features scheduled in subsequent releases</h2>
+<p>This section lists features not available in current release but already under
+development</p>
+<ul>
+<li>Hbbtv Targeted Advertising.</li>
+<li>WebRTC in production quality.</li>
+<li>Adaptation algorithm improvements.</li>
+<li>AMLogic (AML T950D4) media backend.</li>
+</ul>
+<p><strong><a href="#Top">Back to top</a></strong></p>
+<hr />
+<h1 id="release-notes-for-vewd-core-421">Release Notes for Vewd Core 4.21</h1>
+<p>Release notes for 4.21.0 describe all major updates since 4.20.0. Note
+that some of these changes may also be included in a 4.20.x release.</p>
+<h2 id="platforms-actively-maintained-for-the-development-and-testing-purposes_2">Platforms actively maintained for the development and testing purposes</h2>
+<h3 id="linux-based_2">Linux based</h3>
+<ul>
+<li>Broadcom BCM72604</li>
+<li>Broadcom BCM72180</li>
+<li>MStar MSD6886</li>
+<li>Novatek NT72671</li>
+</ul>
+<h3 id="android-based_2">Android based</h3>
+<ul>
+<li>MStar T22</li>
+<li>Nvidia Shield TV</li>
+</ul>
+<h2 id="new-features-and-important-highlights_3">New Features and important highlights</h2>
+<p>This section lists changes in the release which may directly affect migration
+to the new product from an older version of Vewd Core.</p>
+<h4 id="vewd-core-4214">Vewd Core 4.21.4</h4>
+<ul>
+<li>Support of CEA-708/608 closed captions. VCRP-189.</li>
+<li>Websocket subtitle server in Standalone Player. TVSDK-56239.</li>
+<li>CMAF support confirmation. VCRP-348.</li>
+<li>Support for video-textures on x86 platform. TVSDK-57696, TVSDK-57765.</li>
+<li>PoC on cloud gaming. VCRP-766, VCRP-883.</li>
+<li>PlayReady CBCS support on BCM. TVSDK-55337, TVSDK-58529.</li>
+<li>Support for DolbyVisionHEVCSampleEntry and dvcC box. Filling of dv_profile in
+  UVA API. TVSDK-57301.</li>
+<li>New broadcast backend architecture on x86 and Broadcom platforms called BSS. VCRP-332.</li>
+<li>Support for broadcast + si/psi requirements specific for Italy'21. VCRP-1001.</li>
+<li>Dolby MS 12 v2.5 support in the broadcast. VCRP-1085.</li>
+<li>IEC 62216 requirements support for Spain. VCRP-1075.</li>
+<li>Support the HbbTV media synchroniser via tuner delegate API. TVSDK-56241.</li>
+<li>Refreshed list of available platform profiles
+  and combine it with access to the OIPF JS APIs. TVSDK-56627.</li>
+<li>Text to Speech (TTS) backend based on SVOX Pico. See details in TTS
+  documentation, <code>tts.html</code>. TVSDK-56037, VCRP-895.</li>
+<li>Added a Command line switch to disable HTTP to HTTPS auto upgrade
+  for <a href="https://blog.chromium.org/2019/10/no-more-mixed-messages-about-https.html">mixed content</a>:
+  <code>--disable-auto-upgrade-mixed-content</code>. TVSDK-56690.</li>
+<li>Minor improvements of the sysmem_monitor memory tool. TVSDK-59064.</li>
+<li>Added <code>www.</code> and <code>.com</code> buttons in VirtualKeyboard for <code>&lt;input
+  type="url"&gt;</code>. TVSDK-57535.</li>
+<li>Minor tweaking of Linux memory controller logic. TVSDK-57763, TVSDK-57901.</li>
+<li>Updated curl to version 7.77.0. TVSDK-59657.</li>
+<li>Updated nss to 3.66. TVSDK-59657.</li>
+<li>Updated zlib to version 1.2.11. TVSDK-59069.</li>
+<li>Updated libcap to version 2.49. TVSDK-59069.</li>
+<li>Security patches: CVE-2021-30513, CVE-2021-30512, CVE-2021-21227,
+  CVE-2021-21224, CVE-2021-21223, CVE-2021-21222, CVE-2021-21221,
+  CVE-2021-21220, CVE-2021-21206, CVE-2021-21198, CVE-2021-21195,
+  CVE-2021-21193, CVE-2021-21191, CVE-2021-21166, CVE-2021-21165,
+  CVE-2021-21162, CVE-2021-21160, CVE-2021-21156, CVE-2021-21153,
+  CVE-2021-30548, CVE-2021-30551, CVE-2021-30554, CVE-2020-16000.
+  crbug 1180871, 1197786, 1190525, 1171954, 1161847, 1211215. TVSDK-53451.</li>
+<li>Switch Vewd Cloud services HWID to unhashed OTP ID on BCM72180. SUC-759.</li>
+<li>Switch Vewd Cloud services VCC to opaque key on BCM72180. SUC-832.</li>
+<li>Encrypt Vewd Cloud services SDID. SUC-558.</li>
+</ul>
+<h4 id="vewd-core-4213">Vewd Core 4.21.3</h4>
+<ul>
+<li>Switch to WebAudio implementation provided by Chromium. TVSDK-18623.</li>
+<li>Support for DTS audio in MSE. TVSDK-56129.</li>
+<li>UVADRMBackend interface to support HDCP policy queries. TVSDK-55365.</li>
+<li>Perform Widewine license acquisition without KID from PSSH/default_KID.
+  TVSDK-55458.</li>
+<li>Policies defining the adaptive streaming initial bitrate. TVSDK-52392.</li>
+<li>Enable by default Dolby Vision demuxing in Chromium. TVSDK-55417.</li>
+<li>Flag enabling usage of separate monotonic clock instead of system date/time.
+  TVSDK-54104.</li>
+<li>Support for MediaCapabilities API. TVSDK-52283.</li>
+<li>AC4 preselection support for Novatek. TVSDK-55272.</li>
+<li>AC4 support (playback and preselection) for Broadcom. TVSDK-56466.</li>
+<li>Support for PlayReady keysystem strings, as mandated by Disney+. TVSDK-55863.</li>
+<li>HDCP status implemented in Widevine DRM backend. TVSDK-55752.</li>
+<li>Widevine DRM enabled for BCM72180 platform. TVSDK-56481.</li>
+<li>Support for variable vsync Hz on Novatek. TVSDK-56542.</li>
+<li>Adjusted UVA OIPF APIs to the newest HD+ specification. TVSDK-56035.</li>
+<li>Removed the legacy behavior of forwarding startup params from the Android
+  integration example to the Android browser service. The SET_STARTUP_PARAMS
+  broadcast needs to be used directly. TVSDK-52872.</li>
+<li>Default MSE video and audio configuration has been changed. UHD targeted
+  values that were previously shipped in config.json are now used as default.
+  TVSDK-55340.</li>
+<li>ThinLTO optimization flags have been changed to align with upstream
+  configuration for Android. This results in a slight footprint reduction of
+  libvewdcore with no noticeable performance cost. TVSDK-55547.</li>
+<li>Update of NSS to 3.61. TVSDK-56823.</li>
+<li>Security patches: CVE-2021-21148, CVE-2021-21146, CVE-2021-21145, CVE-2020-16037, CVE-2021-21112, CVE-2020-16040, CVE-2021-21114, CVE-2021-21106, CVE-2020-16043, CVE-2021-21111, CVE-2021-21119, CVE-2020-16044, CVE-2021-21124, CVE-2021-21123, CVE-2021-21118</li>
+</ul>
+<h4 id="vewd-core-4212">Vewd Core 4.21.2</h4>
+<ul>
+<li>CBCS encryption scheme support in Android media backend. TVSDK-47001.</li>
+<li>8 bit PCM support. TVSDK-51141.</li>
+<li>Playback rate 0.0 support. TVSDK-54066.</li>
+<li>BCM72180 support (RefSw 20.1). VCRP-600.</li>
+<li>AV1 support on Broadcom. TVSDK-55024.</li>
+<li>PR 3.x 16-byte IVs support on Broadcom. TVSDK-55278.</li>
+<li>Update Marlin XCA to RC9.3.2. TVSDK-54243.</li>
+<li>AC4 preselection support for MStar (only when changing tracks). TVSDK-54731.</li>
+<li>Support of 'kind' property of a TextTrack according to ETSI TS 102 796 V1.5.1,
+  paragraph A.2.12.3. TVSDK-53936.</li>
+<li>OpApp discovery service is enabled by default on Linux. VCRP-727.</li>
+<li>SDK integration is informed when an HbbTV application takes control
+  over broadcast. TVSDK-53642.</li>
+<li>Extended language support, Vewd Core now includes all upstream
+  supported locales for generic browser strings. Note that this
+  increases static footprint with ~9MB. See language support details
+  in <code>localization.html</code> and details on footprint and cleaning in
+  <code>footprint_reduction.html</code>. TVSDK-41501.</li>
+<li>Upgrade support has been extended to all web storage types on all
+  browser contexts. This includes for example HbbTV and Vewd
+  Application Store contexts, as well as the context used for generic
+  windows. TVSDK-54188.</li>
+<li>A new option in the native_egl interface,
+  <code>native_egl_get_initial_window_state</code> makes it possible to create a
+  window without allocating EGL resources directly at
+  start. TVSDK-54596.</li>
+<li>Vewd Application Store windows will now exit the current application
+  on Exit key. TVSDK-53812.</li>
+<li>Security patches: CVE-2020-15968, CVE-2020-15969, CVE-2020-15995, CVE-2020-16005, CVE-2020-16008, CVE-2020-16009, CVE-2020-16015, CVE-2020-16017, CVE-2020-28041, https://crbug.com/1137608</li>
+</ul>
+<h4 id="vewd-core-4211">Vewd Core 4.21.1</h4>
+<ul>
+<li>AV1 support for all streaming types (MSE, Adaptive, Progressive). VCRP-564.</li>
+<li>Add support for CDM v16.3 in Widevine DRM backend. TVSDK-52596.</li>
+<li>Support for pitch-preserving audio-resampling inside Vewd's media backends for
+ platforms that are using ALSA library API (x86, NXP). TVSDK-52444.</li>
+<li>Add explicit 'UVADRM_LibraryShutdown' function call for DRM backend API. TVSDK-53385.</li>
+<li>Disable colors for media backend related logs by default. TVSDK-52691.</li>
+<li>Classes from the Android <code>vewdcore-shared</code> library are now located in
+  "com.vewd.core.shared" package, see [Renamed shared package migration]
+  (TVSDK_4.21_Renamed_shared_package_migration_android.html) TVSDK-51960.</li>
+<li>Stabilization update to Chromium version 84.0.4147.140. TVSDK-53790.</li>
+<li>Security patches: CVE-2020-6573,  CVE-2020-6575, CVE-2020-6576, CVE-2020-15959, CVE-2020-15960, CVE-2020-15965, CVE-2020-15990, SQLite 3.33.0 (CVE-2020-13871, CVE-2020-15358), CVE-2020-15994, CVE-2020-15999, https://crbug.com/1102137</li>
+<li>Include a special client certificate used at runtime to create and
+  register a unique secure device ID. TVSDK-52087.</li>
+<li>GetSDKVersion(), a OMI API to get the full Vewd Core
+  version. TVSDK-52934.</li>
+<li>A new pref to configure CORB, corb_enabled. TVSDK-49783.</li>
+<li>OMI APIs to Suspend and Resume specific Windows. TVSDK-52265.</li>
+<li>Reduction of default LocalStorage limit from 64 to 16
+  MB. TVSDK-51552.</li>
+<li>Removed the 30 days grace period for Cookies. TVSDK-51536.</li>
+<li>Update of SQLite to version 3.33.0. TVSDK-54316.</li>
+<li>Simple platform independent Broadcast Player component, which allows to see
+  video/broadcast content on the screen when <code>UVADvbBackend</code> (PidFilter) API is
+  implemented. Especially on platforms lacking of a physical tuner. VCRP-333.</li>
+<li>Separated Download and Installation process from the OpApp OMI window.
+  For compatibility reasons, functionality is disabled by default and may be
+  enabled via <code>opapp-discovery-as-service</code> feature flag. VCRP-402.</li>
+</ul>
+<h4 id="vewd-core-4210">Vewd Core 4.21.0</h4>
+<ul>
+<li>Update to Chromium version 84.0.4147.125.</li>
+<li>AV1 support for MSE, incoming AV1 support in all streaming types.</li>
+<li>Support for SDP subtitles.</li>
+<li>Improvement of discontinuity handling.</li>
+<li>Support for parallel operations as per EME spec in UVA DRM. Parallel
+  key updates. TVSDK-44352.</li>
+<li>Android backend support for AC-4 in passthrough mode. TVSDK-50720.</li>
+<li>AV1 support in MSE streaming. TVSDK-52152.</li>
+<li>Passing HDR mastering metadata to UVA backend in MSE streaming, for
+  HEVC encoding. TVSDK-50742.</li>
+<li>Support for "Edit box" ('edts') and "Edit list box"
+  ('elst'). TVSDK-49898.</li>
+<li><code>canPlayType</code> now queries the backend applicable to the current
+  media context.  TVSDK-45103.</li>
+<li>Automatic license acquisition for Widevine DRM. TVSDK-51433.</li>
+<li>Backwards buffer for FFmpeg seeks, improving seek time for
+  progressive MPEG2-TS playback. TVSDK-38070.</li>
+<li>Default propagation of CORS settings to link from
+  manifest. TVSDK-46438.</li>
+<li>Deduction of media type from URL during progressive streaming
+  preconditions check. TVSDK-49801.</li>
+<li>Support for the HD+ Operator Application. VCRP-330, VCRP-109.</li>
+<li>Media Pipeline Controller (MPC) based video integration for
+  NXP i.MX 8M VCRP-390.</li>
+<li>Alignment of Widevine DRM backend with CDM v16.2. TVSDK-50508.</li>
+<li>Management of OIPF Configuration object from the Vewd Core Prefs system.</li>
+<li>Employment of Vewd Core logging system in Vewd's proprietary
+  implementation of the media and DRM backend modules. TVSDK-52252.</li>
+<li>New OMI event EGLContextLost added. TVSDK-51427.</li>
+<li>Speech-to-Text now allows setting SocketEndpoint for
+  Nuance. TVSDK-51499.</li>
+<li>Improvements of content resolution handling in HbbTV
+  windows. TVSDK-49710.</li>
+<li>Generation of ObjectIDs used in jsplugins, HbbTV, etc. in the
+  renderer process. TVSDK-50812.</li>
+<li>Improvement of logics for GCs and heap compaction on low memory situation. TVSDK-48723, TVSDK-48495.</li>
+<li>Sysmem_monitor improvement to support duplicate 'browser'
+  processes. TVSDK-47168.</li>
+<li>V8 code cache added but disabled in default configuration. TVSDK-41082.</li>
+<li>New metrics service.The data collected is
+  limited to counters only, covering usage and stability of Vewd Core
+  for the purpose of enabling Vewd to track and improve the products
+  reliability. More details can be found in "Usage statistics" section
+  in the documentation. TVSDK-46158.</li>
+<li>Update of NSS to 3.53.1. TVSDK-50119.</li>
+<li>Update of libressl to 3.2.0. TVSDK-51068.</li>
+<li>Update of curl to 7.70.0. TVSDK-49940.</li>
+<li>ERP number included in pkg-info.json. TVSDK-48518.</li>
+<li>Performance improvements related to VKConstants. TVSDK-32079.</li>
+<li>Memory management improvement in Linux for MSE buffers on memory
+  pressure. TVSDK-51239.</li>
+<li><strong>Upcoming API break notice</strong>:
+  Some aspects of Android 11 (R, api level 30) compatibility require breaking
+  changes in the <code>vewdcore-shared</code> library used by the Vewd Core browser
+  service and all client applications. The change is <em>not</em> present in the 4.21.0 release
+  yet, but will be applied to the followup 4.21.1 release.</li>
+</ul>
+<p>Appropriate migration documentation will be provided, and the scope of the
+  necessary changes is limited to adjusting Java package imports, but it
+  is still a hard API compatibility break, prompting this advance notice.</p>
+<p>Please contact your Vewd project manager for more information and/or an
+  opportunity to apply this change in your project ahead of the 4.21.1 release.
+  TVSDK-51960.
+* Support Android TV 6.0 up to Android TV 10.
+* Improvement of Android Vewd Browser Service startup performance.
+* Improvement of algorithm for clearing caches near out of memory situation on Android.</p>
+<h2 id="documentation-updates_3">Documentation updates</h2>
+<h4 id="vewd-core-4214_1">Vewd Core 4.21.4</h4>
+<ul>
+<li>Documentation for new WebAudio implementation. TVSDK-57733.</li>
+<li>Updated third party licensing documentation. TVSDK-57643.</li>
+</ul>
+<h4 id="vewd-core-4213_1">Vewd Core 4.21.3</h4>
+<ul>
+<li>Web Assembly (wasm) support clarified in the Web specifications documentation.
+  TVSDK-55368.</li>
+</ul>
+<h4 id="vewd-core-4212_1">Vewd Core 4.21.2</h4>
+<ul>
+<li>Updated Linux "Vewd Core Operator Application Module documentation". TVSDK-55259.</li>
+<li>Added documentation about upgrade support. See
+  <code>upgrade_support.html</code>. TVSDK-54188.</li>
+<li>Added documentation related to connection to Vewd Cloud
+  services. See <code>protected_vewd_cloud_services.html</code>. TVSDK-54649.</li>
+<li>Added documentation about support for Nuance for speech
+  recognition on Linux. See <code>speech_recognition.html</code>. TVSDK-46415.</li>
+<li>Third party code components are now listed with a CPE version when
+  such are available. See <code>third_party_code.html</code>. TVSDK-53574.</li>
+<li>Screenshots for Open Internet Browser have been updated in
+  <code>tv_browser.html</code>. TVSDK-53121.</li>
+</ul>
+<h4 id="vewd-core-4211_1">Vewd Core 4.21.1</h4>
+<ul>
+<li>Clarified behavior when multi-backend choosing rules not match. TVSDK-42706.</li>
+<li>NJSE documentation has been updated.</li>
+<li>Vewd One documentation updated with Broadcast Player section. TVSDK-54631.</li>
+</ul>
+<h4 id="vewd-core-4210_1">Vewd Core 4.21.0</h4>
+<ul>
+<li>Documented WebAudio limitations on Linux platform. TVSDK-48025.</li>
+<li>Updated documentation on limits and configuration for dynamic
+  footprint on disk. TVSDK-50517.</li>
+</ul>
+<h2 id="deprecated-or-removed-features-migration-details_3">Deprecated or removed features, migration details</h2>
+<h4 id="vewd-core-4214_2">Vewd Core 4.21.4</h4>
+<h4 id="vewd-core-4213_2">Vewd Core 4.21.3</h4>
+<h4 id="vewd-core-4212_2">Vewd Core 4.21.2</h4>
+<h4 id="vewd-core-4211_2">Vewd Core 4.21.1</h4>
+<ul>
+<li>Remove support for Broadcom RefSW older than 17.1. TVSDK-53831.</li>
+<li>Remove all the gstreamer related assets from Vewd Core. TVSDK-53306.</li>
+</ul>
+<h4 id="vewd-core-4210_2">Vewd Core 4.21.0</h4>
+<ul>
+<li>Deprecate UVAMediaBackend::addTrack. TVSDK-48377.</li>
+<li>Removed generic OpApp proprietary functions. From now on Vewd adds
+  dedicated methods for specific broadcasters.</li>
+<li>Removed the Handset library (libooifuvabackend-handset.so).  Its
+  functionality is now handled entirely by the Vewd Core</li>
+<li>Persistent storage for generic windows has been moved from <code>browser_home</code>
+  to <code>browser_home/contexts/generic</code>, storage for external named
+  contexts has been moved to <code>browser_home/contexts/external/</code>. TVSDK-38248.</li>
+<li>Disabled Application Cache API. TVSDK-52090.</li>
+<li>Limited support of Vewd Core upgrade from 4.20.x to 4.21.0.</li>
+<li>Linux OOIF Proxy and Handset backends migration, see the 4.21
+  OOIF Proxy migration document in the package.</li>
+</ul>
+<h2 id="bug-fixes_3">Bug fixes</h2>
+<h4 id="vewd-core-4214_3">Vewd Core 4.21.4</h4>
+<ul>
+<li>Fixed the incorrectly chosen Marlin DRM urls "https://<em>#</em>". Narrowed down
+  Marlin Compound URI filter. TVSDK-57443.</li>
+<li>Accept dash segments with negative start. TVSDK-58668.</li>
+<li>Handle EOS sample in passthrough mode on Android after playback ends. Wait for
+  the playback to reach the time of the last data sample received prior to the
+  EOS sample. Fix video freeze and jumping forward near the end of playback of
+  some streams with AC4 audio. TVSDK-57563.</li>
+<li>Use AC4 prefix without CRC and Fix AC4 audio on BCM. TVSDK-59354.</li>
+<li>Focus issue fix for Browser UI url bar. TVSDK-45321.</li>
+<li>Focus and layout issues fixed in Virtual Keyboard. TVSDK-58213,
+  TVSDK-58223.</li>
+</ul>
+<h4 id="vewd-core-4213_3">Vewd Core 4.21.3</h4>
+<ul>
+<li>Fixed some HLS streams playback by creating audio, video tracks for every
+  unique Rendition Group. TVSDK-55526.</li>
+<li>Prevented occasional crash on stress tests by full migration of mojo code to
+  new Remote<T>/Receiver<T> types. TVSDK-47453, TVSDK-56094, TVARCH-18.</li>
+<li>Handle broken HLS playlist with different discontinuity sequences, preventing
+  crash. TVSDK-47120.</li>
+<li>Added handling of various SDR colorspaces as BT709 - instead of rejecting
+  them. TVSDK-55947.</li>
+<li>Fixed choosing SecureTime versus AntiRollbackClock in PlayReady DRM
+  in runtime on Broadcom platforms. TVSDK-55831.</li>
+<li>Fixed incorrect synchronizing to platform vsync on Novatek when it was
+  changed right after playback starts. TVSDK-55694.</li>
+<li>Avoid potential high-cpu usage in WebAudio. TVSDK-56022.</li>
+<li>Disabled immediate playback stop when encountering video decoder error
+  on Broadcom. TVSDK-55884.</li>
+<li>HLD threads can have adjusted CPU affinity. TVSDK-56016.</li>
+<li>Added passing video rect to Media Backend (HLD) through native_egl
+  on many platforms. TVSDK-55280.</li>
+<li>Added no_sync (low latency) video decoding on Novatek. TVSDK-56384.</li>
+<li>Security fixes: CVE-2020-16015, CVE-2020-28041. TVSDK-55621, TVSDK-55039.</li>
+<li>VK Constants are now correctly applied on content script’s environment instead
+  of re-applied in the main JS environment when content scripts are loaded.
+  TVSDK-55915.</li>
+<li>Fixes for IME and Virtual Keyboard visibility problems. TVSDK-56172,
+  TVSDK-56160.</li>
+</ul>
+<h4 id="vewd-core-4212_3">Vewd Core 4.21.2</h4>
+<ul>
+<li>Fixed stuttering in AC4 multiple presentations streams. TVSDK-54523.</li>
+<li>Fixed Amazon Alexa response playback when it's using chunked progressive mp3.
+  TVSDK-52605.</li>
+<li>Fixed audio stutter at the beginning of fast playback on soft_av based
+  platforms (x86, Novatek, NXP). TVSDK-54799.</li>
+<li>Fixed video rect size interpretation on Novatek 2k/4k devices. TVSDK-54859.</li>
+<li>Fixed Novatek audio volume not being set for all outputs. TVSDK-54225.</li>
+<li>Fixed long delay in EOS reporting on Novatek if there is no audio data to play
+  at all. TVSDK-53927.</li>
+<li>Fixed a problem when sometimes an HbbTV application did not load on a newly
+  selected service if network connection was very slow. TVSDK-54697.</li>
+<li>Fixed support for setting <code>corb_enabled</code> in runtime. This allows
+  CORB to be disabled after Vewd Core initialization. TVSDK-54567.</li>
+<li>Vewd Core now reuse window ids for destroyed windows. TVSDK-54948.</li>
+<li>Fixed tab thumbnail icon for about:blank in Open Internet
+  module. TVSDK-53963.</li>
+<li>Fixed decryption issue of Linux Browser UI cookies after
+  migration. TVSDK-54152.</li>
+</ul>
+<h4 id="vewd-core-4211_3">Vewd Core 4.21.1</h4>
+<ul>
+<li>Removed attempts to use uninitialized selections not found in stream for HLS.
+  TVSDK-53151.</li>
+<li>Aligned mapping between Selections and Adaptation in case of unsupported
+  types/codecs. TVSDK-52977.</li>
+<li>Fixed corner cases during shutdown. TVSDK-49546, TVSDK-54156, TVSDK-53868.</li>
+<li>Included AC4 preselection in Adaptation selection. TVSDK-54254.</li>
+<li>Accounted for start of a Period in last segment time calculation. TVSDK-53818.</li>
+<li>Fixed selection of streams in FFmpegDemuxer. TVSDK-48805.</li>
+<li>Marlin XCA: return 'nonce' value in prepareForOperatorReset command as a hex
+  string instead of regular one. TVSDK-52902.</li>
+<li>Added missing Drm_Platform_Uninitialize() on Broadcom. TVSDK-53380.</li>
+<li>Fixed release of the native egl window on suspend. TVSDK-53739.</li>
+<li>Fixed resumption of media playback on return from suspend. TVSDK-53010.</li>
+<li>Fixed BrowserUI file download dialog handling. TVSDK-53214.</li>
+<li>Session storage is deleted at the end of the session. TVSDK-51451.</li>
+<li>Fixes in UI responsible for site notification approval. TVSDK-53839.</li>
+</ul>
+<h4 id="vewd-core-4210_3">Vewd Core 4.21.0</h4>
+<ul>
+<li>Fixed seek accuracy in Android backend causing
+  org.hbbtv_UHD-HLG10-SEEKACCURACY0030 to fail. TVSDK-49963.</li>
+<li>Fixed video playback freeze at the end of stream visible for example
+  in org.hbbtv_ADINS011 test. TVSDK-49871.</li>
+<li>Improved HLS content detection by using HTTP's content type
+  header. TVSDK-50308, TVSDK-52527.</li>
+<li>Fixed deadlock during media resources swap. TVSDK-48740.</li>
+<li>Optimized memory usage by clearing subtitle cues from behind the
+  playback position, TVSDK-47583.</li>
+<li>Fixed broadcast and broadband playing simultaneously on
+  Android. TVSDK-50208.</li>
+<li>Fixed, upstreamed, and patched locally a Mojo bug causing occasional
+  SDK lockups. TVSDK-46591.</li>
+<li>Postponed out of band text track mode update after
+  autoselection. TVSDK-49692.</li>
+<li>Decreased latency in loading subtitles causing lack of rendering
+  early appearing subtitles. TVSDK-48739.</li>
+</ul>
+<h2 id="known-issues_3">Known issues</h2>
+<p>This section lists issues in Vewd Core not sorted in current release
+as well as limitations coming from external components.</p>
+<h4 id="vewd-core-4215">Vewd Core 4.21.5</h4>
+<h4 id="vewd-core-4214_4">Vewd Core 4.21.4</h4>
+<h4 id="vewd-core-4213_4">Vewd Core 4.21.3</h4>
+<h4 id="vewd-core-4212_4">Vewd Core 4.21.2</h4>
+<h4 id="vewd-core-4211_4">Vewd Core 4.21.1</h4>
+<h4 id="vewd-core-4210_4">Vewd Core 4.21.0</h4>
+<h2 id="features-scheduled-in-subsequent-releases_3">Features scheduled in subsequent releases</h2>
+<p>This section lists features not available in current release but already under
+development</p>
+<ul>
+<li>WebRTC support on Linux. VCRP-882, VCRP-307.</li>
+</ul>
+<p><strong><a href="#Top">Back to top</a></strong></p>
+<hr />
+<h1 id="release-notes-for-vewd-core-420">Release Notes for Vewd Core 4.20</h1>
+<h2 id="supported-platforms">Supported platforms</h2>
+<ul>
+<li>MediaTek MTK9602</li>
+<li>Broadcom BCM72604</li>
+<li>MStar MSD6886</li>
+<li>Novatek NT72671</li>
+<li>NXP i.MX 8M</li>
+</ul>
+<h3 id="no-evaluation-packages-available">No evaluation packages available</h3>
+<ul>
+<li>Broadcom BCM97445</li>
+<li>Broadcom BCM97231</li>
+<li>Broadcom BCM97241</li>
+<li>Broadcom BCM97250</li>
+<li>Broadcom BCM97251</li>
+<li>Broadcom BCM97252s</li>
+<li>MStar 104b</li>
+<li>Novatek NT72563</li>
+</ul>
+<h2 id="new-features-and-important-highlights_4">New Features and important highlights</h2>
+<h4 id="vewd-core-4205">Vewd Core 4.20.5</h4>
+<ul>
+<li>Video integration for NXP i.MX 8M in Beta quality.</li>
+<li>Marlin XCA DRM backend implementation aligned with v1.3.9 specification. ID 51113</li>
+<li>Support for CDM v15 in Widevine DRM backend. ID 51733</li>
+<li>Remove libcurl dependency from PlayReady DRM backend. ID 38631</li>
+<li>Security patches: CVE-2020-6451, CVE-2020-6450, CVE-2020-6457, CVE-2020-6449, CVE-2020-6429,
+  CVE-2020-6462, https://crbug.com/1063566, skip lifecycle change during AX serialization.</li>
+<li>Handset module is moved into Vewd Core. ID 50088</li>
+<li>OIPF capabilities related to the  supported DRMs and number of HW decoders are taken directly
+  from DRM backends and resource manager. ID 50170, ID 51078</li>
+<li>New OMI event EGLContextLost added. ID 51427</li>
+<li>Speech-to-Text now allows setting SocketEndpoint for Nuance. ID 51499</li>
+<li>Improvements of content resolution handling in HbbTV windows is now also featured in Android. ID 49710</li>
+<li>ObjectIDs used in jsplugins, HbbTV, etc. are now generated in the renderer process. ID 50812</li>
+<li>Logics for GCs and heap compaction on low memory situation have been improved. ID 48723, 48495</li>
+<li>5s timeout on unload events have been added to avoid blocking close on HbbTV TerminateApplication
+  for applications adding infinite loops to unload events. ID 50973</li>
+</ul>
+<h4 id="vewd-core-4204">Vewd Core 4.20.4</h4>
+<ul>
+<li>Video integration for Mediatek MTK9602.</li>
+<li>Video integration for NXP i.MX 8M in Alpha quality.</li>
+<li>"Vewd One" can now be disabled using command line switch <code>--disable-vewd-one</code>.
+  <code>TURN_OFF_V1</code> environment variable is still operational but it will be removed
+  with next release.</li>
+<li>Security patches: CVE-2020-6449, CVE-2020-6429, CVE-2020-6426, CVE-2020-6422,
+  CVE-2019-20503, CVE-2020-6420, CVE-2020-6384, CVE-2020-6383, CVE-2020-6388,
+  CVE-2020-6389, CVE-2019-18197, CVE-2020-6382, CVE-2020-6381, CVE-2020-6378,
+  CVE-2019-13764, CVE-2019-13735, CVE-2019-13730, CVE-2019-13728, CVE-2020-637</li>
+<li>Metrics for Video are now enabled ID 47223, ID 49115.</li>
+<li>Deduced media type from URL during progressive streaming preconditions check ID 49801.</li>
+<li>Support for CBCS encryption mode inside Vewd Core media stack.</li>
+</ul>
+<h4 id="vewd-core-4203">Vewd Core 4.20.3</h4>
+<ul>
+<li>A new metrics service has been enabled that will replace the
+  existing statistics service from the 4.21 version. The data
+  collected is limited to counters only, covering usage and stability
+  of Vewd Core for the purpose of enabling Vewd to track and improve
+  the products reliability. Metrics data will be logged continuously
+  and reported on a 24 hour interval. The new metrics service rely on
+  a new device ID value that is generated on the device and submitted
+  with the metrics data. In the Vewd Cloud, the device ID and any
+  other data received are treated in accordance GDPR and local privacy
+  regulations. There should be no performance impact from the new
+  service. ID 46158.</li>
+</ul>
+<h4 id="vewd-core-4202">Vewd Core 4.20.2</h4>
+<ul>
+<li>Video integration for MStar MSD6886 in Beta quality.</li>
+<li>Dual-decoding with single output for Mstar MSD6886.</li>
+<li>Basic video integration for MTK9602.</li>
+<li>Sysmem_monitor improvement to support duplicate 'browser' processes. ID 47168.</li>
+<li>V8 code cache added but disabled in default configuration. ID 41082.</li>
+<li>Improvements in video playback for some platforms: no more visible black screens or flickering during seeking the video</li>
+<li>Support for Marlin ExpressPlay CA (XCA) in terms of hbbTV integration.
+  The implementation is aligned with XPCA specification 1.3.3, apart from
+  AccessCriteriaChanged and operatorMessage notifications and getOperatorMessages
+  command, ID 47904. The remaining functions will be implemented in subsequent releases.</li>
+</ul>
+<h4 id="vewd-core-4200">Vewd Core 4.20.0</h4>
+<ul>
+<li>Update to Chromium version 77.0.3865</li>
+<li>Support for compositor based video rectangle positioning (Linux), ID 41087
+  This make it possible to properly align video content during
+  animations. Note that proper platform capabilities and integration
+  is needed.</li>
+<li>Extended media resource management, ID 40814.
+  Vewd Core will now try to preallocate a resource to a media backend
+  before it should acquire it (if possible) to improve playback
+  startup and ad-insertion switch performance. Furthermore, Vewd Core
+  now also manages resource that is to be used for playback of the
+  broadcast content. Integration must use new API to properly acquire
+  the resource and inform about release of the resource so it may be
+  used by other entities (e.g. media backends).</li>
+<li>Media Pipeline Controller (MPC) based video integration for MediaTek
+  MT5597, Novatek NT72671, Broadcom BCM72604 and x86-64 platforms.</li>
+<li>Basic version of Media Pipeline Controller (MPC) based media
+  integration on Amlogic S905x, ALi M3528, MStar MSD6886 platforms
+  added.</li>
+<li>Dual-decoding with a single output has been implemented inside Media
+  Pipeline Controller (MPC) for Novatek NT72671 platform. The feature
+  is enabled on default.</li>
+<li>Suspend support (Linux), ID 38249
+  This feature can be used to minimize memory consumption while Vewd
+  Core is in the background while still keeping it alive. Suspend mode
+  will among other things force garbage collect, drop graphics
+  resources, video backends and screenreader. See more details in the
+  new “Memory management” documentation and OMI API documentation.</li>
+<li>Optional resource files for static footprint reductions (Linux, Android), ID 38376
+  This allows for easy removal of not needed resources to minimize
+  static footprint, including:</li>
+<li>Devtools. devtools UI will instead be loaded from server.</li>
+<li>Browser UI resource files, browser.pak.</li>
+<li>ScreenReader on Linux, Chromevox.</li>
+<li>Virtual Keyboard.
+  See “Static footprint reduction” section for more details.</li>
+<li>SpeechRecognition support (Linux), ID 39722
+  Linux support of Speech Recognition Web Speech API,
+  https://w3c.github.io/speech-api with a UVA API for microphone
+  integration and a connection to the Google Cloud Speech-to-Text
+  service. See “Speech Recognition” section for details.</li>
+<li>Dynamic Memory limit (Linux), ID 39911
+  The MEMORY_LIMIT is now dynamic. A new OMI API allow runtime
+  adjustment of the memory limit to allow the platform integration to
+  tune this depending on the overall situation in platform /
+  OS. Increasing memory when possible may allow better performance and
+  bigger video buffers while decreasing it may allow for a separate
+  background application to run.</li>
+<li>Updated GFX memory management (Linux), ID 39522
+  The updated graphics memory management allows policy updates to
+  enable trimming of gfx bitmap memory caches in order to be
+  restrictive with memory in paint operations. Updates also include
+  possibility to set a soft gfx memory level in addition to the
+  present hard upper limit.</li>
+<li>Tools and APIs for memory management (Linux), ID 39719, 31970
+  Vewd Core include an improved tool (the sysmem_monitor) for
+  monitoring and measuring memory usage of applications running on a
+  system. This may be used for tuning limits to the new gfx memory
+  management and setting policies for dynamic memory limits.
+  The OMI APIs have been extended to allow profiling graphics memory
+  and peak memory usage.</li>
+<li>GDPR improvements (Linux, Android), ID 36233
+  Features to facilitate GDPR compliance added preferences, APIs and
+  Browser UI updates to allow users to clear all private data.</li>
+<li>Implementation of the Application Discovery Over Broadband (ADOB),
+  version one of the specification. ID VCRP-28.</li>
+<li>Implemented methods for OpApps discovering, unpacking, decrypting
+  and validating. ID VCRP-32.</li>
+<li>Released "Vewd One" - a component that makes OIPF integrations
+  simpler by utilising a new PidFilter API. ID VCRP-84.</li>
+<li>TV UI for DVB markets on Android (MStar T22)
+  Introducing TV UI for DVB T/S/C broadcast signals on MStar T22 Android-based
+  platform. The solution currently supports UK, Germany and Austria markets.
+  TV UI consists of EPG, Mini Guide together with Zapper, and supports
+  HbbTV application, too. It fulfils Android TV Input Framework architecture
+  requirements therefore our solution consists of Vewd Android TV Application
+  and Vewd Android TV Input Service.</li>
+<li>DTS Express and Dolby AC4 (Android), ID 41340, 45338
+  Vewd Media Player Module on Android now supports DTS Express and
+  Dolby AC4 audio codecs.</li>
+<li>Accessibility support (Android), ID 44485
+  Vewd Android Core exposes virtual view structure for each of thin client
+  widgets, that represent elements on web pages. For further details please see
+  accessibility_android.md documentation.</li>
+<li>Text to Speech (Android), ID 45101
+  Text to speech (W3C WebSpeech API) is enabled by default and utilizes
+  Android TextToSpeech API.</li>
+<li>SRMP (Single Representation, Multiple Preselections) support (DASH)</li>
+<li>Allow to set transparent background, ID 40348</li>
+<li>Remove highlighted focus ring for screen reader, ID 33775</li>
+<li>Improved desktop / x86 implementation of graphics and video
+  rendering. ID 40015, 42007</li>
+<li>Video punch through improvements, allowing proper rendering of video
+  element on open internet. ID 40321</li>
+<li>JSPlugin improvements including optimization of collections and hard
+  caching. ID 39492, 39504</li>
+<li>Virtual Keyboard improvements - footprint reduction by lifetime
+  management, activation notification, language configuration
+  support. ID 21267, 40367, 40338</li>
+<li>Do not track improvements, ID 37048</li>
+<li>License key format has changed and changed name from watermark.key to
+  license.key. A new license file will need to be made for each upgrading
+  customer.</li>
+<li>libomi internal freetype and fontconfig is now used, ID 9381</li>
+<li>libexpat dependency removed, ID 31236</li>
+<li>Android GPUCache limits are now also used on Linux, ID 38629</li>
+<li>LLD (the LLVM linker) is used for linking on Linux, ID 36294</li>
+<li>Increased the internal minimum v8 heap size to avoid v8 OOM, ID 44366</li>
+<li>BrowserUI renderers are handled as separate context, ID 42308</li>
+<li>Reference example makefiles have been reworked, ID 36912</li>
+<li>Legacy opera based names have been removed, ID 38751</li>
+<li>BrowserUI speed-dials changed from screenshots to generated
+  thumbnails. ID 17327</li>
+<li>Out-of-process network services. This moves network functionality
+  out of the browser process and into a new utility process. ID 45107</li>
+</ul>
+<h2 id="documentation-updates_4">Documentation updates</h2>
+<h4 id="vewd-core-4205_1">Vewd Core 4.20.5</h4>
+<ul>
+<li>Improved documentation on AudioInputBackendType. ID 51008</li>
+<li>Third party documentation now provides versions where available. ID 49888</li>
+<li>Documentation include details about included root certificates. ID 49674</li>
+</ul>
+<h4 id="vewd-core-4200_1">Vewd Core 4.20.0</h4>
+<ul>
+<li>BrowserUI language support documentation have been updated.</li>
+<li>Vewd Core provide detailed information on disk cache usage to allow
+  control of disk footprint in deployments.</li>
+<li>Third party licensing have been updated.</li>
+<li>The memory management related documentation has been improved. .</li>
+</ul>
+<h2 id="deprecated-or-removed-features-migration-details_4">Deprecated or removed features, Migration details</h2>
+<p>This section lists changes in the release which may directly affect migration
+to the new product from an older version of the SDK.</p>
+<h4 id="vewd-core-4200_2">Vewd Core 4.20.0</h4>
+<ul>
+<li>DirectFB graphics backend is no longer supported. ID 35720</li>
+<li>Starting with chromium 70 Application Cache API usage is restricted to secure origins.
+  To mitigate this either modify your setup to serve application content via https, or pass
+  --disable-blink-features=RestrictAppCacheToSecureContexts command line flag to process
+  embedding Vewd Core SDK. ID 37885.</li>
+<li>The logic behind input handling using OMI IME APIs has been
+  refactored to fix some known issues. There are no API changes but
+  an implicit set of focus was removed at IMECommit/IMECancel. Focus
+  now need to be set explicitly by the integration. ID 36978.</li>
+</ul>
+<h2 id="bug-fixes_4">Bug fixes</h2>
+<h4 id="vewd-core-4205_2">Vewd Core 4.20.5</h4>
+<ul>
+<li>[OpApp] Installed application is removed from the storage. ID 51062.</li>
+<li>[NXP] [Crash] During VCD tests wl_list_init crash appears randomly. ID 51001.</li>
+<li>[Marlin][XPCA] Fix getEntitlementPackages and getEntitlementPackagesByItemId commands. ID 50906.</li>
+<li>[DCM-CC] Fixed memory leak in the GkWare library. ID 50930.</li>
+<li>[Playready DRM]: only bind non-SVP decrypter if needed (fix required to properly support SL3000). ID 51052</li>
+<li>Fix of progress bar positioning in Browser UI for “Always Show Menu Bar” mode. ID 50817</li>
+<li>Virtual Keyboard window focus fix. ID 51255</li>
+<li>Crashfix related to permission requests to payment handlers affecting klm.com. ID 50555</li>
+<li>Crashfix related to pages using removeChild on subframes on page load in combination with
+  browser.js injection. Affecting bender.de. ID 49803</li>
+<li>GetWindowMemoryInformation is fixed to again report usage of child windows. ID 49479</li>
+<li>[Android] Incorrect end-of-stream handling in some cases. ID 42934, 51193</li>
+<li>[Android] Issue switching between non-DRM and DRM media content. ID 50665</li>
+<li>[Video] Issue with broadcast and broadband are playing simultaneously on Android. ID 50208</li>
+<li>[Video] Fix, upstream and patch locally a Mojo bug causing occasional SDK lockups. ID 46591</li>
+<li>[Video] Postpone out of band text track mode update after autoselection. ID 49692</li>
+</ul>
+<h4 id="vewd-core-4204_1">Vewd Core 4.20.4</h4>
+<ul>
+<li>MEDIA_ERR_DECODE error occurs after 20 minutes of video resize stress tests. ID 49071.</li>
+<li>Test-case org.hbbtv_EME0090 fails on MSD6886. ID 48842.</li>
+<li>Warm startup on BCM72604 is longer. ID 48680.</li>
+<li>in-band TTML subtitles do not work. ID 48659.</li>
+<li>org.hbbtv_MEDIAPLAYER0170 timeouts on step 4. ID 49205.</li>
+<li>Crash while performing fr.hdforum_93440043 and fr.hdforum_93440046 tests. ID 49161.</li>
+<li>[Novatek] Video rect comes late in ad-ins scenario. ID 49432.</li>
+<li>Use after destroy bug in HbbTVTaskManager::Run. ID 49472.</li>
+<li>Use after delete in Inaris MS master server. ID 49553.</li>
+<li>Incorrect aspect ratio of broadcast when UI is visible. ID 49632.</li>
+<li>mStarT22 platform: Hbbtv app relaunches after the test passes. ID 48424.</li>
+<li>Video does not start - deadlock during resources swap ID 48740.</li>
+<li>Subtitles are not visible in some CATAL tests ID 49093.</li>
+<li>First subtitles not rendered (latency in loading subtitles) ID 48739.</li>
+<li>Allow MSE buffer reduction on low memory also for videos in iframe. ID 49477.</li>
+<li>Metrics reporting is restricted to use https. ID 50241.</li>
+</ul>
+<h4 id="vewd-core-4203_1">Vewd Core 4.20.3</h4>
+<ul>
+<li>SDK doesn't obey TCP keep-alive packets which causes fail of MD VOD 14 BBC Platform test-case on Android. ID 47315.</li>
+<li>Missing broadcast in newly created application on Android platforms with Broadcast Resource User feature turned on. ID 48112.</li>
+<li>Crash when Vewd Core tries to use terminal certificate that is already added as permanent to nss database. ID 48438</li>
+<li>Security fixes for CVE-2019-13728, CVE-2019-13730, CVE-2019-13734, CVE-2019-13735, CVE-2019-13750, CVE-2019-13751, CVE-2019-13752, CVE-2019-13753, CVE-2019-13764.</li>
+<li>Sqlite upgraded to version 3.30.1</li>
+<li>Fixes caching issue with BBC Bigscreen Player. ID 47747.</li>
+<li>Fixed crash in DSMCC module. ID 48230.</li>
+<li>Fixed crash during VODMediaPlayer construction. ID 48228.</li>
+<li>Fixed crash during fast audio switch stress tests. ID 48264.</li>
+<li>Fixed races in UVAFactory. ID 48349.</li>
+<li>Fixed random crashes in Media Synchronizer module. ID 48615.</li>
+<li>Fixed slow initial channel tune on mStar T22 platform. ID 48433.</li>
+<li>Fixed crash on particular DVB stream. ID 48608.</li>
+<li>Fixed problem with starting HbbTV app on mStar T22 platform. ID 48849.</li>
+<li>Multiple OpApp related fixes. ID 47389, 47518, 47610, 48706.</li>
+<li>PCM output works know on. ID 46829.</li>
+</ul>
+<h4 id="vewd-core-4202_1">Vewd Core 4.20.2</h4>
+<ul>
+<li>MStar T22 - Holes in the EPG should not appear anymore. ID 47539.</li>
+<li>NT72671 - YouTube EME test-case 9 passes again. ID 47494.</li>
+<li>MStar T22 - TC-25 from BBC HbbTV Test Pack February 2019 passes again. ID 47496.</li>
+<li>Fixed probles with BBC HbbTV application launch. ID 47565</li>
+<li>Chromium security fixes - 1015945, 1017961, 1016450, 1014607. ID 47738, 47725, 47724, 47384.</li>
+<li>Zygote restarter fix. ID 47238.</li>
+<li>HTMLMediaElement.captureStream crash fix. ID 47226.</li>
+<li>Fixup of highlight issue in a BBC IP Video test. ID 47027.</li>
+</ul>
+<h4 id="vewd-core-4201">Vewd Core 4.20.1</h4>
+<ul>
+<li>Javascript dialogs events are now supported by OMI API. ID 2390.</li>
+<li>Fixed an EAC3 audio codec recognition issue during MSE playback. ID 16368.</li>
+<li>Vewd Standalone Player works again after migration of network stack code. ID 41331.</li>
+</ul>
+<h4 id="vewd-core-4200_3">Vewd Core 4.20.0</h4>
+<ul>
+<li>The crash in integration with DCHECKs enabled when playing a HLS discontinouity stream,
+  provided that the subtitles are turned on in the very last second of the first
+  period and discontinouity is not ignored is now fixed. ID 37120.</li>
+</ul>
+<h2 id="known-issues_4">Known issues</h2>
+<h4 id="vewd-core-4204_2">Vewd Core 4.20.4</h4>
+<ul>
+<li>Vewd Core leaks memory when BBC_certification_PSB1_V6.ts stream is tuned on Android platform. Leak does not occur on Linux-based platforms. ID 45789.</li>
+<li>MS LIVE 15 from BBC Platform Test Pack fails because of attempts to access non-existent segments. ID 45846.</li>
+<li>On mStar T22 platform, broadcast and broadband are playing simultaneously after enabling dual decoder mode. ID 50208.</li>
+</ul>
+<h4 id="vewd-core-4203_2">Vewd Core 4.20.3</h4>
+<ul>
+<li>Vewd Core leaks memory when BBC_certification_PSB1_V6.ts stream is tuned on Android platform. Leak does not occur on Linux-based platforms. ID 45789.</li>
+<li>MS LIVE 15 from BBC Platform Test Pack fails because of attempts to access non-existent segments. ID 45846.</li>
+<li>On mStar T22 platform, broadcast and broadband are playing simultaneously after enabling dual decoder mode</li>
+<li>MEDIA_ERR_DECODE error occurs after 20 minutes of video resize stress tests. ID 49071.</li>
+<li>Test-case org.hbbtv_EME0090 fails on MSD6886. ID 48842.</li>
+<li>Warm startup on BCM72604 is longer. ID 48680.</li>
+<li>Device attempts to access non-existent segments on mStar T22 platform (BBC Platform test-suite). ID 45846.</li>
+</ul>
+<h4 id="vewd-core-4202_2">Vewd Core 4.20.2</h4>
+<ul>
+<li>Vewd Core leaks memory when BBC_certification_PSB1_V6.ts stream is tuned on Android platform. Leak does not occur on Linux-based platforms. ID 45789.</li>
+<li>ClearKey encrypted main content fails to start in ITV Hub app (FreeView Play) on Android platform. ID 47516.</li>
+<li>SDK doesn't obey TCP keep-alive packets which causes fail of MD VOD 14 BBC Platform test-case on Android. ID 47315.</li>
+<li>MS LIVE 15 from BBC Platform Test Pack fails because of attempts to access non-existent segments. ID 45846.</li>
+<li>Playback on LovesTV app on BCM72604 stops after 3 minutes. ID 47531.</li>
+<li>Missing broadcast in newly created application on Android platforms with Broadcast Resource User feature turned on. ID 48112.</li>
+</ul>
+<h4 id="vewd-core-4201_1">Vewd Core 4.20.1</h4>
+<ul>
+<li>Vewd Core leaks memory when BBC_certification_PSB1_V6.ts stream is tuned on Android platform. Leak does not occur on Linux-based platforms. ID 45789.</li>
+<li>ClearKey encrypted main content fails to start in ITV Hub app (FreeView Play) on Android platform. ID 47516.</li>
+<li>Joining IP insertion mid-way on does not work in BBC Content Substitution test-set. ID 47496.</li>
+<li>WidevineVP9.LowVideo test-case from YouTube test-suite fails on NT72671. ID 47494.</li>
+<li>SDK doesn't obey TCP keep-alive packets which causes fail of MD VOD 14 BBC Platform test-case on Android. ID 47315.</li>
+<li>TC-25 from BBC HbbTV Test Pack February 2019 v6.0 fails on all platforms. ID 47027.</li>
+<li>MS LIVE 15 from BBC Platform Test Pack fails because of attempts to access non-existent segments. ID 45846.</li>
+<li>Playback on LovesTV app on BCM72604 stops after 3 minutes. ID 47531.</li>
+<li>There are holes in the EPG on mStar T22 (Android). ID 47539.</li>
+</ul>
+<h4 id="vewd-core-4200_4">Vewd Core 4.20.0</h4>
+<ul>
+<li>Vewd Core leaks memory when BBC_certification_PSB1_V6.ts stream is tuned
+  on Android platform. Leak does not occur on Linux-based platforms. ID 45789.</li>
+</ul>
+<p><strong><a href="#Top">Back to top</a></strong></p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

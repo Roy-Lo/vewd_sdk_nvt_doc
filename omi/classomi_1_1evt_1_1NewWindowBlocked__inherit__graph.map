@@ -1,0 +1,5 @@
+<map id="omi::evt::NewWindowBlocked" name="omi::evt::NewWindowBlocked">
+<area shape="rect" id="node1" title="Event to indicate that Vewd Core blocked a window.open request. This event will be sent when DOM wind..." alt="" coords="5,155,221,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="67,80,159,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="58,5,169,32"/>
+</map>

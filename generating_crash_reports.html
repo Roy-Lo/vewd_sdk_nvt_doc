@@ -1,0 +1,35 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Generating crash reports</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Generating crash reports</h1>
+<p>If Vewd Core crashes, and the crash is hard for others to reproduce, it can be
+benefitial to provide Vewd with a crash report. Crash reports can be used by a
+developer alongside debug information to inspect program state even though the
+developer can't reproduce the crash themselves.
+In order to generate crash reports, provide the command line flag
+<code>--enable-crash-reporter</code> to Vewd Core <code>omi::Browser</code>. If the browser crashes,
+it will generate crash reports in <code>$BROWSER_HOME/Crashpad</code>, which can be useful
+information for developers if they are unable to reproduce any given crash.</p>
+<p>Note that crash reports may contain personal information such as URLs visited in
+the browser and general system information. By providing crash reports to Vewd, you
+consent to Vewd handling any such information.</p>
+<p>Note that enabling the crash reporter will store crash reports on disk. At this
+stage, Vewd does not recommend enabling this feature for production devices.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

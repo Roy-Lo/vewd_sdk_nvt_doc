@@ -1,0 +1,59 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Vewd OIPF Framework - Introduction</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Vewd OIPF Framework - Introduction</h1>
+<p>Introduction to the Vewd OIPF Framework</p>
+<h6 id="_1"></h6>
+<p>The Vewd Open IPTV Framework (OOIF) allows for the development of following
+DAE interfaces:</p>
+<ul>
+<li><a href="https://oipf.tv">OIPF</a> (Open IPTV Forum) interfaces
+  as specified in <a href="https://oipf.tv/docs/OIPF-T1-R2_Specification-Volume-5-Declarative-Application-Environment-v2_3-2014-01-24.pdf">&quot;Volume 5 - Declarative Application Environment V2.3&quot;</a></li>
+<li><a href="https://www.etsi.org/deliver/etsi_ts/102700_102799/102796/01.02.01_60/ts_102796v010201p.pdf">HbbTV 1.5</a>
+  (Hybrid broadcast broadband TV) interfaces as specified in &quot;TS 102 796 V1.2.1&quot;.</li>
+<li><a href="https://www.hbbtv.org/wp-content/uploads/2015/07/HbbTV-SPEC20-00023-002-HbbTV_2.0.1_specification_for_publication_clean.pdf">HbbTV 2.0.1</a>
+  (Hybrid broadcast broadband TV) interfaces as specified in &quot;TS 102 796 V1.4.1&quot;.</li>
+<li>HbbTV related profiles like: Freeview Play, Tivuon and others.</li>
+</ul>
+<p>OIPF is a global standard for internet-based TV applications, while
+HbbTV and related are standards, based on a subset of OIPF. Therefore,
+<em>for the HbbTV and other options, Vewd supports these of the OIPF interfaces, which are mandatory for these standards</em>, plus
+Download and PVR OIPF APIs as extras. Also, for the pure OIPF option, some interfaces
+are not available by default.</p>
+<h2 id="introduction-to-the-ooif">Introduction to the OOIF</h2>
+<p>The OOIF is Vewd's solution for implementing the JavaScript
+extensions defined in the OIPF / HbbTV and related specifications and mapping
+them down to the native functionality of the device. The different versions of
+these specifications are handled as modes of the HbbTV option.</p>
+<p align="center" ><img src="ooif_arch.png" width="100%" height="100%" alt="OOIF architecture"/></p>
+
+<p>The Vewd OIPF Framework provides a binding between JavaScript interfaces
+described in OIPF / HbbTV and related specifications and the platform. All interfaces are implemented
+in the form of UVA backends (which provide, in most cases a one-to-one mapping).
+For more information about UVA (Universal Video Architecture) architecture
+and UVA backends, please refer to <a href="uva/index.html">Universal Video Architecture</a>.</p>
+<p>In-package-delivered dummy implementation of UVA backends does not contain any
+logic or complicated semantics. The integrator's role is to implement the
+functionality described in the OIPF/HbbTV and related specifications by
+connecting it with the platform. The integrator can implement only the parts
+that are supported by the platform.</p>
+<p>By default, Vewd provides a DRM backend implementing the ClearKey system.
+It can be found in the Vewd Core package in the "uva_drm_backends" directory.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

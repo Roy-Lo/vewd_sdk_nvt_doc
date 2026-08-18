@@ -1,0 +1,4 @@
+<map id="omi::components::input::InputReaderDelegate" name="omi::components::input::InputReaderDelegate">
+<area shape="rect" id="node1" title="Input reader delegate interface." alt="" coords="25,5,201,47"/>
+<area shape="rect" id="node2" href="$classomi_1_1components_1_1AsyncInputHelper.html" title="This is a wrapper class that provides a platform&#45;independent interface for reading and handling input..." alt="" coords="5,95,220,136"/>
+</map>

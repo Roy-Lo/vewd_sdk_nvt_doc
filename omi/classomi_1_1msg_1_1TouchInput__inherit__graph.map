@@ -1,0 +1,5 @@
+<map id="omi::msg::TouchInput" name="omi::msg::TouchInput">
+<area shape="rect" id="node1" title="Message to notify Vewd Core of touch events. Forwards touch input to Vewd Core and to the top most we..." alt="" coords="9,155,171,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="33,80,147,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="5,5,175,32"/>
+</map>

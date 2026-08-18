@@ -1,0 +1,185 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Vewd Core Architecture</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Vewd Core Architecture</h1>
+<p>Vewd Core is a multi-process, multi-threaded, semi-modular
+Chromium-based browser SDK that is designed to be integrated with system
+facilities on a target platform, and used and controlled by an
+integration via an API.</p>
+<h3 id="_1"><a name="figure_1"></a></h3>
+<p align="center"><img alt="Vewd Core processes" src="vewd_core_overview_arch.svg" /> <br>
+<strong>Figure 1:</strong> Vewd Core processes overview.</p>
+<p>Vewd Core inherits major architectural fundamentals from the Chromium
+project, most noticeably the highly multi-threaded and multi-process
+approach to rendering web pages. Actual rendering work is performed in
+sandboxed renderer processes coordinated by a central “browser” process
+with extensive use of inter-process communication.</p>
+<p>This design provides layers of security for downloading and running the
+code associated with web pages.</p>
+<h2 id="linux-architecture">Linux architecture</h2>
+<p>Vewd Core on Linux is deployed in multiple parts: a "browser service"
+and a shared thin client library. The browser service contains the bulk
+of the code including the main executable containing the browser engine,
+auxiliary libraries and data files. For more information on this specific
+process separation, see <a href="client_browser_process_separation.html">Vewd Core client-browser process separation
+</a>.</p>
+<h3 id="_2"><a name="figure_2"></a></h3>
+<p align="center"><img alt="Multi process architecture" src="service_architecture.svg" /> <br>
+<strong>Figure 2:</strong> Multi process architecture on Linux. Blue boxes are Vewd Core
+API integrations.</p>
+<p>The client library is used directly by an integration executable and
+runs in a separate process from the browser service. The browser service
+supports a single client connection with the client controlling the life
+cycle of the browser service. Sharing of the browser service by multiple
+clients is planned for future releases.</p>
+<p>Vewd Core on Linux is controlled by the integration code using the OMI
+API. The OMI API is an out-of-process, asynchronous message-based API
+that allows the embedding code to create browser windows, load URLs in
+them, set preferences and so on.</p>
+<p>The OMI API leverages inter-process communication between the client and browser
+service. For more on the OMI API, see
+<a href="omi_introduction.html">Vewd OMI – Introduction</a>.</p>
+<p>Platform backends like media, DRM and broadcast capabilities are tied to
+the system via porting layers for platform-specific functionality, allowing
+Vewd Cores Media stack to operate on many platforms.</p>
+<h2 id="architecture-for-providing-custom-web-functionality">Architecture for providing custom web functionality</h2>
+<p>Additionally to the bundled components of Vewd Core, it is possible for
+an integration to expose native code towards a web page through custom
+JavaScript (JS) objects and functions. As web pages runs in render
+processes exposing such functionality requires some process jumps. These
+process jumps are handled by Vewd Core and are transparent to the
+integration code.</p>
+<h3 id="vewd-core-native-javascript-extensions">Vewd Core Native JavaScript Extensions</h3>
+<p>Vewd Core exposes APIs for creating Native JavaScript Extensions that
+allow integrators to expose native code into JavaScript, hence creating
+a bridge from web apps to the local system.</p>
+<p>More on NJSE and how to implement interfaces can be found in
+<a href="njse_about.html">Introduction to Vewd's Native JavaScript
+Extensions</a>. Also, do note the
+<a href="platform_messages.html">Platform Message</a> available in
+OMI, which can provide means of communication between the native
+integration and JavaScript web apps without the need for creating a
+Native JavaScript Extensions plugin.</p>
+<h2 id="portability">Portability</h2>
+<p>Vewd Core is written mostly in the compiled language C++ and integrates
+with POSIX C platform libraries on all platforms, as well as the Android
+Java libraries for Android. Vewd Core tries to rely on the bare minimum
+in terms of platform specific code in order to make it as portable as
+possible. Vewd Core even uses the same compiler, compiled by Vewd, for
+all platforms in order to make porting and integrating the codebase as
+easy as possible.</p>
+<p>One important goal from the initial design of Vewd Core was to make it
+as easy as possible to integrate Vewd Core with the platform graphics
+libraries. Each platform may have their own proprietary way of getting
+graphics on screen, but as long as the platform supports OpenGL ES 2.0
+or higher and provides EGL as a bridge between the native platform
+graphics and OpenGL ES Vewd Core should be able to run on it. The
+porting layer is implemented as a shared library where each platform
+only needs to implement a few functions in order to provide Vewd Core
+with the bits needed to initialize EGL, once EGL is initialized all
+rendering is handled internally using OpenGL ES and EGL will handle
+presentation of the resulting rendering.</p>
+<h2 id="performance-and-memory">Performance and memory</h2>
+<p>Vewd Core is, compared to other Chromium based browsers, tuned in a way
+that prioritizes low memory consumption and better performance on the
+relatively low-powered devices available in the embedded space. This
+allows Vewd Core to have a smaller runtime footprint.</p>
+<p>The devices that Vewd Core targets usually doesn't have large amounts
+of memory but often have high resolution screens. Running web
+applications smoothly can require a fair bit of graphics memory. Running
+out of graphics memory on a device is not great since it could affect
+the stability of the whole device. To make this equation work Vewd Core
+has a mechanism where it is possible to set a hard limit on graphics
+memory that will be respected, hitting this makes content disappear or
+render badly. Hitting this limit is of course not desirable so there is
+also a configurable soft limit that Vewd Core will do whatever it can to
+stay below without content disappearing.</p>
+<h2 id="video-stack">Video stack</h2>
+<p>In order to provide a portable video solution that works alongside DRM,
+video and graphics rendering are kept separate in Vewd Core. This has
+some advantages:</p>
+<ul>
+<li>Vewd Core can support DRM protected video rendering when required.</li>
+<li>A heavy web page isn't allowed to affect the playback performance
+  (framerate) of the video, as the framerate of the video is decoupled
+  from the web page.</li>
+<li>It allows web content to render lower resolutions than the video,
+  which might be in UHD, requiring less resources.</li>
+<li>It allows the web content to render in SDR, for which most web content
+  is made, at the same time as video is rendered in HDR.</li>
+</ul>
+<p>Using this approach, Vewd Core can still allow web pages to process
+non-DRM content. If there is platform support Vewd Core capture videos
+as textures allowing the video to be embedded within the web content.
+This mode is currently used for playing back 360 videos where the video
+is processed by WebGL before being rendered along with the web content.</p>
+<h2 id="input">Input</h2>
+<p>On Linux, input is forwarded from a platform integration layer to the
+browser via the OMI API in the form of asynchronous messages.
+Additionally, as a part of Vewd Core, the pre-integrated support for
+various platform input sources is provided:</p>
+<ul>
+<li>Lirc</li>
+<li>Linux input (evdev)</li>
+<li>Nexus (Broadcom APIs)- DirectFB input- X11</li>
+</ul>
+<p>Below follows some input options that Vewd Core supports.</p>
+<p><strong>Virtual Keyboard</strong></p>
+<p>The virtual keyboard (on-screen keyboard) provided by Vewd as an
+integral component. It is built with web technology and supports several
+languages. Word completion and composing script languages are supported.
+By default, the support for several European languages is enabled. Other
+languages can easily be added as the virtual keyboard is a fork of the
+Mozilla Gaia keyboard which is equipped with multiple dictionaries for
+alphabet-based languages, as well as a composition system for several
+Asian languages.</p>
+<p>More on the virtual keyboard can be found in
+<a href="virtual_keyboard.html">Virtual Keyboard</a></p>
+<p><strong>Keyboard</strong></p>
+<p>The OMI API  provides an enumeration of all possible key codes and their
+key code values to be able to support normal QWERTY keyboards. Mapping
+from the platform to the OMI API is done inside the platform integration
+layer.</p>
+<p><strong>Mouse</strong></p>
+<p>Mouse input is also handled as OMI API async messages for those
+platforms that can provide a mouse. Support for normal actions like
+moving, dragging, right- and left-click in combination with keyboard
+modifiers is supported.</p>
+<p>As part of the Open Internet module Vewd provides a virtual mouse for
+easy navigation with only a 4-way navigation device like a remote
+control.</p>
+<p><strong>Mouse wheel</strong></p>
+<p>Scroll wheel support for fast scrolling and interactions with the
+browser is supported via the OMI API. Horizontal and vertical scrolling
+with the possibility to use keyboard modifiers is supported.</p>
+<p><strong>Remote control</strong></p>
+<p>Remote controls are handled as keyboard input. Additional OEM keys and
+color keys are part of the possible key mappings and can be provided
+over the OMI API.</p>
+<p><strong>Touch</strong></p>
+<p>Multitouch is also supported and can utilize built-in gestures in the
+browser to perform actions like pinch zoom. More on touch can be found
+in <a href="touch_input.html">Touch input</a></p>
+<h3 id="input-method-editor-ime">Input method editor (IME)</h3>
+<p>Vewd Core supports integrating against various native input method
+editors via the OMI API. It supports in-place, out-of-place compositing
+with input type information exposed all the way to web pages from the
+OMI API.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

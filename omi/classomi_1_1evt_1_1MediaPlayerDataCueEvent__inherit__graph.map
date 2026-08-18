@@ -1,0 +1,5 @@
+<map id="omi::evt::MediaPlayerDataCueEvent" name="omi::evt::MediaPlayerDataCueEvent">
+<area shape="rect" id="node1" title="Signals a new DataCue event. This event represents new DataCue event (e.g. external DASH event)." alt="" coords="5,155,201,196"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="57,80,149,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="48,5,159,32"/>
+</map>

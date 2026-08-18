@@ -1,0 +1,5 @@
+<map id="omi::msg::StopTracing" name="omi::msg::StopTracing">
+<area shape="rect" id="node1" title="Stop tracing Stops the current tracing session and write the data to the specified file...." alt="" coords="7,155,173,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="33,80,147,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="5,5,175,32"/>
+</map>

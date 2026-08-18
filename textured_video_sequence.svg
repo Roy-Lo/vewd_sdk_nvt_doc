@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg width="642" height="882" version="1.1" viewBox="0 0 642 882" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <marker id="Arrow2Mend" overflow="visible" orient="0">
+   <path transform="scale(.6) rotate(180) translate(0)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill="context-stroke" fill-rule="evenodd" stroke="context-stroke" stroke-linejoin="round" stroke-width=".625"/>
+  </marker>
+  <marker id="Arrow2Mend-8" overflow="visible" orient="0">
+   <path transform="scale(-.6)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill="context-stroke" fill-rule="evenodd" stroke="context-stroke" stroke-linejoin="round" stroke-width=".625"/>
+  </marker>
+  <marker id="Arrow2Mend-7" overflow="visible" orient="0">
+   <path transform="scale(-.6)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill="context-stroke" fill-rule="evenodd" stroke="context-stroke" stroke-linejoin="round" stroke-width=".625"/>
+  </marker>
+  <marker id="Arrow2Mend-1" overflow="visible" orient="0">
+   <path transform="scale(-.6)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill="context-stroke" fill-rule="evenodd" stroke="context-stroke" stroke-linejoin="round" stroke-width=".625"/>
+  </marker>
+  <marker id="Arrow2Mend-75" overflow="visible" orient="0">
+   <path transform="scale(-.6)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill="context-stroke" fill-rule="evenodd" stroke="context-stroke" stroke-linejoin="round" stroke-width=".625"/>
+  </marker>
+  <marker id="Arrow2Mend-0" overflow="visible" orient="0">
+   <path transform="scale(-.6)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill="context-stroke" fill-rule="evenodd" stroke="context-stroke" stroke-linejoin="round" stroke-width=".625"/>
+  </marker>
+  <marker id="Arrow2Mend-4" overflow="visible" orient="180">
+   <path transform="scale(-.6)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill="context-stroke" fill-rule="evenodd" stroke="context-stroke" stroke-linejoin="round" stroke-width=".625"/>
+  </marker>
+  <marker id="Arrow2Mend-750" overflow="visible" orient="180">
+   <path transform="scale(-.6)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill="context-stroke" fill-rule="evenodd" stroke="context-stroke" stroke-linejoin="round" stroke-width=".625"/>
+  </marker>
+  <marker id="Arrow2Mend-750-9" overflow="visible" orient="180">
+   <path transform="scale(-.6)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill="context-stroke" fill-rule="evenodd" stroke="context-stroke" stroke-linejoin="round" stroke-width=".625"/>
+  </marker>
+  <marker id="Arrow2Mend-750-0" overflow="visible" orient="180">
+   <path transform="scale(-.6)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill="context-stroke" fill-rule="evenodd" stroke="context-stroke" stroke-linejoin="round" stroke-width=".625"/>
+  </marker>
+  <marker id="Arrow2Mend-750-99" overflow="visible" orient="180">
+   <path transform="scale(-.6)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill="context-stroke" fill-rule="evenodd" stroke="context-stroke" stroke-linejoin="round" stroke-width=".625"/>
+  </marker>
+ </defs>
+ <g>
+  <g fill="none" stroke="#000">
+   <g stroke-width="2.0997">
+    <path d="m537.31 61.129h-436.11z" marker-end="url(#Arrow2Mend)"/>
+    <path d="m537.45 301.05h-436.11z" marker-end="url(#Arrow2Mend-8)"/>
+    <path d="m537.28 420.93h-436.11z" marker-end="url(#Arrow2Mend-7)"/>
+    <path d="m537.49 621.54h-436.11z" marker-end="url(#Arrow2Mend-1)"/>
+    <path d="m537.35 700.95h-436.11z" marker-end="url(#Arrow2Mend-75)"/>
+    <path d="m537.52 741.14h-436.11z" marker-end="url(#Arrow2Mend-0)"/>
+    <path d="m104.41 220.68h436.11z" marker-end="url(#Arrow2Mend-4)"/>
+    <path d="m103.31 341.16h436.11z" marker-end="url(#Arrow2Mend-750)"/>
+    <path d="m104.57 481.08h436.11z" marker-end="url(#Arrow2Mend-750-9)"/>
+    <path d="m104.36 540.68h436.11z" marker-end="url(#Arrow2Mend-750-0)"/>
+   </g>
+   <path d="m104.37 161.45h436.11z" marker-end="url(#Arrow2Mend-750-99)" stroke-dasharray="12.5984, 12.5984" stroke-width="2.0997"/>
+   <path d="m101.47 24.171v836.5" stroke-width="3"/>
+   <path d="m540.61 28.139v836.5" stroke-width="3"/>
+  </g>
+  <g fill-rule="evenodd" stroke="#000">
+   <rect x="2.1554" y="1.8649" width="201.89" height="39.317" fill="#ffb600" stroke-width="2"/>
+   <rect x="438.36" y="2.909" width="201.89" height="39.317" fill="#1ec4ff" stroke-width="2"/>
+   <rect x="460.49" y="81.457" width="162.37" height="54.174" fill="#c8e4ff" stroke-width="2.1054"/>
+   <rect x="461.35" y="761.03" width="162.84" height="54.171" fill="#c8e4ff" stroke-width="2.1084"/>
+   <rect x="40.611" y="240.38" width="120.62" height="39.651" fill="#fdffac" stroke-width="1.5525"/>
+   <rect x="40.511" y="360.24" width="120.62" height="39.651" fill="#9ce09c" stroke-width="1.5525"/>
+  </g>
+  <text x="488.69516" y="29.178846" font-family="sans-serif" font-size="16px" style="line-height:1.25" xml:space="preserve"><tspan x="488.69516" y="29.178846" font-family="'Bitstream Vera Sans'" font-size="16px">UVA Backend</tspan></text>
+  <text x="540.08459" y="104.65464" font-family="'Bitstream Vera Sans'" font-size="13.333px" text-anchor="middle" style="line-height:1.25" xml:space="preserve"><tspan x="540.08459" y="104.65464" text-align="center">Initialize capturing</tspan><tspan x="540.08459" y="121.32127" text-align="center">infrastructure</tspan></text>
+  <text x="101.94239" y="264.63629" font-family="sans-serif" font-size="13.333px" style="line-height:1.25" xml:space="preserve"><tspan x="101.94239" y="264.63629" font-family="'Bitstream Vera Sans'" font-size="13.333px" text-align="center" text-anchor="middle">Renderbuffer1</tspan></text>
+  <rect x="40.494" y="560.89" width="120.62" height="39.651" fill="#fdffac" fill-rule="evenodd" stroke="#000" stroke-width="1.5525"/>
+  <g font-family="sans-serif" font-size="13.333px">
+   <text x="101.82517" y="585.14832" style="line-height:1.25" xml:space="preserve"><tspan x="101.82517" y="585.14832" font-family="'Bitstream Vera Sans'" font-size="13.333px" text-align="center" text-anchor="middle">Renderbuffer1</tspan></text>
+   <text x="100.08543" y="385.53809" style="line-height:1.25" xml:space="preserve"><tspan x="100.08543" y="385.53809" font-family="'Bitstream Vera Sans'" font-size="13.333px" text-align="center" text-anchor="middle">Renderbuffer2</tspan></text>
+   <g>
+    <text x="170.77802" y="57.016811" style="line-height:1.25" xml:space="preserve"><tspan x="170.77802" y="57.016811" font-family="'Bitstream Vera Sans'" font-size="13.333px">UVAMediaPlayer::startCapture(width, height)</tspan></text>
+    <text x="242.58362" y="154.7383" style="line-height:1.25" xml:space="preserve"><tspan x="242.58362" y="154.7383" font-family="'Bitstream Vera Sans'" font-size="13.333px">returns UVA_STATUS_OK</tspan></text>
+    <text x="186.06897" y="217.11795" style="line-height:1.25" xml:space="preserve"><tspan x="186.06897" y="217.11795" font-family="'Bitstream Vera Sans'" font-size="13.333px">UVAEvent::VideoFrameAvailable(buffer1)</tspan></text>
+    <text x="169.14557" y="296.10208" style="line-height:1.25" xml:space="preserve"><tspan x="169.14557" y="296.10208" font-family="'Bitstream Vera Sans'" font-size="13.333px">UVAMediaBackend::frameConsumed(buffer1)</tspan></text>
+    <text x="174.1817" y="615.7373" style="line-height:1.25" xml:space="preserve"><tspan x="174.1817" y="615.7373" font-family="'Bitstream Vera Sans'" font-size="13.333px">UVAMediaBackend::frameConsumed(buffer1)</tspan></text>
+    <text x="173.84877" y="416.79944" style="line-height:1.25" xml:space="preserve"><tspan x="173.84877" y="416.79944" font-family="'Bitstream Vera Sans'" font-size="13.333px">UVAMediaBackend::frameConsumed(buffer2)</tspan></text>
+    <text x="171.45419" y="695.24091" style="line-height:1.25" xml:space="preserve"><tspan x="171.45419" y="695.24091" font-family="'Bitstream Vera Sans'" font-size="13.333px">UVAMediaBackend::frameConsumed(buffer2)</tspan></text>
+    <text x="215.86858" y="735.69733" style="line-height:1.25" xml:space="preserve"><tspan x="215.86858" y="735.69733" font-family="'Bitstream Vera Sans'" font-size="13.333px">UVAMediaPlayer::stopcapture()</tspan></text>
+    <text x="187.79251" y="477.88327" style="line-height:1.25" xml:space="preserve"><tspan x="187.79251" y="477.88327" font-family="'Bitstream Vera Sans'" font-size="13.333px">UVAEvent::VideoFrameAvailable(buffer1)</tspan></text>
+    <text x="185.16357" y="334.8111" style="line-height:1.25" xml:space="preserve"><tspan x="185.16357" y="334.8111" font-family="'Bitstream Vera Sans'" font-size="13.333px">UVAEvent::VideoFrameAvailable(buffer2)</tspan></text>
+    <text x="186.32489" y="537.58362" style="line-height:1.25" xml:space="preserve"><tspan x="186.32489" y="537.58362" font-family="'Bitstream Vera Sans'" font-size="13.333px">UVAEvent::VideoFrameAvailable(buffer2)</tspan></text>
+   </g>
+  </g>
+  <rect x="40.297" y="640.85" width="120.62" height="39.651" fill="#9ce09c" fill-rule="evenodd" stroke="#000" stroke-width="1.5525"/>
+  <text x="99.872063" y="666.14685" font-family="sans-serif" font-size="13.333px" style="line-height:1.25" xml:space="preserve"><tspan x="99.872063" y="666.14685" font-family="'Bitstream Vera Sans'" font-size="13.333px" text-align="center" text-anchor="middle">Renderbuffer2</tspan></text>
+  <text x="540.80072" y="783.43793" font-family="'Bitstream Vera Sans'" font-size="13.333px" text-anchor="middle" style="line-height:1.25" xml:space="preserve"><tspan x="540.80072" y="783.43793" text-align="center">De-initialize capturing</tspan><tspan x="540.80072" y="800.10455" text-align="center">infrastructure</tspan></text>
+  <rect x="437.74" y="840.72" width="201.89" height="39.317" fill="#1ec4ff" fill-rule="evenodd" stroke="#000" stroke-width="2"/>
+  <text x="488.0831" y="866.98676" font-family="sans-serif" font-size="16px" style="line-height:1.25" xml:space="preserve"><tspan x="488.0831" y="866.98676" font-family="'Bitstream Vera Sans'" font-size="16px">UVA Backend</tspan></text>
+  <text x="69.272377" y="26.906679" font-family="sans-serif" font-size="16px" style="line-height:1.25" xml:space="preserve"><tspan x="69.272377" y="26.906679" font-family="'Bitstream Vera Sans'" font-size="16px">Browser</tspan></text>
+  <rect x="2.7206" y="840.91" width="201.89" height="39.317" fill="#ffb600" fill-rule="evenodd" stroke="#000" stroke-width="2"/>
+  <text x="69.837502" y="865.94775" font-family="sans-serif" font-size="16px" style="line-height:1.25" xml:space="preserve"><tspan x="69.837502" y="865.94775" font-family="'Bitstream Vera Sans'" font-size="16px">Browser</tspan></text>
+ </g>
+</svg>

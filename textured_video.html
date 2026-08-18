@@ -1,0 +1,53 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Textured video rendering in Vewd Core</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Textured video rendering in Vewd Core</h1>
+<h2 id="overview">Overview</h2>
+<p>Normally video is rendered by the platform in a graphics plane behind Vewd Core and a transparent area is prepared in Vewd Core which allows the video to be seen.
+This approach is generally preferred since it allows video and graphics to have independent frame update rates.
+However for some features to work the video needs to actually be embedded into the browser rendering. These features includes but are not limited to WebRTC, 360 Video (via Canvas) and video in 2D/3D Canvas.
+For Vewd Core to support this second case it must be possible to bind video frames to textures on the platform. Preferrably it should be possible to have several video frames bound to textures at once, otherwise performance will suffer as the texture would need to be copied.</p>
+<h2 id="api-overview">API Overview</h2>
+<p>To support textured video rendering the following functions and events have been added to UVA API.</p>
+<ul>
+<li><code>UVAMediaBackend::startCapture</code></li>
+<li><code>UVAMediaBackend::frameConsumed</code></li>
+<li><code>UVAMediaBackend::stopCapture</code></li>
+<li><code>UVAEvent::VideoBufferAvailable</code></li>
+</ul>
+<p>For detailed description of the new APIs please consult <a href="uva/index.html">UVA API documentation</a>.</p>
+<h2 id="example-uva-api-call-sequence">Example UVA API call sequence</h2>
+<p>The following diagram shows typical usage pattern for the new UVA APIs.</p>
+<p><img alt="video in texture sequence diagram" src="textured_video_sequence.svg" /></p>
+<ol>
+<li>Textured video support is enabled and an application tries to render video in a way that requires textured rendering path to be used (WebRTC, 360 video or canvas). UVA client calls backend implementation of <code>UVAMediaBackend::startCapture</code> with a desired dimension of the video frames.</li>
+<li>The UVA backend initializes its video frame capturing infrastructure and starts frame capturing process.</li>
+<li>Once the first frame is available the UVA backend sends <code>UVAEvent::VideoBufferAvailable</code> event containing description of the new video frame.</li>
+<li>Vewd Core uses the information passed in <code>UVAEvent::VideoBufferAvailable</code> to create new eglImageKHR and bind texture to it and render it according to its presentation timestamp.</li>
+<li>Once Vewd Core is done rendering the frame it notifies the UVA backend about it via <code>UVAMediaBackend::frameConsumed</code> function. At this point the backend can either free the buffer or re-use it to send another frame for rendering.</li>
+<li>Once the video playback process is done, or Vewd Core no longer needs video frames to be delivered as textures it will call <code>UVAMediaBackend::stopCapture</code>. The backend should free all the resources it allocated for the frame capturing process and should stop sending <code>UVAEvent::VideoBufferAvailable</code> events.</li>
+</ol>
+<h2 id="performance-considerations">Performance Considerations</h2>
+<ol>
+<li>Although not strictly necessary it's highly desired for the backend to use more than 1 buffer to deliver new video frames for rendering.</li>
+<li>Since the process of producing video texture from provided buffer and actually displaying it may take non-trivial amount of time it's generally desired for the backend to send new frames ahead of their actual presentation time. Vewd Core will use the frame presentation timestamp provided in <code>UVAEvent::VideoBufferAvailable</code> in order to present the frame at desired point in time.</li>
+<li>Each buffer will be mapped to a texture and thus affect the internal GPU memory counter. This should be taken into account when setting a GPU memory limit for the platform. See the <a href="hardware_acceleration.html#memory-control">Memory Control</a> section in the Hardware acceleration documentation for how to tweak the limit.</li>
+</ol>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Compiling the reference integrations</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Compiling the reference integrations</h1>
+<p>While there are pre-compiled versions available in the package, you
+may want to recompile them yourself. This page explains how to
+compile the different reference integrations and set up the
+environment correctly.</p>
+<h2 id="generic-instructions">Generic instructions</h2>
+<p>This package comes with simple Makefiles suited for building the
+reference code on x86 systems with clang or gcc. These files can be
+used as a base for cross compilation but does not build the reference
+integrations out of the box on non x86 platforms.</p>
+<p>Requirements on the toolchain for x86 is compatibility with c++17, and
+use of a <em>libstdc++</em> library that is using the new ABI introduced in GCC
+5.x. Note that this is a bit different to the requirements of making
+cross platform builds described <a href="cpp_library.html">here</a>.</p>
+<p>First of all, make sure that the system's <code>PATH</code> variable has been updated
+with the path to the compiler.</p>
+<p>For each reference integration, a <code>Makefile</code> with the environment
+variables used when building the integration can be found in the
+<code>src/&lt;example&gt;</code> folder. The default values for these
+variables are read from the <code>Makefile</code>, but they often need to be
+changed to find the compiler, the OMI library and third-party
+libraries. Setting these variables in the shell is useful for
+experimenting, but it is more convenient to change the values in
+the <code>Makefile</code> eventually. These variables are described in more
+detail in the next section.</p>
+<h3 id="configuration-options-available-for-all-reference-integration-makefiles">Configuration options available for all reference integration Makefiles</h3>
+<p>The following environment variables are the most important ones used
+in the reference integration Makefiles:</p>
+<p><strong><code>CXX</code></strong> &mdash; This specifies the C++ compiler command to be
+used. GCC and clang based toolchains are supported. The default value
+is set to match the package toolchain.</p>
+<p><strong><code>DEBUG</code></strong> &mdash; The variable can be set to <code>YES</code> or <code>NO</code>. If it is set to
+<code>NO</code>, the integrations will be compiled with optimization level 2 (<code>-O2</code>) and
+stripped from all debug information. The default value is <code>NO</code>.</p>
+<p><strong><code>SDK_INCLUDE_DIRS</code></strong> &mdash; This is the folder where the OMI header
+files are located. The default value is <code>../../include</code>.</p>
+<p><strong><code>SDK_LIB_DIR</code></strong> &mdash; This is the folder where shared library files
+specific for the target platform are located. The default value
+is <code>../../lib</code>.</p>
+<p><strong><code>DEFINES</code></strong> &mdash; Command line macro definitions for the
+compiler. This is added to the compiler command line internally in the
+Makefile.</p>
+<p><strong><code>CXXFLAGS</code></strong> &mdash; Flags used by the C++ compiler (<code>CXX</code>) during
+compilation. The default value is what was used to compile the
+binaries in the package.</p>
+<p><strong><code>LDFLAGS</code></strong> &mdash; Flags used by the C++ compiler (<code>CXX</code>) during
+linking. The default value is what was used to link the binaries in
+the package.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Device Attributes</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Device Attributes</h1>
+<p>Vewd Core contains a device attributes collection feature.</p>
+<h2 id="what-is-this-features-purpose">What is this feature's purpose?</h2>
+<p>This feature is used to collect unique device attributes and to
+upload them to Vewd Cloud. Device attributes are used on
+Vewd Cloud to represent the state of individual devices inside
+the Device Inventory.</p>
+<p>Changes in the state of attributes on a device <strong>are not</strong> sent immediately to Vewd Cloud.
+Local state of attributes is reconciled with Vewd Cloud <strong>once per few hours</strong>.</p>
+<h2 id="default-device-attributes">Default device attributes</h2>
+<p>Device automatically collects and uploads a defined set of attributes to Vewd Cloud server. They are listed below. List of attributes may differ depending on the list of Vewd software components deployed on the device.</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>architecture</td>
+<td>The chipset architecture.</td>
+</tr>
+<tr>
+<td>daid</td>
+<td>Vewd Device Analytics ID active for this device.</td>
+</tr>
+<tr>
+<td>erp</td>
+<td>List of Vewd ERPs</td>
+</tr>
+<tr>
+<td>hardware_revision</td>
+<td>Hardware revision.</td>
+</tr>
+<tr>
+<td>ifa</td>
+<td>Vewd Identifier for Advertising active for this device.</td>
+</tr>
+<tr>
+<td>locale</td>
+<td>Information about the country and language in the following form: “en_US”.</td>
+</tr>
+<tr>
+<td>piids</td>
+<td>Vewd Product Instance IDs active for this device.</td>
+</tr>
+<tr>
+<td>platform_components</td>
+<td>List of external software components (e. g. Linux kernel).</td>
+</tr>
+<tr>
+<td>signatures</td>
+<td>Contains a list of signature algorithms that are supported by a device. The list elements are sorted decrementally (depends on the device preferences)</td>
+</tr>
+<tr>
+<td>system_software_version</td>
+<td>Software version of the system image/firmware. This value is read from "/manifest.json" file in the root filesystem.</td>
+</tr>
+<tr>
+<td>registered_components</td>
+<td>List of Vewd software components. Every Vewd software component registers itself in DAC.</td>
+</tr>
+<tr>
+<td>total_ram</td>
+<td>RAM available on the device.</td>
+</tr>
+<tr>
+<td>total_storage</td>
+<td>Total storage capacity on the device.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="disabling-upload-feature">Disabling upload feature</h2>
+<p>Device Attributes Upload is enabled by default. It can be disabled by a feature flag <em>device-attributes-upload</em>. It can be set with the following command-line switch: <code>--with-feature:device-attributes-upload=off</code>.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

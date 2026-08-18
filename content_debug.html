@@ -1,0 +1,62 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Content debugging</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Content debugging</h1>
+<p>Chromium offers a tool called
+<a href="https://developer.chrome.com/docs/devtools/">DevTools</a>
+that may be used for remote debugging in Vewd Core. Among the provided
+features are: DOM and style inspection, JavaScript debugging,
+JavaScript console, network profiling, page loading timeline and
+several JavaScript profiling features such as heap usage.</p>
+<p>To start a DevTools session in Vewd Core integration, use the following
+command line parameter when running the integration:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>--remote-debugging-port=&lt;port&gt;
+</code></pre></div>
+
+<p>Alternatively, use the <a href="preferences.html#devtools.enabled">devtools.enabled</a> window preference that allows the integration to start and stop DevTools on demand.
+DevTools listens on
+port 9222
+unless the command line option specified another port.</p>
+<p>After that, any Chromium-based desktop browser can be used to connect
+to the Vewd Core integration by opening the following URL:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>chrome://inspect
+</code></pre></div>
+
+<p>Enable "Discover network targets", and configure
+<code>&lt;ip of host running the Vewd Core integration or the forwarding host&gt;:&lt;port&gt;</code>
+as a target discovery server.</p>
+<h2 id="example">Example</h2>
+<p>This example shows how to set up a session to a simple browser
+reference integration that runs locally on an x86 workstation:</p>
+<p>Start the simple browser integration from the root of an x86 Vewd Core package:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>./run_browser.sh simple --remote-debugging-port<span style="color: #666666">=9222</span> -u https://www.xperi.com
+</code></pre></div>
+
+<p>After that, load the following URL in your desktop browser: <code>chrome://inspect</code></p>
+<p>This opens a Developer Tools configuration page.</p>
+<p>Make sure the "Discover network targets" checkbox is checked to enable remote
+debugging over the network and configure it by adding <code>localhost:9222</code> as a
+target discovery server.</p>
+<p>A "Remote Target" will appear below it listing the Vewd web page as soon as
+all targets have been discovered. This may take a while, and in some desktop
+browsers can appear stuck. Unchecking and checking discovery options again
+is can sometimes help.</p>
+<p>See the <a href="https://developer.chrome.com/docs/devtools/">DevTools</a> documentation for more information.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,620 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns="http://www.w3.org/2000/svg" style="background-color:
+                                               rgb(255, 255, 255);"
+     xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1"
+     width="781px" height="451px" viewBox="-0.5 -0.5 781 451"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot;
+              modified=&quot;2021-03-26T07:25:56.098Z&quot;
+              agent=&quot;5.0 (X11)&quot;
+              etag=&quot;zIHH2vtzvpTSLRGkVYkC&quot;
+              version=&quot;14.4.8&quot; type=&quot;google&quot;
+              pages=&quot;8&quot;&gt;&lt;diagram name=&quot;multi
+              client&quot;
+              id=&quot;5f0bae14-7c28-e335-631c-24af17079c00&quot;&gt;7ZpdU6M6HMY/TS/3DCGF0su+WF9mHTvW8Xj2xkkhhayB1AC1PZ/+JBAoEOq6u/aIO/XCSf555cnvIQnag5Nwe87ROrhmHqY90/C2PTjtmaZjO+K3DOzyQN+28oDPiZeHwD6wIP9iFTRUNCUejmsVE8ZoQtb1oMuiCLtJLYY4Zy/1aitG66OukY+1wMJFVI/+TbwkUFFgGPuCC0z8QA3tWKpgidwnn7M0UuP1TLjKfvLiEBV9qfpxgDz2UgnBsx6ccMaSPBVuJ5hKaQvZ8nazA6XlvDmOkpYGbPldymUaFC3FimUVbq4vpbwBiaSglMiWogvOXBzHeX9F9x7Z4bVN+benYDF4vDvrX6bXX8xy2uV04mRXKLnBPCFC2BElfiRCCVv34BipHMUrMc1xvEYuifw7WTZ19oGvWfHU3EduleYgiwVoLYdx0yWW2RwjwRAce4SLByVMDhKzVKo+XrEoWaiZ9UU+SEIpARDJbMWwfEoj7zdfFJlxWUhclc5UG5dLPGGUcVEUsSgbP+HsCRdBsfJG9lOWFCTJAVeE0kpNxUg+xxkKCZXGucfcQxEqpq4ez1T5toH05VdEyGXA20pILdg5ZiFO+E5UUaWFU5VzYYH8y94HEKpYULFAiTRS3vPLrvf8iYSCpMgqIo9GJzjR+SfR6dTpNJ1PQyccAsvATt9ZAcvpG+6JzD+LTGA00LT/PzS1c4AGm6keB9FUATaWpyTMJXWYb4iLm+CeYPy8MFpD49dgLLf7n4Dxx/RBjb770fWJss9OGXQalOmQleBVIQPWO0A2/X5x9TS4f0lvlhs+e2KPy4nxBWig5Tv0aH6p4VYiwcK1WBWpwgHYFFvQfh/ZzGHjiA103YDZopt9LNkGmmw906ZJZo6NSPoymSt5O58UZWKoSvFBfVcUb0fyTi4q4chTyalLURxLuwjkEU/0cMVzQmu+e1DOyjL/VDNTKSwAVpmXwsrXm8rPMSdCKMxVo4NrKOzPXfzaeU0c9hD3cXKgjtpmsVf7vKCTUFlpq2WhixjHFCVkU/8o0bb6aoQ5I9kBVIHWh3V/wiZA+fOqVtXPCo2O7GZHTqOjXBStowzG8rF/nU+n3da2eJ9tR2JBxbDY5yh7ie+j3XE8AA39PtzxwxbHN9T6Xa+Cmlf/smpuNWpezXJbkjxU0nkrqHL7RjJTtHmTkV/bKKpmfo28jhi6yZHV3EjfamhgNzpqHvuObOjiOSr83eLnFMdyjkv9ZvKxW0sdVqndgY2lYBhUGAavEiwz77M9wTdsT+BE81Fo1o+dLeenhWSxZ04ylMX15cApSmvXYodOnr+shk1+6JLam/6gS5Td3s0n5ht8Ak8+OYpP9K9Q+aWChGvandOa3bnTGuhrwk0CzkKSht2RbTDonGyWLhtHcVC5IwQo8qh8uXbw1lDaUwk6+HA9bU3Pa+wRVFPPqFzG9C/J3aFz+OFq6l9dLpbLu3vR2c3lfHboetsVQbW35McLql9qz2cPB+HsrpT9lr9qHk3K9GvSf3yG354RmpP7K+Py2V+3fEe9Wsxp6pMuW/qYsons/p9y8vPQ/h+f4Nl/&lt;/diagram&gt;&lt;diagram
+              name=&quot;Managed service&quot;
+              id=&quot;77bs7DZ4wPI4_J_9occT&quot;&gt;7Vpbc5s4FP41PG4HkMH2oy9Jmp3N1GO32fRRBhmUCuQK7Dj99ZXgcJWdOt1lTDrJ5EHn6P6d75OOGBtoFh1uBN6Gd9wnzLBN/2CguWHb1sC2DfVv+s+5ZzQe5o5AUB8aVY4V/UHAaYJ3R32SNBqmnLOUbptOj8cx8dKGDwvBn5rNNpw1Z93igGiOlYeZ7v2X+mkIXss0q4qPhAYhTD1yoGKNvW+B4LsY5jNstMn+8uoIF2NB+yTEPn+qudCVgWaC8zQvRYcZYQrbAjbHDpd8Oby58n5Mg/gKfX388vhXPtj1a7qUOxQkTs8dmq8fFdq2yfBaRjzr9enuVkUnpLGKB6NqODmu4B5JknySFxcyKHddLjxJn4tA7IlIqYzLhNEglq6Ubw00xWAxspFrnyZb7NE4+Kzq5qPK8U9WPbcrzxJCZmW+EG/VNN5uTZSZs1BSEE19KuRGKVeTJHyngjbd8DhdwcoG0g7TSEFgyWIWcKJ2aebj5jFVhscj6kE5Q21aMmTGGReyKuZxNn8q+DdSOCVxzOyvrCmIqCbcUMZqLYFi+RqvcUSZ0t09ET6OcbF02J4N9rGJzuQEcEfFhhSSr0XxhvCIpOJZNilqTSfvAseB7QL9nypxIQS+sKarUicYBB2UY1eslAWgTmECT18hB1jfHrMdMG+qThEiFB2J2FOPtFn9ztI/jKXO2Pw9liLz9Sw9j5auRsv7yd07/f5I+qFRi346+0pG1tlnOV2xb6ixL7/sJ4tbjYMlT3i0laFS0JxgIBAOuR1iaY+bFw6ydDAt+wiYbldYjjQsDdtlaSajvSwGqpjDu1zMijo5Va36JOgbRg4TlfbKRiT2oTj3GE4SJSwpDixS3V1TpwyAeH4ADWbG17oxV8BallPaClh1GIK9IIJKoIiATq8LrDw9hEd+lSTKLBOLgLw0HkSd+I30XqdJjQbOERYUPkEYTum++Sg4Rg2YYcFplv0CCweoqWjUZle+b+hVz+BbA7ntgUatgXJgtIEyppbb/n3yjo8fBPJ2QoeJjLaclgQCZ3dB5e35GWFZLVAvfkYUC2gcEi0M/6u8rYa8PzgNgZsNeWfWgaYPtXLeC4FVdVJG0ed/1v7wTO2Pe6X9Nruc9i19rvYttzVQO9nsWPtWIayKlEvyfUcStca1/ki67BXVZLDC7sQFVRDbqhHbepHWyuj4mnPPpPrgneqdUN0+J0lbKaIa9izjuXxNnUjVtH5HtNLLJM9paeiXEmrcDSclBFrsXkTOmSJy30XUiYjQ8WTRpNGW9TwldPuXEg40NGeh4BHdRT3HcjjsHZb6R96ZwElYe7KEOPaZOqPfyiOmVDegPLw4yPonyzviU9yA1Kw9GPWv6f1CWOPx+OIQ69/lPq7Xn+/lYJ9uF9en3uW9Rlk7eS+Psv7F7ub64SSN3xi+g9HF8dU/Kv29WrBdQN/ckdAlmNKsfg2Q52jVTy7Q1U8=&lt;/diagram&gt;&lt;diagram
+              name=&quot;Single client multi process&quot;
+              id=&quot;5pjyh7iYrNRORXmd6SKU&quot;&gt;7VjbctowEP0aP7ZjW9iQxwC5MG0aJmTStC8dYQtbRbYYWRDo11ey1neSkrSZ0E4ZHrQraVc6e44ksNAo2V4IvIqveEiY5drh1kJjy3Wdnuta+muHO+MZnPjGEQkawqDKMaM/CDht8K5pSLLGQMk5k3TVdAY8TUkgGz4sBH9oDltw1sy6whHpOGYBZl3vZxrKGLyObVcdl4RGMaQeeNAxx8EyEnydQj7LRYv8Y7oTXMSC8VmMQ/5Qc6EzC40E59K0ku2IMI1tAduHyXqUzZbh3WT76Vu8dr5uouU7E+z8OVPKHQqSykND8/l3jbZrMzxXFc9nXV9NdHVimup6MKrDqbiCByTLTJInF+KWuy4XnsldUYgNEZKqupwyGqXKJfnKQkMMFiMLtfZhtsIBTaNb3TceVI6PeffYrTw3UDIn98V4pdME6znRpmGhoiAahlSojVKuk2R8rYs2XPBUzmBlPWXHMtEQOKqZF5zoXdomrqmpNgKe0ADaOWrDkiEjzrhQXSlP8/xS8CUpnIo4dv4pewoi6oQLylhtJFDMrPEcJ5Rp3d0REeIUF0uH7blg70t0ICeAO7o2pJB8rYoXhCdEip0aUvTanpkCx4HrA/0fKnEhBL64pqtSJxgEHZWxK1aqBlCnMIGnz5ADgi1htgbmDfUpQoSmIxEbGpA2q/+z9B9jqXdiv4ylyH4+Sw+jpdehpTluT6eTDglLovBkpWqlsXmEgsA45L8imO5JU/LI6YLpuHvA9F8LS7+DpeX6TOY62qhmpJsG3pvpqOhTqWrdj4K+YGR7qh8eahBJQ2iOA4azTCtLqQML2XXX5KkKIHb3IMLc+FI3xhpYx/FKWwOr6Qj2lAiqgCICJj2vsOr4EAH51TWt7nksIvJUPDhISdh4YHVpUqOBt4cFhU8QhiXdNJ9l+6gBGaac5u8PYGEPNSWN2uwy+4ZZ9TdUK5DfDjRoBTLAdALlTC23/XLy9vcfBIrTaHuqqq3Skkjg/DKovEd+RjhOC9Q3PyMGe86IFoS/q26noe73XkPfdkPdubWl8r7WNrMQWNUkbRRz/rD0vQOl3z8q6bfJ5XkvlL7jtwK1b/tXlr5T6Kr9CKDJih25wv2jU7jjdtAcxUI9f9fJkWPZ7x8dlr0OllckpLhxA9m1q6n7y+nIIT55c4i7vwAu5/PbOxXsejI9f+wFcNQodw6Ft0e5+9vg4vz+URr/Zfj2Bq+HrzKrPyvNjVf9I4zOfgI=&lt;/diagram&gt;&lt;diagram
+              name=&quot;in process&quot;
+              id=&quot;VTwlvaCv07bxT4fHhUqP&quot;&gt;1VhdT9swFP01eRxK4uaDxzalwDRUBIjB0+QmbmLhxJHjlpZfPztxPt1usK0iqxDyPde+Nz4+9zqtAYJ0d8lgntzQCBHDNqOdAeaGbVsT2zbknxntK8Q/dysgZjhSk1rgHr8hBZoK3eAIFb2JnFLCcd4HQ5plKOQ9DDJGX/vT1pT0s+YwRhpwH0Kio99xxBOFWqbZOq4QjhOV2neUYwXDl5jRTabyGTZYl5/KncI6lppfJDCirx0IXBggYJTyapTuAkQktzVtzz/eHD8ICFrirX23/PoCTO9LFWzxkSXNDhnK+L8NDarQW0g2is5ptSgT/2iGZFpGQ1QUigO+r3nfIsaxOIYpwXEmIE5zA8ygsghai0edFTkMcRY/SN/cb4FvpXtut8idOiGrxBKYyzThZoWkWYlOKA7MIsyEijCVSQq6kWc0W9OM36snmwg74SmR88WwPF8kKTCruNURSiOkKQ7VmMAVIrNGEAEllAlXJikQyzijL6gGhU7M8tN4at3JhGtMSGemUlT1jAuYYiLL7BGxCGawfnS1PVvZhxK9UwJKKvJsUF3hjVRFC0A0RZztxRTl9ZS4VfHbrrJf21JqCibpVBGoywuq8o2b0K0GxUDJ8AOSdDRJLm+uBTC9vdY02OiEprk4KknNEQUqwQH3hFza506PTGDpZFr2ATLdU3Hpalwatkt4WUZbMYzlsKL37jaofSJVx32U9DVBu6ls4GISyiI1nIcEFoUsLFEckHEd7lSnOAC2f1I1WBrP0jjzanO+6zrn+9raYf5UxxBjtcpRZrtKGvWijx276C0sRL/XqdhjjH4ZTwVEUe8e01XUUcmhiqsxhgjkeNu//Q4pR2W4pVjstxHpBAxE6tlnjudbttOPVO1fLe5eK4N4Luh3EOAPxFwRpAUq9dzs/s8l7h1uF0L5YDcVpy7SopjB8sZo0ZF3EssakPrpncQ/0EkGFP5tD7D6PcB5Zw8wez0AjLEFeKPqAENxOc5ANO8tfcsdBBq+E5y49OvOqr0q4DQnI69wd3QVbtkam0HCxDvyJh05l543Oi4nGpc3KMKwdwOZnatJ/3o1corPP51i/XvC1Wr18CiCLa9vF8feAEbNstYUPp9l/RvE5eLpqIz/M34n/un4FWb701B147W/v4GLnw==&lt;/diagram&gt;&lt;diagram
+              id=&quot;r7olBdyseWUQMDC57dcT&quot; name=&quot;OMI
+              postMessage&quot;&gt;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&lt;/diagram&gt;&lt;diagram
+              name=&quot;omipostEvent&quot;
+              id=&quot;4T6Jq99l_s7KEUM3ROLc&quot;&gt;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&lt;/diagram&gt;&lt;diagram
+              id=&quot;hR1zRHSj1vAsO2AY2Mev&quot; name=&quot;Library
+              setup&quot;&gt;7Vtbc5s4GP01fkxGXO081pek2d1u0snutNmXHQLCaIKRR8i3/voVRgKBiCGOwbReZ6aDPglhzjn6LpI7MCaL7R1xlsEX7MFwoANvOzCmA10f2SP2b2LYpQbTtlLDnCAvNWm54Qn9gNwIuHWFPBgXBlKMQ4qWRaOLowi6tGBzCMGb4jAfh8WnLp05VAxPrhOq1m/IowF/LQvk9s8QzQPxZA3wnoUjBnNDHDge3kgmYzYwJgRjml4tthMYJtgJXAj9+vXb/T93rusDMDGNh9c/yFU62e17bslegcCIHj311d+P7v1vw/Uj0Yfx999XDz+usJh67YQrjhd/V7oTAG4CROHT0nGT9oZpZGCMA7oIWUtjlz4KwwkOMdmPNnwr+WP2mBL8CqUee/9J7sARlezph9kbvqX4ypBQuJU45m99B/ECUrJjQ3ivbXICuYI1Qegm14MmVB1IWjCESByuwXk2d44zu+BQv4NRA1wA7qbVBHfQJe76zYdxd+Jl6qZ8tIXez0FEPQ9GJQ92azwY9TzAyPuU+H/WinAEiyyk4AqHbqo0eA4c+W4VDTdgPLtlX34Mt4h+ZzZwbfHWM589uZ4m4AHR2PHG+yiK8Yq4sIEeoVcIYiqTElVWBVPCRmDoULQuhr4q9vgTHjFi75EJJQt1ItaXF2L6QvwuOdbUTJRJTkxEHTKHVJloL6bstT+gL0VekxBB/ixZZASvIi9Zxnt2a5Z+W+uz5CeNKj+pV7De2vI0FfhC9IIX6DrGBxDUeoOgZp4bQavCv9khe+rYQ2t2OU8uGagvSYILyR7YtJ89ThrST7gz3HqDt63gPf3r3z9ns+lseiiwvITYfU1IceIgA5X136Lk8an7j0RRo+lFdBmoZCcFkKT5LPflIWTfEjGkOu6ATuNOOi71wvWO4D3hKcvoPhiLSkvaLEeQxqFIq5mo5VCkqam+F+IljA7pct+vaK+g0kohyjIE17rVUImarEN+W1dSNBtK0eqNFI1TSVGZqG0pqln3/eOkiX+M2TejZWPuJzUxRGrL+qyU2fCwzN4S9bBO1BevTxOcylWWJ2pbn2rW1Oe03bT7lrdraho0ThPMBD5I1ohB1Ess7f5hOVSw7HkRVNbj+bNybaRg+CuVQWXR9gBwdX/z/zqoQcSpje7CG5wjvJfX9dGlkF3e3ut6V04thTpQZ6cqO3TIVi+yUX9EdnSRUxZZ10WOrisiO2ORc1yN03GJI5zb6QTKuc82P7rwisdWPYpXbFj15BOJgdj3Y9iOqNUd+SeRzgMaEOh4isJZEkOrDs3EURg/VJPPzbjJCdE8Yk2XyYuVDsY4SYmQ64SfeMcCeV7ymMrEq1hPtJV7GeCNWCZJzaxIvcre6HRHmmrx+sVB0aXyc9M3etRyLl9BS4JdGMcXRtHwrZ3xs3HUqFwUW0I5a40qxl+bS6tv7tBQf1l2H13sUtMsq0DPTUVeZHRKj5olP6ySRYX9iyXJsvtGknpew4DZRCoxRx8dKr+OAvvPoPwLqxMc40jHkc9yZ99qHL6HXlvjcNVcgWtgjYrKEefrbZQ9RT9vHX3WA2om6rbqqdw3UX1UP7eLjt0APbXE7aYSP+M+07Bue6ipgMsT6Sc7rGTN/Ef96fD8f0YYs/8A&lt;/diagram&gt;&lt;diagram
+              name=&quot;Public architecture&quot;
+              id=&quot;zvxkyyof2l4YQ7qBRp8t&quot;&gt;7Vtdb6M4FP01eUwUMBD62KSTblettmpmNe28ETDEqoMz4Hz1168NJoBxU5qBlm0mlSJ8bezY51yf6wvtgclydx05q8Ud8SDu6UNv1wNXPV23LZt9c8M+NRiWmRqCCHmpScsNM/QChXEorGvkwbjUkBKCKVqVjS4JQ+jSks2JIrItN/MJLo+6cgJYMcxcB1etP5BHF2Ja5jC3/wVRsMhG1oaiZulkjYUhXjge2RZM4FsPTCJCaHq13E0g5muXrQu5cb6PN8+baGeOZxr6OY7NfT/tbPqeWw5TiGBIT+765e6XtodPL/GtsbTi7cb/2Y/7mpX2vXHwWiyYmCzdZyu4XSAKZyvH5eUtI0kPjBd0iVlJY5c+wnhCMImS1sD3fd11mT2mEXmGhRrPmlumxe8gIZ06S4Q5pR7InFAirDOyjpJhFpQyfugmuGRfbEr8izeIBwEhAYbOCsUDlyyTCjdOmk79tE92mfdac+nEEm9gROGuQByxlNeQLCGNWN9DUWsZghWZW2SE2uYk0zLmLAoEGwmbI3gdHLrOsWMXAr73QAn+QHkSlMboogaUWjtQKqeg241DabtQDeXcNvmEvwiUZtkrL6pIAkPhlEBrC8rGndIzoe0ZKiRtfQ6sj3ZK7MwhHjvucxCRdehlPyckIWwRZ1CGWbNr4qwZbeGs6RWg/7m74XeFFAaRQxEJK8gnSwZ5t9wB3+JBEdWZE8b9GYyQr2CIA21f6euWa8O53yIukvsdcHpLFK3WYKn63x30kMNMc0ZaGHpfHxQ5VNHqhirtoWJUUMFoTpZoEJMjeGgN4uGb/E+JR/IRfRXs6adFnORdrQPeYyrUy8Js2LGHNuwy4JdjfkiDEUcNRhvEkBFt2JiFZucLrDHqHLDVAPPmflJBiG2Pl/wIzkpzTNzn7wsUJivrRFRVwdpPEc4gS5oVygU04Q7Rx8L1E99tB6YoXe3E5psU9lkhZDN/LBYKd/FifltSyu57nTkpQ7KsgCLWsoyRZY9UXDqRM3EWf721M7KlC+DRDoVrQq+U/qhyUHCuryk4l/ErgpgFKJtyxkRFOtH9PWFRTYHflnQWHkq8Tact7iqmKKSOLP2NjtJlOdJR1pD4fgxLbRI/OazLb5zNMvfPXSffAFcRcSGPliVHYhsFLXtAmVEiXC7ST5gcjALmWlcu4xcbAoz5toNcB1+KiiXyPD6McgMtxzJH9lB+NkhTd5rVZnxojAZmORgZKnhpmNW9UG/tsF2N3EsiV8DR+rXmyb5kufpxsl7s/DTUrNUuWbSsPpO8CUYwoeWBF7WE8Q9bRC0Ag5FEF8WJXgP6oCXCKBNtKr78pnB+kjTKCi3rd/fkUa8rj0ZNeSzwyFREYGYzCgnkbLEc2dVVSHAhdSQnrl5RyMbU76JC/r9nHGG8DtAZJDjks/Tnh/LZDyggcj19PLfEk4wLUIW7H4tLNU5sVCZO3PLV8qIf15f/n06YdXUCdEonDgcemcbv1Qn5QUiF583phDJGqvHYozPkP1fuZ1reEe5bEvd10zyN+5bM/ZpZhKa4X01ud5f7o3MlfxY2dZX88rsFJ5Pf/ljya9Ww54GxBkbF/BisZsjafTPlU9IXctrfMGrGpO29IlRNXfxLEUb7c4PGAp2DpqoaTTyRUQpHrhVPJak4LhwFsXgq6MgpwnH8pZGk9p7EKDm6gisMfVpIZd5K1YeUZpb8jFK4Xs99HnkixFiOwuBBAJ4/Ruy8yB31966KnN1QhAfMDxa56nPxpp314HTn4nO3yYjpRL6YF2rd8kJN8sKLU71QeuwLGssxsGL+Wn3aPP/fBPDtPw==&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <g>
+    <rect x="620" y="370" width="120" height="70" fill="#fff2cc"
+          stroke="#d6b656" pointer-events="all"/>
+    <rect x="459" y="370" width="121" height="70" fill="#fff2cc"
+          stroke="#d6b656" pointer-events="all"/>
+    <rect x="430" y="10" width="340" height="310" fill="#f8cecc"
+          stroke="#b85450" pointer-events="all"/>
+    <rect x="10" y="100" width="340" height="140" fill="#d5e8d4"
+          stroke="#82b366" pointer-events="all"/>
+    <rect x="30" y="150" width="120" height="60" fill="#dae8fc"
+          stroke="#6c8ebf" pointer-events="all"/>
+    <g transform="translate(-0.5 -0.5)">
+      <switch>
+        <foreignObject style="overflow: visible; text-align: left;"
+                       pointer-events="none" width="100%"
+                       height="100%"
+ requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="display:
+                                                           flex;
+                                                           align-items:
+                                                           unsafe
+                                                           center;
+                                                           justify-content:
+                                                           unsafe
+                                                           center;
+                                                           width:
+                                                           118px;
+                                                           height:
+                                                           1px;
+                                                           padding-top:
+                                                           180px;
+                                                           margin-left:
+                                                           31px;">
+            <div style="box-sizing: border-box; font-size: 0;
+  text-align: center; ">
+              <div style="display: inline-block; font-size: 12px;
+                          font-family: Sans-Serif; color: #000000;
+                          line-height: 1.2; pointer-events: all;
+                     white-space: normal; word-wrap: normal;
+                          ">OMI integration
+              </div>
+            </div>
+          </div>
+        </foreignObject>
+        <text x="90" y="184" fill="#000000" font-family="Sans-Serif"
+              font-size="12px" text-anchor="middle">OMI integration
+        </text>
+      </switch>
+    </g>
+    <rect x="620" y="70" width="120" height="60" fill="#dae8fc"
+          stroke="#6c8ebf" pointer-events="all"/>
+    <g transform="translate(-0.5 -0.5)">
+      <switch>
+        <foreignObject style="overflow: visible; text-align: left;"
+                       pointer-events="none" width="100%"
+                       height="100%"
+ requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="display:
+                                                           flex;
+                                                           align-items:
+                                                           unsafe
+                                                           center;
+                                                           justify-content:
+                                                           unsafe
+                                                           center;
+                                                           width:
+                                                           118px;
+                                                           height:
+                                                           1px;
+                                                           padding-top:
+                                                           100px;
+                                                           margin-left:
+                                                           621px;">
+            <div style="box-sizing: border-box; font-size: 0;
+  text-align: center; ">
+              <div style="display: inline-block; font-size: 12px;
+                          font-family: Sans-Serif; color: #000000;
+                          line-height: 1.2; pointer-events: all;
+                       white-space: normal; word-wrap: normal;
+                          ">Media backend
+              </div>
+            </div>
+          </div>
+        </foreignObject>
+        <text x="680" y="104" fill="#000000" font-family="Sans-Serif"
+              font-size="12px" text-anchor="middle">Media backend
+        </text>
+      </switch>
+    </g>
+    <rect x="210" y="150" width="120" height="60" rx="9" ry="9"
+          fill="#f5f5f5" stroke="#666666" pointer-events="all"/>
+    <g transform="translate(-0.5 -0.5)">
+      <switch>
+        <foreignObject style="overflow: visible; text-align: left;"
+                       pointer-events="none" width="100%"
+                       height="100%"
+ requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="display:
+                                                           flex;
+                                                           align-items:
+                                                           unsafe
+                                                           center;
+                                                           justify-content:
+                                                           unsafe
+                                                           center;
+                                                           width:
+                                                           118px;
+                                                           height:
+                                                           1px;
+                                                           padding-top:
+                                                           180px;
+                                                           margin-left:
+                                                           211px;">
+            <div style="box-sizing: border-box; font-size: 0;
+  text-align: center; ">
+              <div style="display: inline-block; font-size: 12px;
+                          font-family: Sans-Serif; color: #333333;
+                          line-height: 1.2; pointer-events: all;
+                          white-space: normal; word-wrap: normal;
+                          ">libomi.so
+              </div>
+            </div>
+          </div>
+        </foreignObject>
+        <text x="270" y="184" fill="#333333" font-family="Sans-Serif"
+              font-size="12px" text-anchor="middle">libomi.so
+        </text>
+      </switch>
+    </g>
+    <rect x="450" y="150" width="120" height="60" rx="9" ry="9"
+          fill="#f5f5f5" stroke="#666666" pointer-events="all"/>
+    <g transform="translate(-0.5 -0.5)">
+      <switch>
+        <foreignObject style="overflow: visible; text-align: left;"
+                       pointer-events="none" width="100%"
+                       height="100%"
+ requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="display:
+                                                           flex;
+                                                           align-items:
+                                                           unsafe
+                                                           center;
+                                                           justify-content:
+                                                           unsafe
+                                                           center;
+                                                           width:
+                                                           118px;
+                                                           height:
+                                                           1px;
+                                                           padding-top:
+                                                           180px;
+                                                           margin-left:
+                                                           451px;">
+            <div style="box-sizing: border-box; font-size: 0;
+  text-align: center; ">
+              <div style="display: inline-block; font-size: 12px;
+                          font-family: Sans-Serif; color: #333333;
+                          line-height: 1.2; pointer-events: all;
+                          white-space: normal; word-wrap: normal; ">
+                <div>Browser service
+                </div>
+              </div>
+            </div>
+          </div>
+        </foreignObject>
+        <text x="510" y="184" fill="#333333" font-family="Sans-Serif"
+              font-size="12px" text-anchor="middle">Browser service
+        </text>
+      </switch>
+    </g>
+    <path d="M 338.12 180 L 441.88 180" fill="none" stroke="#333333"
+          stroke-miterlimit="10" pointer-events="stroke"/>
+    <path d="M 331.12 180 L 338.12 177.67 L 338.12 182.33 Z"
+          fill="#333333" stroke="#333333" stroke-miterlimit="10"
+          pointer-events="all"/>
+    <path d="M 448.88 180 L 441.88 182.33 L 441.88 177.67 Z"
+          fill="#333333" stroke="#333333" stroke-miterlimit="10"
+          pointer-events="all"/>
+    <g transform="translate(-0.5 -0.5)">
+      <switch>
+        <foreignObject style="overflow: visible; text-align: left;"
+                       pointer-events="none" width="100%"
+                       height="100%"
+ requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="display:
+                                                           flex;
+                                                           align-items:
+                                                           unsafe
+                                                           center;
+                                                           justify-content:
+                                                           unsafe
+                                                           center;
+                                                           width: 1px;
+                                                           height:
+                                                           1px;
+                                                           padding-top:
+                                                           190px;
+                                                           margin-left:
+                                                           390px;">
+            <div style="box-sizing: border-box; font-size: 0;
+  text-align: center; ">
+              <div style="display: inline-block; font-size: 11px;
+                          font-family: Sans-Serif; color: #000000;
+                          line-height: 1.2; pointer-events: all;
+                         background-color: #ffffff; white-space:
+                          nowrap; ">IPC
+              </div>
+            </div>
+          </div>
+        </foreignObject>
+        <text x="390" y="193" fill="#000000" font-family="Sans-Serif"
+              font-size="11px" text-anchor="middle">IPC
+        </text>
+      </switch>
+    </g>
+    <rect x="527.5" y="20" width="145" height="20" fill="none"
+          stroke="none" pointer-events="all"/>
+    <g transform="translate(-0.5 -0.5)">
+      <switch>
+        <foreignObject style="overflow: visible; text-align: left;"
+                       pointer-events="none" width="100%"
+                       height="100%"
+ requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="display:
+                                                           flex;
+                                                           align-items:
+                                                           unsafe
+                                                           center;
+                                                           justify-content:
+                                                           unsafe
+                                                           center;
+                                                           width:
+                                                           143px;
+                                                           height:
+                                                           1px;
+                                                           padding-top:
+                                                           30px;
+                                                           margin-left:
+                                                           529px;">
+            <div style="box-sizing: border-box; font-size: 0;
+  text-align: center; ">
+              <div style="display: inline-block; font-size: 16px;
+                          font-family: Sans-Serif; color: #000000;
+                          line-height: 1.2; pointer-events: all;
+                     white-space: normal; word-wrap: normal;
+                          ">Browser process
+              </div>
+            </div>
+          </div>
+        </foreignObject>
+        <text x="600" y="35" fill="#000000" font-family="Sans-Serif"
+              font-size="16px" text-anchor="middle">Browser process
+        </text>
+      </switch>
+    </g>
+    <rect x="113.75" y="110" width="132.5" height="20" fill="none"
+          stroke="none" pointer-events="all"/>
+    <g transform="translate(-0.5 -0.5)">
+      <switch>
+        <foreignObject style="overflow: visible; text-align: left;"
+                       pointer-events="none" width="100%"
+                       height="100%"
+ requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="display:
+                                                           flex;
+                                                           align-items:
+                                                           unsafe
+                                                           center;
+                                                           justify-content:
+                                                           unsafe
+                                                           center;
+                                                           width:
+                                                           131px;
+                                                           height:
+                                                           1px;
+                                                           padding-top:
+                                                           120px;
+                                                           margin-left:
+                                                           115px;">
+            <div style="box-sizing: border-box; font-size: 0;
+  text-align: center; ">
+              <div style="display: inline-block; font-size: 16px;
+                          font-family: Sans-Serif; color: #000000;
+                          line-height: 1.2; pointer-events: all;
+                          white-space: normal; word-wrap: normal; ">
+                <div style="font-size: 16px">Client process
+                </div>
+              </div>
+            </div>
+          </div>
+        </foreignObject>
+        <text x="180" y="125" fill="#000000" font-family="Sans-Serif"
+              font-size="16px" text-anchor="middle">Client process
+        </text>
+      </switch>
+    </g>
+    <path d="M 158.12 180 L 201.88 180" fill="none" stroke="#333333"
+          stroke-miterlimit="10" pointer-events="stroke"/>
+    <path d="M 151.12 180 L 158.12 177.67 L 158.12 182.33 Z"
+          fill="#333333" stroke="#333333" stroke-miterlimit="10"
+          pointer-events="all"/>
+    <path d="M 208.88 180 L 201.88 182.33 L 201.88 177.67 Z"
+          fill="#333333" stroke="#333333" stroke-miterlimit="10"
+          pointer-events="all"/>
+    <rect x="620" y="150" width="120" height="60" fill="#dae8fc"
+          stroke="#6c8ebf" pointer-events="all"/>
+    <g transform="translate(-0.5 -0.5)">
+      <switch>
+        <foreignObject style="overflow: visible; text-align: left;"
+                       pointer-events="none" width="100%"
+                       height="100%"
+ requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="display:
+                                                           flex;
+                                                           align-items:
+                                                           unsafe
+                                                           center;
+                                                           justify-content:
+                                                           unsafe
+                                                           center;
+                                                           width:
+                                                           118px;
+                                                           height:
+                                                           1px;
+                                                           padding-top:
+                                                           180px;
+                                                           margin-left:
+                                                           621px;">
+            <div style="box-sizing: border-box; font-size: 0;
+  text-align: center; ">
+              <div style="display: inline-block; font-size: 12px;
+                          font-family: Sans-Serif; color: #000000;
+                          line-height: 1.2; pointer-events: all;
+                          white-space: normal; word-wrap: normal; ">JS
+              plugin
+              </div>
+            </div>
+          </div>
+        </foreignObject>
+        <text x="680" y="184" fill="#000000" font-family="Sans-Serif"
+              font-size="12px" text-anchor="middle">JS plugin
+        </text>
+      </switch>
+    </g>
+    <rect x="620" y="230" width="120" height="60" fill="#dae8fc"
+          stroke="#6c8ebf" pointer-events="all"/>
+    <g transform="translate(-0.5 -0.5)">
+      <switch>
+        <foreignObject style="overflow: visible; text-align: left;"
+                       pointer-events="none" width="100%"
+                       height="100%"
+ requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="display:
+                                                           flex;
+                                                           align-items:
+                                                           unsafe
+                                                           center;
+                                                           justify-content:
+                                                           unsafe
+                                                           center;
+                                                           width:
+                                                           118px;
+                                                           height:
+                                                           1px;
+                                                           padding-top:
+                                                           260px;
+                                                           margin-left:
+                                                           621px;">
+            <div style="box-sizing: border-box; font-size: 0;
+  text-align: center; ">
+              <div style="display: inline-block; font-size: 12px;
+                          font-family: Sans-Serif; color: #000000;
+                          line-height: 1.2; pointer-events: all;
+                     white-space: normal; word-wrap: normal;
+                          ">GFX integration
+              </div>
+            </div>
+          </div>
+        </foreignObject>
+        <text x="680" y="264" fill="#000000" font-family="Sans-Serif"
+              font-size="12px" text-anchor="middle">GFX integration
+        </text>
+      </switch>
+    </g>
+    <path d="M 574.95 158.57 L 615.05 106.43" fill="none"
+          stroke="#333333" stroke-miterlimit="10"
+          pointer-events="stroke"/>
+    <path d="M 570.68 164.11 L 573.1 157.14 L 576.8 159.99 Z"
+          fill="#333333" stroke="#333333" stroke-miterlimit="10"
+          pointer-events="all"/>
+    <path d="M 619.32 100.89 L 616.9 107.86 L 613.2 105.01 Z"
+          fill="#333333" stroke="#333333" stroke-miterlimit="10"
+          pointer-events="all"/>
+    <path d="M 578.12 180 L 611.88 180" fill="none" stroke="#333333"
+          stroke-miterlimit="10" pointer-events="stroke"/>
+    <path d="M 571.12 180 L 578.12 177.67 L 578.12 182.33 Z"
+          fill="#333333" stroke="#333333" stroke-miterlimit="10"
+          pointer-events="all"/>
+    <path d="M 618.88 180 L 611.88 182.33 L 611.88 177.67 Z"
+          fill="#333333" stroke="#333333" stroke-miterlimit="10"
+          pointer-events="all"/>
+    <path d="M 574.95 201.43 L 615.05 253.57" fill="none"
+          stroke="#333333" stroke-miterlimit="10"
+          pointer-events="stroke"/>
+    <path d="M 570.68 195.89 L 576.8 200.01 L 573.1 202.86 Z"
+          fill="#333333" stroke="#333333" stroke-miterlimit="10"
+          pointer-events="all"/>
+    <path d="M 619.32 259.11 L 613.2 254.99 L 616.9 252.14 Z"
+          fill="#333333" stroke="#333333" stroke-miterlimit="10"
+          pointer-events="all"/>
+    <rect x="450" y="360" width="120" height="70" fill="#fff2cc"
+          stroke="#d6b656" pointer-events="all"/>
+    <g transform="translate(-0.5 -0.5)">
+      <switch>
+        <foreignObject style="overflow: visible; text-align: left;"
+                       pointer-events="none" width="100%"
+                       height="100%"
+ requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="display:
+                                                           flex;
+                                                           align-items:
+                                                           unsafe
+                                                           center;
+                                                           justify-content:
+                                                           unsafe
+                                                           center;
+                                                           width:
+                                                           118px;
+                                                           height:
+                                                           1px;
+                                                           padding-top:
+                                                           395px;
+                                                           margin-left:
+                                                           451px;">
+            <div style="box-sizing: border-box; font-size: 0;
+  text-align: center; ">
+              <div style="display: inline-block; font-size: 16px;
+                          font-family: Sans-Serif; color: #000000;
+                          line-height: 1.2; pointer-events: all;
+                  white-space: normal; word-wrap: normal;
+                          ">Renderer processes
+              </div>
+            </div>
+          </div>
+        </foreignObject>
+        <text x="510" y="400" fill="#000000" font-family="Sans-Serif"
+              font-size="16px" text-anchor="middle">Renderer proces...
+        </text>
+      </switch>
+    </g>
+    <rect x="610" y="360" width="120" height="70" fill="#fff2cc"
+          stroke="#d6b656" pointer-events="all"/>
+    <g transform="translate(-0.5 -0.5)">
+      <switch>
+        <foreignObject style="overflow: visible; text-align: left;"
+                       pointer-events="none" width="100%"
+                       height="100%"
+ requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="display:
+                                                           flex;
+                                                           align-items:
+                                                           unsafe
+                                                           center;
+                                                           justify-content:
+                                                           unsafe
+                                                           center;
+                                                           width:
+                                                           118px;
+                                                           height:
+                                                           1px;
+                                                           padding-top:
+                                                           395px;
+                                                           margin-left:
+                                                           611px;">
+            <div style="box-sizing: border-box; font-size: 0;
+  text-align: center; ">
+              <div style="display: inline-block; font-size: 16px;
+                          font-family: Sans-Serif; color: #000000;
+                          line-height: 1.2; pointer-events: all;
+                    white-space: normal; word-wrap: normal;
+                          ">Utility processes
+              </div>
+            </div>
+          </div>
+        </foreignObject>
+        <text x="670" y="400" fill="#000000" font-family="Sans-Serif"
+              font-size="16px" text-anchor="middle">Utility processes
+        </text>
+      </switch>
+    </g>
+    <path d="M 545.32 216.13 L 664.68 353.87" fill="none"
+          stroke="#333333" stroke-miterlimit="10"
+          pointer-events="stroke"/>
+    <path d="M 540.73 210.84 L 547.08 214.61 L 543.55 217.66 Z"
+          fill="#333333" stroke="#333333" stroke-miterlimit="10"
+          pointer-events="all"/>
+    <path d="M 669.27 359.16 L 662.92 355.39 L 666.45 352.34 Z"
+          fill="#333333" stroke="#333333" stroke-miterlimit="10"
+          pointer-events="all"/>
+    <g transform="translate(-0.5 -0.5)">
+      <switch>
+        <foreignObject style="overflow: visible; text-align: left;"
+                       pointer-events="none" width="100%"
+                       height="100%"
+ requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="display:
+                                                           flex;
+                                                           align-items:
+                                                           unsafe
+                                                           center;
+                                                           justify-content:
+                                                           unsafe
+                                                           flex-end;
+                                                           width: 1px;
+                                                           height:
+                                                           1px;
+                                                           padding-top:
+                                                           285px;
+                                                           margin-left:
+                                                           598px;">
+            <div style="box-sizing: border-box; font-size: 0;
+   text-align: right; ">
+              <div style="display: inline-block; font-size: 11px;
+                          font-family: Sans-Serif; color: #000000;
+                          line-height:1.2; pointer-events: all;
+                          white-space: nowrap; ">IPC
+              </div>
+            </div>
+          </div>
+        </foreignObject>
+        <text x="598" y="288" fill="#000000" font-family="Sans-Serif"
+              font-size="11px" text-anchor="end">IPC
+        </text>
+      </switch>
+    </g>
+    <path d="M 510 218.12 L 510 351.88" fill="none" stroke="#333333"
+          stroke-miterlimit="10" pointer-events="stroke"/>
+    <path d="M 510 211.12 L 512.33 218.12 L 507.67 218.12 Z"
+          fill="#333333" stroke="#333333" stroke-miterlimit="10"
+          pointer-events="all"/>
+    <path d="M 510 358.88 L 507.67 351.88 L 512.33 351.88 Z"
+          fill="#333333" stroke="#333333" stroke-miterlimit="10"
+          pointer-events="all"/>
+    <g transform="translate(-0.5 -0.5)">
+      <switch>
+        <foreignObject style="overflow: visible; text-align: left;"
+                       pointer-events="none" width="100%"
+                       height="100%"
+ requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="display:
+                                                           flex;
+                                                           align-items:
+                                                           unsafe
+                                                           center;
+                                                           justify-content:
+                                                           unsafe
+                                                           flex-end;
+                                                           width: 1px;
+                                                           height:
+                                                           1px;
+                                                           padding-top:
+                                                           285px;
+                                                           margin-left:
+                                                           503px;">
+            <div style="box-sizing: border-box; font-size: 0;
+   text-align: right; ">
+              <div style="display: inline-block; font-size: 11px;
+                          font-family: Sans-Serif; color: #000000;
+                          line-height:1.2; pointer-events: all;
+                          white-space: nowrap; ">IPC
+              </div>
+            </div>
+          </div>
+        </foreignObject>
+        <text x="503" y="288" fill="#000000" font-family="Sans-Serif"
+              font-size="11px" text-anchor="end">IPC
+        </text>
+      </switch>
+    </g>
+  </g>
+  <switch>
+    <g
+        requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility"/>
+    <a transform="translate(0,-5)"
+       xlink:href="https://www.diagrams.net/doc/faq/svg-export-text-problems"
+       target="_blank">
+      <text text-anchor="middle" font-size="10px" x="50%"
+            y="100%">Viewer does not supportfull SVG 1.1
+      </text>
+    </a>
+  </switch>
+</svg>

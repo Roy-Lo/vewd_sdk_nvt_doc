@@ -1,0 +1,407 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Vewd OMI &#8211; Introduction</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1 id="vewd-omi-introduction">Vewd OMI &#8211; Introduction</h1>
+<p>Vewd OMI is a message-based C++ API that
+provides a simple control interface for loading web pages and
+applications on multiple platforms and devices.</p>
+<p>The following document introduces the technical details of the OMI and
+is the recommended starting point for any developer who intends
+to use the API. The most important classes and concepts of the OMI are
+described below.</p>
+<p>For further details about the OMI, extensive
+<a href="omi/index.html">doxygen documentation</a> is available.</p>
+<div class="toc">
+<ul>
+<li><a href="#vewd-omi-introduction">Vewd OMI &#8211; Introduction</a><ul>
+<li><a href="#the-browser-object">The Browser object</a></li>
+<li><a href="#asynchronicity">Asynchronicity</a><ul>
+<li><a href="#function-calls">Function calls</a></li>
+<li><a href="#notifications">Notifications</a></li>
+<li><a href="#future-objects">Future&lt;&gt; objects</a></li>
+</ul>
+</li>
+<li><a href="#the-browser-service">The browser service</a><ul>
+<li><a href="#lifetime">Lifetime</a></li>
+<li><a href="#handling-browser-service-fatal-errors">Handling browser service fatal errors</a></li>
+</ul>
+</li>
+<li><a href="#error-handling">Error handling</a></li>
+<li><a href="#smart-objects">Smart objects</a><ul>
+<li><a href="#examples">Examples</a></li>
+</ul>
+</li>
+<li><a href="#omi-logging-api">OMI Logging API</a></li>
+<li><a href="#namespaces">Namespaces</a></li>
+<li><a href="#api-files">API files</a></li>
+<li><a href="#further-reading">Further reading</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<h2 id="the-browser-object">The Browser object</h2>
+<p>The OMI is initialized by creating the <code>Browser</code> object. The creation
+of this object will trigger the setup of Vewd Core including the
+rendering engine and the font library.</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code><span style="color: #2838b0">using</span> <span style="color: #2838b0">namespace</span> omi<span style="color: #888888">;</span>
+Browser <span style="color: #785840">browser</span><span style="color: #888888">(</span>argc<span style="color: #888888">,</span> argv<span style="color: #888888">,</span> configuration<span style="color: #888888">);</span>
+</code></pre></div>
+
+<p>The <code>Browser</code> object is the single point of entry for the integration
+to control and access the Vewd browser state. It is important to know
+that there shall only ever be one <code>Browser</code> instance alive at the same
+time in an integration.</p>
+<p>As soon as the <code>Browser</code> object is created, windows can be created and
+pages loaded.</p>
+<h2 id="asynchronicity">Asynchronicity</h2>
+<p>The OMI is asynchronous &#8211; function calls into the API are made
+by posting messages, and any results will be received at a later
+stage after an unspecified delay. The API allows the integration
+either to handle the posting as a synchronous function, to block
+the execution with an immediate get for the result, or to store a
+reference to the result and access it at a later point. This
+asynchronous approach is required by the underlying Chromium
+architecture.</p>
+<h3 id="function-calls">Function calls</h3>
+<p>The <code>Browser</code> object provides a <code>post()</code> function for submitting messages to
+Vewd Core. This is how "function calls" are made in the OMI. All
+<code>post()</code> calls will return a
+<a href="#future-objects"><code>Future&lt;&gt;</code></a> object. Depending on the
+message type, this <code>Future&lt;&gt;</code> object
+will be used to access the result once it is available.</p>
+<p>Many of the messages in the OMI are "fire and forget" messages,
+posted to Vewd Core to trigger an action, but with no return value. For
+these messages, the <code>Future&lt;&gt;</code>
+return value can be ignored.</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>browser.post(msg<span style="color: #666666">::</span>LoadURL(window_id, <span style="color: #BA2121">&quot;https://www.xperi.com&quot;</span>));
+</code></pre></div>
+
+<p>When a return value is expected, the result will be available by
+calling <code>get()</code> on the returned <code>Future&lt;&gt;</code> object. <code>get()</code> is a
+blocking call and will return once the information is available. The
+integration may choose to call
+<code>get()</code> immediately when
+the <code>Future&lt;&gt;</code> object is returned,
+or store the <code>Future&lt;&gt;</code> object until
+a later time. If the latter approach is used, please make sure to
+read the section about <a href="#smart-objects">smart objects</a> to
+ensure that the lifetime of
+the <code>Future&lt;&gt;</code> object is understood.</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>omi<span style="color: #666666">::</span>Handle window_id <span style="color: #666666">=</span> browser.post(msg<span style="color: #666666">::</span>CreateWindow()).get().window_id; <span style="color: #408080; font-style: italic">// blocking call</span>
+</code></pre></div>
+
+<p>The <code>post()</code> function is thread-safe and can
+be used from multiple processes/threads at the same time.</p>
+<h3 id="notifications">Notifications</h3>
+<p>In some situations, Vewd Core may need to provide information to the
+integration. This is done using event notifications &#8211; the
+integration should regularly check for events from Vewd Core using
+the <code>poll()</code> function on
+the <code>Browser</code> object.</p>
+<p>Please note that currently, the <code>poll()</code>
+interface is <strong>not</strong> thread-safe.</p>
+<p>When an event is received, the <code>type()</code>
+function may be used to determine what class the event is an
+instance of.</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>Event event <span style="color: #666666">=</span> browser.poll(<span style="color: #666666">1000</span>); <span style="color: #408080; font-style: italic">// blocks for at most 1 second</span>
+<span style="color: #008000; font-weight: bold">if</span> (event)
+{
+  <span style="color: #008000; font-weight: bold">switch</span>(event.type())
+  {
+    <span style="color: #008000; font-weight: bold">case</span> evt<span style="color: #666666">::&lt;</span>EvtClass<span style="color: #666666">&gt;::</span><span style="color: #A0A000">TYPE</span>:
+      ...
+  }
+  event <span style="color: #666666">=</span> <span style="color: #008000; font-weight: bold">nullptr</span>; <span style="color: #408080; font-style: italic">// force event instance out of scope to allow clean-up</span>
+}
+</code></pre></div>
+
+<p>In some cases, events will contain optional callback functions.
+The integration may choose to call at most one of the callbacks,
+but if no callback has been called when the event instance is
+released (goes out of scope), then the default callback will be
+triggered. The default callback will be defined by
+the <a href="omi/index.html">doxygen documentation</a> of the event class.</p>
+<p>Processing every event type is not required. An integration
+should only process events that make sense in the current use
+case.</p>
+<h3 id="future-objects">Future&lt;&gt; objects</h3>
+<p>The <code>Future&lt;&gt;</code> object is generated
+using a template and is defined in each message class. It is
+returned when <code>post()</code> is called and
+calling <code>get()</code> on it will yield the
+message result.</p>
+<p>Calling <code>get()</code> on a <code>Future&lt;&gt;</code> object is a blocking call.</p>
+<p>The common interface for
+all <code>Future&lt;&gt;</code> objects is
+the <code>GenericFuture</code> class. This can be
+used for example if futures from different messages need to be
+stored in a common array. In this case, the
+<code>type()</code> function can be used to determine
+what instance the result returned by <code>get()</code> is:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>GenericFuture f <span style="color: #666666">=</span> my_futures.front()
+Result r <span style="color: #666666">=</span> f.get();
+<span style="color: #008000; font-weight: bold">switch</span>(r.type())
+{
+  <span style="color: #008000; font-weight: bold">case</span>(msg<span style="color: #666666">::&lt;</span>MsgClass<span style="color: #666666">&gt;::</span>Result<span style="color: #666666">::</span>TYPE)
+  ...
+}
+</code></pre></div>
+
+<p>After the browser service has been shutdown, either via
+<a href="omi/classomi_1_1Browser.html#aeacbe42bf14f15dca8dc711510882136">Browser::Shutdown</a>
+or the Browser destructor, outstanding <code>Future&lt;&gt;</code> and <code>GenericFuture</code>
+objects will be resolved with undefined but valid results. See next
+section about the browser service for details.</p>
+<h2 id="the-browser-service">The browser service</h2>
+<p>The browser engine is implemented as a service in a separate
+process. See the page <a href="client_browser_process_separation.html">Client-Browser process separation
+</a> for details.</p>
+<h3 id="lifetime">Lifetime</h3>
+<p>The service is started on <code>Browser</code> object creation and can later be
+stopped and restarted as needed during the lifetime of the <code>Browser</code>
+object with the
+<a href="omi/classomi_1_1Browser.html#aeacbe42bf14f15dca8dc711510882136">Browser::Shutdown</a>
+and
+<a href="omi/classomi_1_1Browser.html#ab8614c4c7a5f9c9b7d8ca9c080feef84">Browser::Start</a>
+methods. <a href="omi/classomi_1_1Browser.html#aac1d43e1376ea694ff36bf0323252ee0">Browser::IsRunning</a>
+indicates the running state of the service.
+It is very important that the thread that triggered the call to
+<code>Browser::Start</code> is running until the browser service has been
+shutdown and the <code>Browser::Shutdown</code> method has returned. Otherwise a
+graceful shutdown cannot be ensured. In a multi threaded environment
+it is safest to call <code>Browser::Shutdown</code> explicitly at application
+teardown. Otherwise it will be invoked when the last reference to the
+<code>Browser</code> object is removed.</p>
+<p>The <code>Browser::Shutdown</code> method by default, will try to force the
+service to exit in case it is unresponsive. This can result in data
+loss although the implementation will try hard to avoid that. If the
+client wants to handle such situations itself the <code>force</code> method
+parameter can be set to <code>false</code> which will disable forced
+shutdown. Note that having multiple browser processes running from the
+same browser_home directory is not supported and can result in
+crashes, data loss etc.</p>
+<p>When the browser service is <strong>not</strong> running the <code>Browser</code> methods
+related to the OMI API can still be called but will have no effect.</p>
+<ol>
+<li><code>Browser::poll</code> will return no events.</li>
+<li>Futures returned from <code>Browser::post</code> will have undefined results.</li>
+</ol>
+<p>Undefined results means that the <code>Result</code> structures will be valid but the
+integration cannot make any expectations on the values of specific
+fields. Using the content of such a <code>Result</code> to make new calls to
+<code>Browser::post</code> is safe in this state but using them in other
+ways is <strong>not</strong> safe and could result in unpredictable behavior.
+Examples of unsafe usages are using the result values in branch
+statements or storing these results and using them after restart.
+The integration must also not use previously stored results
+once the service has been restarted.</p>
+<h3 id="handling-browser-service-fatal-errors">Handling browser service fatal errors</h3>
+<p>If the browser service encounter fatal errors, the OMI client can
+survive this but needs proper handling in the OMI API integration
+code. Examples of such errors are browser process crashes or browser
+service initial startup errors.</p>
+<p>The API supports two ways of handling these kind of errors:</p>
+<ol>
+<li>Take down the OMI client process as well.</li>
+<li>Keep the OMI client process alive and allow the OMI integration to
+   restart the service.</li>
+</ol>
+<p>The first option is the default behavior and need no specific handling
+in the OMI integration.</p>
+<p>The second option can be enabled via the
+<a href="omi/structomi_1_1StaticConfiguration.html#a5b5d2e14d6616ac744a38971e66827ba">StaticConfiguration::persevere_omi_client</a>
+setting.  Configuring the OMI client to survive a browser service
+fatal error requires proper handling in the OMI integration
+similar to what is needed during an integration triggered restart
+described above. Since such errors can happen at any time,
+the integration needs to be prepared for this and make sure to check
+errors for all <code>Result</code> structures that have errors. Some messages
+have empty results and lack errors. Such messages can be posted
+without considering browser service errors.</p>
+<p>When the service is not available the <code>BROWSER_SERVICE_FATAL_ERROR</code> will be
+set as the result error code. In addition to this, a
+<a href="omi/classomi_1_1evt_1_1BrowserServiceFatalError.html">BrowserServiceFatalError</a>
+event will be sent with a bit more information about what
+happened. This is the proper place to initiate a restart of the
+browser service via the <code>Browser::Start</code> method if restarting is
+desired.</p>
+<p>The integration also needs to be aware of and decide how to prevent zombie
+processes in the system coming from browser service crashes. This can
+be handled fully in integration code if desired but there is also the
+helper function Browser::ReapBrowserProcess that can be used. This
+function is typically called on a <code>BrowserServiceFatalError</code> event to
+reap the newly crashed process. The event also contains the pid of the
+process in case the integration wants to call <code>waitpid()</code> itself.</p>
+<p>In the event of a crash it's important to be aware of that any browser
+run-time state data that has not been written to disk is lost. This
+means that the OMI integration needs to start from the initial state
+or recreate as much as possible of the state the browser was in. This
+could be things like preferences, last loaded URL etc.</p>
+<p>A proper way of handling browser service fatal errors is shown in this
+example:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code><span style="color: #408080; font-style: italic">// Browser might go down during this call</span>
+<span style="color: #008000; font-weight: bold">auto</span> result <span style="color: #666666">=</span> browser.post(msg<span style="color: #666666">::</span>GetPref(result.window_id, <span style="color: #BA2121">&quot;some_pref&quot;</span>)).get();
+<span style="color: #008000; font-weight: bold">if</span> (result.error <span style="color: #666666">=</span> BROWSER_SERVICE_FATAL_ERROR) {
+  <span style="color: #408080; font-style: italic">// At this point results are undefined so ensure we don&#39;t</span>
+  <span style="color: #408080; font-style: italic">// use the result in the integration. Any stored result values</span>
+  <span style="color: #408080; font-style: italic">// from earlier calls are now invalid.</span>
+  <span style="color: #008000; font-weight: bold">return</span>;
+}
+
+<span style="color: #008000; font-weight: bold">if</span> (result.value <span style="color: #666666">==</span> <span style="color: #BA2121">&quot;matched_value&quot;</span>) {
+   <span style="color: #408080; font-style: italic">// Do something</span>
+}
+
+...
+
+browser_controller.AddEventHandler<span style="color: #666666">&lt;</span>omi<span style="color: #666666">::</span>evt<span style="color: #666666">::</span>BrowserServiceFatalError<span style="color: #666666">&gt;</span>(
+    [] (evt<span style="color: #666666">::</span>BrowserServiceFatalError service_error) {
+      <span style="color: #408080; font-style: italic">// Handle integration state</span>
+
+      <span style="color: #408080; font-style: italic">// Prevent zombie process</span>
+      browser.ReapBrowserProcess();
+      <span style="color: #408080; font-style: italic">// Restart browser</span>
+      browser.Start();
+});
+</code></pre></div>
+
+<h2 id="error-handling">Error handling</h2>
+<p>In the case where a message posted to Vewd Core might return an error
+immediately, this error will be available on the message result
+object:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>msg<span style="color: #666666">::&lt;</span>MsgClass<span style="color: #666666">&gt;::</span>Result result <span style="color: #666666">=</span> future.get();
+<span style="color: #008000; font-weight: bold">if</span> (result.error)
+  <span style="color: #408080; font-style: italic">// error handling...</span>
+</code></pre></div>
+
+<p>Only messages that can fail have this error parameter on the
+result. The error values are documented in the class declaration
+and can be found in the <a href="omi/index.html">doxygen documentation</a>.
+By convention, an error parameter of <code>0</code> implies
+"no error".</p>
+<h2 id="smart-objects">Smart objects</h2>
+<p>All objects returned from Vewd Core via the OMI are smart objects. By
+incorporating the RAII (Resource Acquisition Is Initialization)
+idiom, the objects are safe to copy and destroy at any time from
+the integration. The object itself is responsible for holding
+reference counts and destroying all allocated resources at
+destruction.</p>
+<p>The internal object data is held by using a shared pointer, which
+means that when an instance of a smart object is copied, the data
+will be shared. For example, if the <code>Browser</code> object instance is
+copied into another variable (e.g. by using the <code>=</code> operator)
+the <code>post()</code> and <code>poll()</code> functions will end up calling the same
+queues. In this way, the smart object instances might be
+considered as singletons in the system. The smart object reference
+count ensures that the context stays alive while a reference
+exists in the integration, and it is cleaned away when the final
+reference goes out of scope.</p>
+<p>With the advantages that come with using smart objects, there is
+a single rule that an integration must always follow:</p>
+<dl class="guideline">
+<dt>Always store smart objects by value</dt>
+<dd>
+The smart object reference count does not work when objects are
+stored or passed using a pointer to the object instance. The
+instances must always be passed by value. To stay safe, make
+sure never to use the `&amp;` operator
+on an object received from the OMI.
+</dd>
+</dl>
+
+<h3 id="examples">Examples</h3>
+<p>Erroneous storage of the <code>Future&lt;&gt;</code> object:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>std<span style="color: #666666">::</span>vector<span style="color: #666666">&lt;</span>GenericFuture<span style="color: #666666">*&gt;</span> my_futures;
+GenericFuture f <span style="color: #666666">=</span> browser.post(msg);
+my_futures.push_back(<span style="color: #666666">&amp;</span>f); <span style="color: #408080; font-style: italic">// Passed by reference, NOT OK!</span>
+</code></pre></div>
+
+<p>In this case, the object instance will be deleted
+once <code>f</code> goes out of scope, leaving a pointer to freed memory in
+<code>my_futures</code> which can lead to crashes or erroneous data access.</p>
+<p>Correct storage of the <code>Future&lt;&gt;</code> object:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>std<span style="color: #666666">::</span>vector<span style="color: #666666">&lt;</span>GenericFuture<span style="color: #666666">&gt;</span> my_futures;
+GenericFuture f <span style="color: #666666">=</span> browser.post(msg);
+my_futures.push_back(f); <span style="color: #408080; font-style: italic">// Passed by value, OK!</span>
+</code></pre></div>
+
+<p>In this case, the object instance will be copied by value and the
+referenced data will be guaranteed to be kept alive until the
+instance is released from the vector.</p>
+<h2 id="omi-logging-api">OMI Logging API</h2>
+<p>The OMI library contains a logging utility, which can be used for logging
+in the integration code, at various levels of severity.
+The logging is designed to be consistent with the general Chromium logger
+used by Vewd.</p>
+<p>From the integration point of view, logging is realized mainly by the
+<code>OLOG</code> and <code>OVLOG</code> macros described in detail in the
+<a href="../include/omi/OMILogging.h">OMILogging.h</a> header file
+and the <a href="omi/namespaceomi_1_1logging.html">corresponding Doxygen documentation</a>.</p>
+<p>To find out more about controlling which logs are displayed, please refer
+to the <a href="run.html#logging">Running reference integrations</a> document.</p>
+<h2 id="namespaces">Namespaces</h2>
+<p>All APIs in the OMI are defined in the namespace <code>omi</code>. In addition,
+messages and events have their own separate namespaces &#8211; <code>msg</code>
+and <code>evt</code> respectively.</p>
+<p>The <code>components</code> namespace is used for
+utility classes that are not part of the API per se, but are
+available to help the integrator with different features.</p>
+<p>The <code>internal</code> namespace is used by Vewd-only header files and must
+never be used directly from the integration.</p>
+<p>The <code>logging</code> namespace contains helper utilities for the <code>OLOG</code> and
+<code>OVLOG</code> logging macros.</p>
+<p>We recommend that the integration adds the <code>using namespace omi;</code> to
+the code calling the OMI to improve readability. All the code examples
+in this document are written with that as a prerequisite.</p>
+<h2 id="api-files">API files</h2>
+<p>All header files in the OMI can be found in the Vewd
+package under <a href="../include/omi">include/omi</a>.</p>
+<p>Highlighted files on top-level are:</p>
+<ul>
+<li><a href="../include/omi/Browser.h">Browser.h</a> - The <code>Browser</code> class for
+  initializing and interacting with Vewd Core.</li>
+<li><a href="../include/omi/Future.h">Future.h</a> - The <code>Future</code> class, returned
+  on <code>Post()</code> calls.</li>
+<li><a href="../include/omi/Handle.h">Handle.h</a> - The <code>Handle</code> class
+  representing browser windows and views.</li>
+<li><a href="../include/omi/OMILogging.h">OMILogging.h</a> - The logging macros
+  (<code>OLOG</code> and <code>OVLOG</code>) and associated helper utilities. See <a href="#omi-logging-api">OMI
+  Logging API</a>.</li>
+<li><a href="../include/omi/StaticConfiguration.h">StaticConfiguration.h</a> -
+  Required configuration for non-dynamic settings.</li>
+</ul>
+<p>The messages and events that can be posted and received on the OMI API
+are found in the <a href="../include/omi/messages/">messages/</a> and
+<a href="../include/omi/events/">events/</a>
+directories. <a href="../include/omi/common/">common/</a> contains complex types
+that are shared between the two of them.</p>
+<p>The <a href="../include/omi/components">components/</a> directory contains the
+"Component library". This is a utility layer on top of OMI, used by
+the reference examples. It is described in further detail in <a href="component_library.html">the
+component library documentation</a></p>
+<p>The files in the <a href="../include/omi/internal">omi/internal</a> directory are
+Vewd internal files that are needed by the other header files.
+<em>Direct usage of these files, or any symbols from the <code>omi::internal</code>
+namespace, is not supported.</em></p>
+<h2 id="further-reading">Further reading</h2>
+<p>For further details about the OMI, please visit the
+in-package <a href="omi/index.html">doxygen documentation</a>
+and the <a href="simple.html">simple browser reference integration</a>.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

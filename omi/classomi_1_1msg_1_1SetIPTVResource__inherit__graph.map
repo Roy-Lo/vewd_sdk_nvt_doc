@@ -1,0 +1,5 @@
+<map id="omi::msg::SetIPTVResource" name="omi::msg::SetIPTVResource">
+<area shape="rect" id="node1" title="Assigns window with the broadcast resource for IP channels presentation." alt="" coords="5,155,207,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="49,80,163,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="21,5,191,32"/>
+</map>

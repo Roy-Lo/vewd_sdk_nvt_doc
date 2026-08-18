@@ -1,0 +1,204 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Conversions between OOIF-UVA and NJSE objects</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Conversions between OOIF-UVA and NJSE objects</h1>
+<p>This page explains how we can convert between OOIF-UVA objects and NJSE objects,
+in order to return/pass them from/to plugins.</p>
+<h2 id="introduction">Introduction</h2>
+<p>To make it possible to convert OOIF-UVA objects in custom jsplugins extensions
+it is necessary to use conversion functions from
+<code>src/uva/include/uva_plugin_converters.h</code>, the implementation of this class can
+be loaded by calling jsapi_callbacks::get_uva_plugin_converters.</p>
+<h2 id="example-jsplugin">Example jsplugin</h2>
+<p>Example jsplugin extension can be found in
+<code>src/jsplugins/examples/uva_js_conversions.cc</code>.</p>
+<p>We add there a new JS object type: <code>ChannelScanController</code> with methods:
+<code>callEvent</code>, <code>isRadioChannel</code> and event: <code>onChannelFoundEvent</code>.</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code><span style="color: #2838b0">static</span> <span style="color: #2838b0; font-style: italic">int</span> <span style="color: #785840">ChannelScanController_getname</span><span style="color: #888888">(</span>jsplugin_obj<span style="color: #666666">*</span> this_obj<span style="color: #888888">,</span>
+                                         <span style="color: #2838b0">const</span> <span style="color: #2838b0; font-style: italic">char</span><span style="color: #666666">*</span> name<span style="color: #888888">,</span>
+                                         jsplugin_value<span style="color: #666666">*</span> result<span style="color: #888888">)</span> <span style="color: #888888">{</span>
+  JSP_LOG<span style="color: #888888">(</span><span style="color: #b83838">&quot;ChannelScanController_getname for %s</span><span style="color: #709030">\n</span><span style="color: #b83838">&quot;</span><span style="color: #888888">,</span> name<span style="color: #888888">);</span>
+
+  <span style="color: #2838b0">if</span> <span style="color: #888888">(</span>strcmp<span style="color: #888888">(</span>name<span style="color: #888888">,</span> <span style="color: #b83838">&quot;callEvent&quot;</span><span style="color: #888888">)</span> <span style="color: #666666">==</span> <span style="color: #444444">0</span><span style="color: #888888">)</span> <span style="color: #888888">{</span>
+    <span style="color: #2838b0">return</span> create_method<span style="color: #888888">(</span>omi_callbacks<span style="color: #666666">-&gt;</span>create_function<span style="color: #888888">,</span> this_obj<span style="color: #888888">,</span>
+                         ChannelScanController_callEvent<span style="color: #888888">,</span> <span style="color: #b83838">&quot;&quot;</span><span style="color: #888888">,</span> result<span style="color: #888888">);</span>
+  <span style="color: #888888">}</span> <span style="color: #2838b0">else</span> <span style="color: #2838b0">if</span> <span style="color: #888888">(</span>strcmp<span style="color: #888888">(</span>name<span style="color: #888888">,</span> <span style="color: #b83838">&quot;isRadioChannel&quot;</span><span style="color: #888888">)</span> <span style="color: #666666">==</span> <span style="color: #444444">0</span><span style="color: #888888">)</span> <span style="color: #888888">{</span>
+    <span style="color: #2838b0">return</span> create_method<span style="color: #888888">(</span>omi_callbacks<span style="color: #666666">-&gt;</span>create_function<span style="color: #888888">,</span> this_obj<span style="color: #888888">,</span>
+                         ChannelScanController_isRadioChannel<span style="color: #888888">,</span> <span style="color: #b83838">&quot;&quot;</span><span style="color: #888888">,</span> result<span style="color: #888888">);</span>
+  <span style="color: #888888">}</span> <span style="color: #2838b0">else</span> <span style="color: #2838b0">if</span> <span style="color: #888888">(</span>strcmp<span style="color: #888888">(</span>name<span style="color: #888888">,</span> <span style="color: #b83838">&quot;onChannelFoundEvent&quot;</span><span style="color: #888888">)</span> <span style="color: #666666">==</span> <span style="color: #444444">0</span><span style="color: #888888">)</span> <span style="color: #888888">{</span>
+    ChannelScanControllerData<span style="color: #666666">*</span> priv_data <span style="color: #666666">=</span>
+        <span style="color: #888888">(</span>ChannelScanControllerData<span style="color: #666666">*</span><span style="color: #888888">)</span>this_obj<span style="color: #666666">-&gt;</span>plugin_private<span style="color: #888888">;</span>
+
+    result<span style="color: #666666">-&gt;</span>type <span style="color: #666666">=</span> JSP_TYPE_NATIVE_OBJECT<span style="color: #888888">;</span>
+    result<span style="color: #666666">-&gt;</span>u<span style="color: #888888">.</span>object <span style="color: #666666">=</span> priv_data<span style="color: #666666">-&gt;</span>channelFoundEvent<span style="color: #888888">;</span>
+
+    <span style="color: #2838b0">return</span> JSP_GET_VALUE<span style="color: #888888">;</span>
+  <span style="color: #888888">}</span>
+
+  <span style="color: #2838b0">return</span> JSP_GET_NOTFOUND<span style="color: #888888">;</span>
+<span style="color: #888888">}</span>
+</code></pre></div>
+
+<p>We also add a sample <code>UVAChannel</code> implementation which represents a radio
+channel:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code><span style="color: #008000; font-weight: bold">class</span> <span style="color: #0000FF; font-weight: bold">RadioChannel</span> <span style="color: #666666">:</span> <span style="color: #008000; font-weight: bold">public</span> UVAChannel
+{
+<span style="color: #008000; font-weight: bold">public</span><span style="color: #666666">:</span>
+  RadioChannel() {}
+
+  UVA_STATUS getChannelType(UVAValueStatus<span style="color: #666666">*</span> <span style="color: #008000; font-weight: bold">const</span> channelType_status,
+                            <span style="color: #B00040">int</span><span style="color: #666666">*</span> <span style="color: #008000; font-weight: bold">const</span> channelType) {
+    <span style="color: #666666">*</span>channelType_status <span style="color: #666666">=</span> UVA_VALUE;
+    <span style="color: #666666">*</span>channelType <span style="color: #666666">=</span> TYPE_RADIO;
+    <span style="color: #008000; font-weight: bold">return</span> UVA_OK;
+  }
+};
+</code></pre></div>
+
+<p>When we call <code>callEvent</code> function, the <code>onChannelFoundEvent</code> event handler will
+be triggered with a newly created <code>Channel</code> object. This new <code>Channel</code> object is
+created by conversion of a <code>RadioChannel</code> to a OOIF <code>Channel</code> by using one of
+the convert functions: <code>UVAPluginConverters::ConvertUVAObjectToPluginObject</code>
+with <code>RadioChannel</code> as an argument.</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code><span style="color: #008000; font-weight: bold">static</span> <span style="color: #B00040">int</span> <span style="color: #0000FF">ChannelScanController_callEvent</span>(jsplugin_obj<span style="color: #666666">*</span> this_obj,
+                                           jsplugin_obj<span style="color: #666666">*</span> function_obj,
+                                           <span style="color: #B00040">int</span> argc,
+                                           jsplugin_value<span style="color: #666666">*</span> argv,
+                                           jsplugin_value<span style="color: #666666">*</span> result) {
+  ChannelScanControllerData<span style="color: #666666">*</span> priv_data;
+
+  <span style="color: #008000; font-weight: bold">if</span> (argc <span style="color: #666666">!=</span> <span style="color: #666666">0</span>)
+    <span style="color: #008000; font-weight: bold">return</span> JSP_CALL_ERROR;
+
+  JSP_LOG(<span style="color: #BA2121">&quot;ChannelScanController_callEvent </span><span style="color: #BB6622; font-weight: bold">\n</span><span style="color: #BA2121">&quot;</span>);
+
+  priv_data <span style="color: #666666">=</span> (ChannelScanControllerData<span style="color: #666666">*</span>)this_obj<span style="color: #666666">-&gt;</span>plugin_private;
+  <span style="color: #008000; font-weight: bold">if</span> (priv_data<span style="color: #666666">-&gt;</span>channelFoundEvent) {
+    UVAChannel<span style="color: #666666">*</span> uva_channel <span style="color: #666666">=</span> <span style="color: #008000; font-weight: bold">new</span> RadioChannel();
+
+    jsplugin_value channelFoundEvent_arg;
+    channelFoundEvent_arg.type <span style="color: #666666">=</span> JSP_TYPE_OBJECT;
+
+    UVAPluginConverters<span style="color: #666666">*</span> uva_plugin_converters <span style="color: #666666">=</span>
+        <span style="color: #008000; font-weight: bold">static_cast</span><span style="color: #666666">&lt;</span>UVAPluginConverters<span style="color: #666666">*&gt;</span>(
+            browser_callbacks<span style="color: #666666">-&gt;</span>get_uva_plugin_converters());
+
+    channelFoundEvent_arg.u.object <span style="color: #666666">=</span>
+        uva_plugin_converters<span style="color: #666666">-&gt;</span>ConvertUVAObjectToPluginObject(uva_channel);
+
+    omi_callbacks<span style="color: #666666">-&gt;</span>call_function(this_obj, this_obj,
+                                   priv_data<span style="color: #666666">-&gt;</span>channelFoundEvent, <span style="color: #666666">1</span>,
+                                   <span style="color: #666666">&amp;</span>channelFoundEvent_arg, <span style="color: #008000; font-weight: bold">nullptr</span>, <span style="color: #008000; font-weight: bold">nullptr</span>);
+  }
+
+  <span style="color: #008000; font-weight: bold">return</span> JSP_CALL_NO_VALUE;
+}
+</code></pre></div>
+
+<p>The <code>isRadioChannel</code> method of the <code>ChannelScanController</code> object simply checks
+whether the passed channel object has a type equal to <code>TYPE_RADIO</code>. It uses the
+<code>UVAPluginConverters::ConvertPluginObjectToUVAChannel</code> fuction to convert the OOIF
+channel object to a <code>UVAChannel</code> object.</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code><span style="color: #008000; font-weight: bold">static</span> <span style="color: #B00040">int</span> <span style="color: #0000FF">ChannelScanController_isRadioChannel</span>(jsplugin_obj<span style="color: #666666">*</span> this_obj,
+                                                jsplugin_obj<span style="color: #666666">*</span> function_obj,
+                                                <span style="color: #B00040">int</span> argc,
+                                                jsplugin_value<span style="color: #666666">*</span> argv,
+                                                jsplugin_value<span style="color: #666666">*</span> result) {
+  <span style="color: #008000; font-weight: bold">if</span> (argc <span style="color: #666666">&lt;</span> <span style="color: #666666">1</span>)
+    <span style="color: #008000; font-weight: bold">return</span> JSP_CALL_ERROR;
+  <span style="color: #008000; font-weight: bold">if</span> (argv[<span style="color: #666666">0</span>].type <span style="color: #666666">!=</span> JSP_TYPE_OBJECT)
+    <span style="color: #008000; font-weight: bold">return</span> JSP_CALL_ERROR;
+
+  JSP_LOG(<span style="color: #BA2121">&quot;ChannelScanController_isRadioChannel </span><span style="color: #BB6622; font-weight: bold">\n</span><span style="color: #BA2121">&quot;</span>);
+
+  UVAPluginConverters<span style="color: #666666">*</span> uva_plugin_converters <span style="color: #666666">=</span>
+      <span style="color: #008000; font-weight: bold">static_cast</span><span style="color: #666666">&lt;</span>UVAPluginConverters<span style="color: #666666">*&gt;</span>(
+          browser_callbacks<span style="color: #666666">-&gt;</span>get_uva_plugin_converters());
+
+  std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVAChannel<span style="color: #666666">&gt;</span> uva_channel <span style="color: #666666">=</span>
+      uva_plugin_converters<span style="color: #666666">-&gt;</span>ConvertPluginObjectToUVAChannel(argv[<span style="color: #666666">0</span>].u.object);
+
+  <span style="color: #008000; font-weight: bold">if</span> (<span style="color: #666666">!</span>uva_channel)
+      <span style="color: #008000; font-weight: bold">return</span> JSP_CALL_ERROR;
+
+  <span style="color: #B00040">int</span> channel_type;
+  UVAValueStatus status;
+
+  uva_channel<span style="color: #666666">-&gt;</span>getChannelType(<span style="color: #666666">&amp;</span>status, <span style="color: #666666">&amp;</span>channel_type);
+
+  result<span style="color: #666666">-&gt;</span>type <span style="color: #666666">=</span> JSP_TYPE_BOOLEAN;
+  result<span style="color: #666666">-&gt;</span>u.boolean <span style="color: #666666">=</span> UVAChannel<span style="color: #666666">::</span>TYPE_RADIO <span style="color: #666666">==</span> channel_type;
+
+  <span style="color: #008000; font-weight: bold">return</span> JSP_CALL_VALUE;
+}
+</code></pre></div>
+
+<p>The sample plugin implementation can be found in the
+<code>src/jsplugins/examples/uva_js_conversions.cc</code> and
+<code>src/jsplugins/examples/uva_js_conversions.html</code> files.</p>
+<h2 id="extending-existing-ooif-objects">Extending existing OOIF objects</h2>
+<p>Sometimes it may be necessary to add an extra property or method to an existing
+OOIF object. This may be achieved using the <a href="userjs.html">UserJS</a> functionality.
+The constructors for all OIPF-DAE interfaces are available in the JavaScript set
+exposed via <code>constructors</code> property of <code>omi</code> object.
+In order to add a new property or method, it is possible to manipulate the
+prototypes of the constructors according to standard rules of JavaScript.
+Should it be required to implement native handling of the new properties,
+the control flow can be redirected to the custom <a href="njse_howto.html">NJSE plugin</a>
+that utilizes the OOIF&lt;-&gt;NJSE conversion functionality described above.</p>
+<h3 id="example">Example:</h3>
+<p>In order to add the <code>isRadio</code> property directly on <code>Channel</code> object,
+the following UserJS may be embedded on the device:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>(<span style="color: #008000; font-weight: bold">function</span> () {
+  <span style="color: #008000; font-weight: bold">var</span> channelProto <span style="color: #666666">=</span> omi_platform.constructors.get(<span style="color: #BA2121">&quot;Channel&quot;</span>).prototype;
+  channelProto._scanner <span style="color: #666666">=</span> <span style="color: #008000; font-weight: bold">new</span> ChannelScanController();
+  <span style="color: #008000">Object</span>.defineProperty(channelProto, <span style="color: #BA2121">&quot;isRadio&quot;</span>, {
+      enumerable<span style="color: #666666">:</span> <span style="color: #008000; font-weight: bold">true</span>,
+      get() {
+        <span style="color: #008000; font-weight: bold">return</span> <span style="color: #008000; font-weight: bold">this</span>._scanner.isRadioChannel(<span style="color: #008000; font-weight: bold">this</span>);
+      }
+  });
+})();
+</code></pre></div>
+
+<h3 id="special-case-dom-elements-object-tags">Special case: DOM elements (&lt;object&gt; tags)</h3>
+<p>It is worth noting that VideoBroadcast, A/V Control (VideoOnDemand) and other
+objects that are included in the document tree are default DOM nodes
+(<code>&lt;object&gt;</code> elements) and, in consequence, instantiated from the standard
+<code>HTMLObjectElement</code> constructor which is common for all the <code>&lt;object&gt;</code> elements
+regardless of their <code>type</code> attribute.</p>
+<p>Therefore, in order to extend such objects, the additional properties or methods
+need to be added to the <code>HTMLObjectElement</code> prototype and should take into
+account the <code>type</code> attribute.</p>
+<p>See the following example of how to add the new function <code>changeSource()</code>
+to be <em>visible</em> only on <code>video/broadcast</code> objects:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>(<span style="color: #008000; font-weight: bold">function</span> () {
+  <span style="color: #008000">Object</span>.defineProperty(HTMLObjectElement.prototype, <span style="color: #BA2121">&quot;changeSource&quot;</span>, {
+      get() {
+        <span style="color: #008000; font-weight: bold">if</span> (<span style="color: #008000; font-weight: bold">this</span>.type <span style="color: #666666">!=</span> <span style="color: #BA2121">&quot;video/broadcast&quot;</span>)
+          <span style="color: #008000; font-weight: bold">return</span>;
+        <span style="color: #008000; font-weight: bold">return</span> (...args) =&gt; {
+           <span style="color: #008000; font-weight: bold">return</span> internalPlugin.changeSources(...args);
+        }
+      }
+  });
+})();
+</code></pre></div>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

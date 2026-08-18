@@ -1,0 +1,664 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Using platform messages to communicate with JavaScript</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+<style type="text/css">
+.reserved {
+  font-weight: 700;
+}
+.added {
+  color: green;
+}
+</style>
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+  <h1>Platform messages</h1>
+  <p>
+    The <a href="omi_introduction.html">OMI API</a> provides a
+    message/event pair that allows communication to be performed
+    between the integration and the JavaScript environment(s):
+  </p>
+
+  <ul>
+    <li>The <code>PlatformMessage</code> event</li>
+    <li>The <code>SendPlatformEvent</code> message</li>
+  </ul>
+
+  <p>
+    The <code>PlatformMessage</code> event is received by the
+    integration through the same mechanism as other Vewd-generated
+    events &mdash; i.e., by calling the <code>Browser::poll</code>
+    method. The origin of these events is
+    the <code>sendPlatformMessage</code> function on the
+    global <code>omi_platform</code> object exposed in the JavaScript environment.
+    The event carries a character string and a handle to identify from which
+    window it is originating.
+  </p>
+  <p>
+    The <code>SendPlatformEvent</code> message similarly carries a
+    character string and a handle to identify the window. Notice how
+    the name of the message in the API is the same &mdash; excepting
+    the difference in naming conventions. The JavaScript environment
+    may listen for platform events sent from the integration to the
+    window by registering a callback with
+    the <code>addPlatformEventListener</code> on the
+    global <code>omi_platform</code> object.
+  </p>
+
+  <p>
+    So, to <em>receive</em> an event in the integration we do the following:
+  </p>
+
+  <pre class="code">
+Browser browser(&hellip;);
+&hellip; /* Create a window, load a page, etc. */
+Event event = browser.poll(&lt;timeout&gt;);
+if (event.type() == PlatformMessage::TYPE) {
+  PlatformMessage platform_message(event);
+  &hellip; = platform_message.window_id;
+  &hellip; = platform_message.message;
+  /* Check .window_id, and process .message. */
+}</pre>
+
+  <p>
+    and, on the corresponding <em>sender</em>, we would do the following:
+  </p>
+
+  <pre class="code">
+var message = &hellip; /* String data to send. */
+omi_platform.sendPlatformMessage(message);</pre>
+
+  <p>
+    To <em>send</em> an event from the integration, we instead do the following:
+  </p>
+
+  <pre class="code">
+Browser browser(&hellip;);
+&hellip; /* Create a window, load a page, etc. */
+std::string message = &hellip; /* String data to send. */
+browser.post(SendPlatformEvent(window_id, message));</pre>
+
+  <p>
+    and <em>receive</em> it in JavaScript with:
+  </p>
+
+  <pre class="code">
+function handlePlatformEvent(event) {
+  /* Perform actions based on the string event. */
+}
+omi_platform.addPlatformEventListener(handlePlatformEvent);</pre>
+
+  <p>
+    Before we can actually start passing messages back and forth using
+    the above functions, message and event, we need to consider how to
+    format our data so that it is easy to read (deserialize) and write
+    (serialize) on both the integration- and JavaScript side.
+  </p>
+
+  <h2 id="comms-wirefmt">Choosing a "wire" format for the communication</h2>
+  <p>
+    Since the communication primitives are defined using character
+    strings, there are a number of well-known formats from which we can
+    choose. Some examples are as follows:
+  </p>
+  <ul>
+    <li>CSV (Comma-separated values) and other token-separated formats</li>
+    <li>XML (Extensible Markup Language)</li>
+    <li>JSON (JavaScript Object Notation)</li>
+  </ul>
+  <p>
+    The above each have their individual strengths and weaknesses, so
+    pros and cons, as well as integration requirements, must be
+    weighed when selecting a data format for communication. For the
+    use cases this document aims to cover, we have selected JSON
+    &mdash; primarily because it is easy to use with JavaScript, but
+    also because it allows reasonably complex structures to be
+    serialized and deserialized.
+  </p>
+  <p>
+    For the simplest of UIs, involving only a single window, passing
+    unstructured character strings would suffice. In this document, we
+    attempt, however, to provide a good foundation for a wide variety of
+    use cases and thus select a format that may seem unnecessarily
+    complex for the task at hand. The slightly more complex format,
+    however, allows this solution to be scaled up if required.
+  </p>
+
+  <h2 id="json-intro">JSON</h2>
+  <p>
+    JSON &mdash; or <em>JavaScript Object Notation</em> &mdash; is a
+    format for data exchange that draws inspiration from JavaScript
+    object literals. Because of this, it is a format that is easy to
+    use when interfacing with JavaScript. Despite the connection to
+    JavaScript, JSON is well supported in most other programming
+    languages, as well &mdash; often through the use of libraries. See
+    the bottom of the <a href="http://www.json.org/">Introducing
+    JSON</a> web page for some examples.
+  </p>
+  <p>
+    JSON can encode the following types:
+  </p>
+  <ul>
+    <li>Integers (42, 12, 36, etc.)</li>
+    <li>Floating point values (42.0, 12.36, 1.5, etc.)</li>
+    <li>Character strings ("example")</li>
+    <li>Booleans (<span class="code reserved">true</span>,
+      <span class="code reserved">false</span>)</li>
+    <li>The special value <span class="code reserved">null</span></li>
+    <li>Objects (A collection of key-value pairs &#8212;
+      <code>{"a": 1, "b": 2.5, "c":"three"}</code>)</li>
+    <li>Arrays (<code>[ 1, 2.5, "three" ]</code>)</li>
+  </ul>
+  <p>
+    These types can be nested to form more complex structures such as:
+  </p>
+  <pre class="code">
+{"a": [ 1, 2, 3 ], "b": { weekday: "Monday", month: 5 }}</pre>
+
+  <h3>JSON in JavaScript</h3>
+  <p>
+    Since JSON is a subset of JavaScript, it's easy to serialize to,
+    and deserialize from, native JavaScript types. The JavaScript JSON
+    API can be found on the aptly named <code>JSON</code> object in
+    the global scope. There are two functions on this object
+    &mdash; <code>parse</code> and <code>stringify</code> &mdash; the
+    former performs deserialization ("parses"), while the latter
+    serializes ("stringifies").
+  </p>
+  <p>
+    If we have a JavaScript object <code>o</code> with a number of
+    properties ("a", "b" and "c" in the example below), we can
+    generate the JSON form for that object by calling
+    the <code>JSON.stringify</code> function:
+  </p>
+
+  <pre class="code">
+var o, s;
+o = { a: "Monday", b: 42.0, c: [ 4, 4, 0 ] };
+s = JSON.stringify(o);</pre>
+
+  <p>
+    The value of the variable <code>s</code> will then be (the
+    character string):
+  </p>
+
+  <pre class="code">
+"{\"a\":\"Monday\",\"b\":42,\"c\":[4,4,0]}"</pre>
+
+  <p>
+    (Note how all the quotation marks (&#x22;, U+0022) have been escaped.)
+  </p>
+  <p>
+    The object can be recovered from <code>s</code> by calling
+    the <code>JSON.parse</code> function:
+  </p>
+
+  <pre class="code">
+var o_recovered;
+o_recovered = JSON.parse(s);</pre>
+
+  <h3>JSON in C++</h3>
+  <p>
+    There's a plethora of JSON-libraries available for C and C++
+    &mdash; for some examples, see the "C" or "C++" headings at the
+    bottom of the <a href="http://www.json.org/">Introducing JSON</a>
+    web page. For the examples in this document, we'll be using class-
+    and method names similar to those used by
+    the <a href="https://github.com/open-source-parsers/jsoncpp">JsonCpp</a>
+    library.
+  </p>
+  <p>
+    Using the same examples as in the JavaScript section above, we get:
+  </p>
+  <pre class="code">
+Json::FastWriter writer;
+Json::Value o;
+o["a"] = "Monday";
+o["b"] = 42.0;
+o["c"][0] = 4;
+o["c"][1] = 4;
+o["c"][2] = 0;
+std::string s = writer.write(o);</pre>
+  <p>
+    when serializing, and
+  </p>
+  <pre class="code">
+Json::Reader reader;
+Json::Value o_recovered;
+reader.parse(s, o_recovered);</pre>
+  <p>
+    when deserializing.
+  </p>
+
+  <h2 id="js-app-comms">JavaScript &harr; integration communication</h2>
+  <p>
+    We've now seen how to send and receive messages (character
+    strings) from the integration to a window and back
+    with <code>SendPlatformEvent</code>
+    and <code>PlatformMessage</code> on the integration side, paired
+    with <code>sendPlatformMessage</code>
+    and <code>addPlatformEventListener</code> on the
+    JavaScript side. We've selected a format that can encode
+    structured data into a character string with a reasonable amount
+    of flexibility (JSON).
+  </p>
+  <p>
+    Joining these two pieces allows us to send structured messages
+    between our two endpoints &mdash; the integration and the JavaScript
+    environment. This gives us a skeleton for message passing:
+  </p>
+  <p>
+    <em>JavaScript:</em>
+  </p>
+  <pre class="code">
+function sendCommand(cmd) {
+  omi_platform.sendPlatformMessage(JSON.stringify(cmd));
+}
+function handlePlatformEvent(event) {
+  var o = JSON.parse(event);
+  /* Use 'o' */
+}
+omi_platform.addPlatformEventListener(handlePlatformEvent);</pre>
+  <p>
+    <em>C++ / integration-side:</em>
+  </p>
+  <pre class="code">
+// Function called when a PlatformMessage is received.
+void HandlePlatformMessage(const PlatformMessage&amp; platform_message) {
+  Json::Value command;
+  Json::Reader reader;
+  reader.parse(platform_message.message, command);
+  /* Use 'command' */
+}
+void DispatchPlatformEvent(Browser browser, omi::Handle window_id, const Json::Value&amp; command) {
+  Json::FastWriter writer;
+  browser.post(SendPlatformEvent(window_id, writer.write(command)));
+}
+  </pre>
+  <p>
+    When passing actual messages, we will need a way to tell different
+    messages apart. One way to achieve this would be to use
+    some sort of message identification number (ID). We could let this
+    message ID be a number, but we could also let it be a string. With
+    the message ID as a string, we don't need to keep a directory of
+    IDs of which all users need shared knowledge. Based on this, we
+    could get a message structure such as:
+  </p>
+  <pre class="code">
+{
+  "cmd": &lt;command string&gt;
+  &hellip;
+  &lt;command specific data fields&gt;
+  &hellip;
+}</pre>
+  <p>
+    A common field <code>cmd</code> is used as the message ID. The
+    command is then populated with additional fields as required. As
+    an example, consider the following command, which we imagine will
+    tell a window that a URL has finished loading:
+  </p>
+  <pre class="code">
+{
+     "cmd": "loading-status",
+     "url": "http://www.example.com/",
+  "status": "finished"
+}</pre>
+  <p>
+    While simplistic, this mechanism is sufficient for implementation
+    of a wide variety of use cases &mdash; as we will attempt to
+    illustrate in the following example.
+  </p>
+
+  <h2 id="ex-msgbox">Example: Message box</h2>
+  <p>
+    In this section, we will use our newly gained knowledge to build a
+    simple message-box-type UI widget. The message box will be a
+    simple OK/Cancel message box that allows the message shown to be
+    set/changed from the integration.
+  </p>
+  <p>
+    To reiterate the requirements for the message box, we want to be
+    able to:
+  </p>
+  <ul>
+    <li>Set or update the message text.</li>
+    <li>Communicate the result &mdash; which button was clicked.</li>
+  </ul>
+  <p>
+    Based on those requirements and our general command structure, the
+    relevant messages will be as follows:
+  </p>
+  <pre class="code">
+{
+      "cmd": "set-message",
+  "message": &lt;string&gt;
+}</pre>
+  <p>
+    And, for the reply:
+  </p>
+  <pre class="code">
+{
+     "cmd": "button-clicked",
+  "button": "ok" / "cancel"
+}</pre>
+
+  <p>
+    Next, we need to define what the content of the window should look
+    like &mdash; i.e., the HTML document that will act as our message
+    box. Looking again at our list of requirements, we can identify a
+    few elements that we need:
+  </p>
+  <ul>
+    <li>A container for the message text</li>
+    <li>Buttons for "OK" and "Cancel"</li>
+  </ul>
+  <p>
+    So, the most basic HTML document that fulfills the above could be:
+  </p>
+  <pre class="code">
+&lt;!doctype html&gt;
+&lt;title&gt;Message Box&lt;/title&gt;
+&lt;p&gt;&lt;/p&gt;
+&lt;button&gt;OK&lt;/button&gt;
+&lt;button&gt;Cancel&lt;/button&gt;</pre>
+  <p>
+    A paragraph (&lt;p&gt; element) in which to place the message text
+    and two &lt;button&gt; elements for the "OK" and "Cancel"
+    buttons. This is, of course, very basic &mdash; too basic even,
+    since there's no handling of the communication that we've already
+    defined.
+  </p>
+  <p>
+    Applying what we've learned in previous sections, we can add
+    support for setting the message text. To do that, we need to
+    register an event listener:
+  </p>
+  <pre class="code">
+&lt;!doctype html&gt;
+&lt;title&gt;Message Box&lt;/title&gt;
+<span class="added">&lt;script&gt;</span>
+<span class="added">function handlePlatformEvent(event) {</span>
+<span class="added">  var o = JSON.parse(event);</span>
+<span class="added">  if (o.cmd == "set-message")</span>
+<span class="added">    document.querySelector('p').innerHTML = o.message;</span>
+<span class="added">}</span>
+<span class="added">window.onload = function() {</span>
+<span class="added">  omi_platform.addPlatformEventListener(handlePlatformEvent);</span>
+<span class="added">}</span>
+<span class="added">&lt;/script&gt;</span>
+&lt;p&gt;&lt;/p&gt;
+&lt;button&gt;OK&lt;/button&gt;
+&lt;button&gt;Cancel&lt;/button&gt;</pre>
+  <p>
+    For each platform event sent by the integration, the JavaScript
+    function <code>handlePlatformEvent</code> will be called with the
+    character string as the <code>event</code> argument. The character
+    string is then decoded into a JavaScript object
+    using <code>JSON.parse</code>. The function then checks
+    the <code>cmd</code> field on the object to see if it matches a
+    command that we can handle. If it's <code>"set-message"</code>, we
+    proceed by finding the &lt;p&gt; element in the document
+    (<code>document.querySelector('p')</code>) and changing its
+    contents by setting its innerHTML property to our message text.
+  </p>
+  <p>
+    Now, one direction of the communication is covered. For the other
+    direction, we need to communicate click events from the
+    buttons. The easiest way to achieve this is to simply
+    add <code>onclick</code> content attributes to our &lt;button&gt;
+    elements:
+  </p>
+  <pre class="code">
+&hellip;
+&lt;script&gt;
+<span class="added">function sendCommand(cmd) {</span>
+<span class="added">  omi_platform.sendPlatformMessage(JSON.stringify(cmd));</span>
+<span class="added">}</span>
+function handlePlatformEvent(event) {
+&hellip;
+&lt;button<span class="added"> onclick="sendCommand({cmd: 'button-clicked', button: 'ok'})"</span>&gt;OK&lt;/button&gt;
+&lt;button<span class="added"> onclick="sendCommand({cmd: 'button-clicked', button: 'cancel'})"</span>&gt;Cancel&lt;/button&gt;</pre>
+  <p>
+    This adds the <code>sendCommand</code> function that takes a
+    JavaScript object as an argument, converts it to a JSON-formatted
+    string and sends it to the integration
+    using <code>sendPlatformMessage</code>. From
+    the <code>onclick</code>-handlers of the &lt;button&gt; elements,
+    we then call this method with a command object specifying
+    either <code>"OK"</code> or <code>"Cancel"</code> as
+    the <code>button</code> field.
+  </p>
+  <p>
+    With the above, we actually have all we need to get a working
+    message box &mdash; at least as far as the HTML document is
+    concerned. It's not a very pretty sight though, so let's spice it
+    up a bit by adding some additional structural elements and style
+    the message box with CSS:
+  </p>
+  <pre class="code">
+&hellip;
+&lt;title&gt;Message Box&lt;/title&gt;
+<span class="added">&lt;style&gt;</span>
+<span class="added">body, html {</span>
+<span class="added">  margin: 0;</span>
+<span class="added">}</span>
+<span class="added">div.outer {</span>
+<span class="added">  margin: 5px;</span>
+<span class="added">  padding: 5px;</span>
+<span class="added">  background: gray -webkit-linear-gradient(90deg, #aaa, white, #aaa);</span>
+<span class="added">  -webkit-border-radius: 10px;</span>
+<span class="added">  box-shadow: 1px 1px 5px black;</span>
+<span class="added">}</span>
+<span class="added">div.inner {</span>
+<span class="added">  margin: 5px;</span>
+<span class="added">  padding: 5px 10px;</span>
+<span class="added">  background-color: lightgray;</span>
+<span class="added">  -webkit-border-radius: 10px;</span>
+<span class="added">  box-shadow: inset 1px 1px 2px black;</span>
+<span class="added">  font-family: sans-serif;</span>
+<span class="added">  font-weight: bold;</span>
+<span class="added">  display: flex;</span>
+<span class="added">}</span>
+<span class="added">div.inner &gt; p {</span>
+<span class="added">  text-align: center;</span>
+<span class="added">  margin: 16px auto;</span>
+<span class="added">}</span>
+<span class="added">#messagecontainer {</span>
+<span class="added">  max-height: 100px;</span>
+<span class="added">  overflow: hidden;</span>
+<span class="added">}</span>
+<span class="added">#buttoncontainer {</span>
+<span class="added">  margin: 0 auto;</span>
+<span class="added">}</span>
+<span class="added">&lt;/style&gt;</span>
+&lt;script&gt;
+&hellip;
+&lt;/script&gt;
+<span class="added">&lt;div class=outer&gt;</span>
+<span class="added">  &lt;div class=inner id=messagecontainer&gt;</span>
+    &lt;p&gt;&lt;/p&gt;
+<span class="added">  &lt;/div&gt;</span>
+<span class="added">  &lt;div class=inner&gt;</span>
+<span class="added">    &lt;div id=buttoncontainer&gt;</span>
+      &lt;button onclick="sendCommand({cmd: 'button-clicked', button: 'ok'})"&gt;OK&lt;/button&gt;
+      &lt;button onclick="sendCommand({cmd: 'button-clicked', button: 'cancel'})"&gt;Cancel&lt;/button&gt;
+<span class="added">    &lt;/div&gt;</span>
+<span class="added">  &lt;/div&gt;</span>
+<span class="added">&lt;/div&gt;</span></pre>
+  <p>
+    This yields a layout with a container for the message text at the
+    top, as well as a container with the buttons below the message text. The
+    message text and the buttons are centered in their respective
+    containers.
+  </p>
+
+  <p>
+    With the window side of things completed, let's turn our attention
+    to the integration side. On the integration side, we need to be
+    able to:
+  </p>
+  <ol>
+    <li>Load the HTML page inside a new window.</li>
+    <li>Send a message to set the message text.</li>
+    <li>Receive and perform an action based on which button was clicked.</li>
+  </ol>
+  <p>
+    We begin with creating a new window for the message box, and store
+    the handle in the variable <code>messagebox_window_id</code>.
+    We assume that there's a global function <code>ResourceFile</code>
+    that accepts a relative path to a file and returns a string
+    containing a <em>file:</em> URL to that file. An example of how
+    such a function could look would be as follows:
+  </p>
+  <pre class="code">
+std::string ResourceFile(const std::string&amp; relative_path) {
+  return "file:///ui-resources/" + relative_path;
+}</pre>
+  <p>
+    The above assumes that all resources used for the UI are located in
+    the <code>ui-resources</code> directory at the root of the
+    file-system.
+  </p>
+  <p>
+    With this helper function, and the HTML document we created stored
+    in a file named <code>messagebox.html</code> in said location in
+    the file-system, we can configure the window:
+  </p>
+  <pre class="code">
+omi::Handle messagebox_window_id;
+std::string messagebox_url = ResourceFile("messagebox.html");
+messagebox_window_id = browser.post(CreateWindow(visible=false,
+                                               bounds=omi::Rect(200, 200, 400, 200))).get().window_id;
+browser.post(LoadURL(messagebox_window_id, messagebox_url));
+  </pre>
+  <p>
+    This sets the coordinates for the
+    window <code>messagebox_window_id</code> and starts loading
+    our <code>messagebox.html</code> HTML document into it. In this
+    case, we choose to position the window at an absolute position of
+    (200, 200). By setting the <code>visible</code> flag to
+    <code>false</code>, we ensure that the window will remain hidden until
+    we decide to show it.</p>
+  <p>
+    For the more general use case of a message box, we might, for
+    instance, want to center it either horizontally or vertically
+    &mdash; or both &mdash; in the associated window. We could achieve
+    that by listening for the <code>DisplaySize</code> event and
+    recording the dimensions it reports, as follows:
+  </p>
+  <pre class="code">
+int display_width;
+int display_height;
+&hellip;
+if (event.type() == DisplaySize::TYPE) {
+  DisplaySize display_size_event(event);
+  display_width = display_size_event.width;
+  display_height = display_size_event.height;
+}</pre>
+  <p>
+    With that information, we could compute a position that centers the
+    message box horizontally in the window:
+  </p>
+  <pre class="code">
+int message_box_x = (display_width - 400) / 2;</pre>
+  <p>
+    (Where "400" is the width of the message box we previously specified)
+  </p>
+  <p>
+    At this point, the window is created and loading the resource, but it is
+    still invisible. We should make sure that the resource has
+    finished loading before trying to use it. This is mainly because we
+    setup the event listener in the documents <code>onload</code>
+    handler, which means that it won't be installed before the
+    document has been fully loaded. Even though the resource is a
+    local resource, and hence should load relatively quickly, it's
+    always best to wait for the
+    corresponding <code>LoadingFinished</code> event to appear before
+    trying to communicate with the window.
+  </p>
+  <p>
+    Assuming, however, that the resource in the window has loaded
+    successfully, it's possible to start using the window as a message
+    box. As we determined earlier, we first need to set the message
+    text. We do this by creating a message using the
+    DispatchPlatformEvent helper that we have seen previously.
+  </p>
+  <pre class="code">
+void ShowMessageBox(Browser browser, omi::Handle window_id, const std::string&amp; message) {
+  Json::Value command;
+  command["cmd"] = "set-message";
+  command["message"] = message;
+  DispatchPlatformEvent(browser, window_id, command);
+  browser.post(Show(window_id));
+  browser.post(Focus(window_id));
+}</pre>
+  <p>
+    When the <code>Show</code> message has been
+    processed and the display updated, our message box should be
+    shown. The <code>Focus</code> message moves focus to the
+    message box, so it's possible for the user to select and push
+    either of the two buttons. When they do, the action (button code)
+    will be encoded and sent to the integration. So, as the final piece
+    of this puzzle, we need to look at how to receive and handle this
+    event.
+  </p>
+  <p>
+    Reiterating from previous sections, we have the following:
+  </p>
+  <pre class="code">
+void HandlePlatformMessage(const PlatformMessage&amp; platform_message) {
+  Json::Value command;
+  Json::Reader reader;
+  reader.parse(platform_message.message, command);
+  /* Use 'command' */
+}</pre>
+  <p>
+    We need to extend this to handle a <code>"button-clicked"</code>
+    command:
+  </p>
+  <pre class="code">
+  &hellip;
+  reader.parse(platform_message.message, command);
+  /* Use 'command' */
+<span class="added">  if (command["cmd"] == "button-clicked") {</span>
+<span class="added">    std::string result = command["button"].asString();</span>
+<span class="added">    if (result == "ok") {</span>
+<span class="added">      /* "OK" was clicked */</span>
+<span class="added">    } else if (result == "cancel") {</span>
+<span class="added">      /* "Cancel" was clicked */</span>
+<span class="added">    }</span>
+<span class="added">  }</span>
+}</pre>
+  <p>
+    With this, we have completed the communication with the message
+    box; the next step would probably be to destroy it or at least
+    hide it from the user.
+  </p>
+
+  <h2 id="refs">References</h2>
+  <ol>
+    <li id="omi-api">
+      <a href="omi_introduction.html">Vewd OMI &mdash; Introduction</a></li>
+    <li id="json">JSON,
+      <a href="http://www.json.org/">http://www.json.org/</a></li>
+    <li id="jsoncpp">JsonCpp library,
+      <a href="https://github.com/open-source-parsers/jsoncpp/">https://github.com/open-source-parsers/jsoncpp/</a></li>
+  </ol>
+
+
+
+  <p id="footer">
+    <a href="index.html">Return to the Documentation index</a>.<br/>
+    © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+  </p>
+</div>
+</body>
+</html>

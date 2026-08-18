@@ -1,0 +1,5 @@
+<map id="omi::evt::ScriptRequestCloseWindow" name="omi::evt::ScriptRequestCloseWindow">
+<area shape="rect" id="node1" title="Event fired when a script requests to close the current window. This event fires when a script calls ..." alt="" coords="5,155,216,196"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="65,80,157,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="55,5,166,32"/>
+</map>

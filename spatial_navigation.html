@@ -1,0 +1,71 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Spatial navigation</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Spatial navigation</h1>
+<h2 id="introduction">Introduction</h2>
+<p>Spatial navigation allows users to navigate between interactive
+elements on a web page, such as links and form elements, using arrow keys.</p>
+<p>Spatial navigation provides a convenient alternative to key listeners
+and script-based navigation systems. However, care must be taken to
+ensure that the links are properly placed to ensure a logical
+navigation layout.</p>
+<h2 id="how-does-it-work">How does it work?</h2>
+<p>When Vewd tries to find the next link to highlight, it does not only take
+the direction into account, but also the distance to the link. Thus, a
+link that is straight down from the current link might not be selected
+when navigating down. For instance, if another link is to the left
+and below the current link, it may be highlighted when navigating down
+if it is closer than the one straight below. This is illustrated in
+the figure below. The mathematical metric for the distance between elements
+that spatial navigation uses as a basis for selecting the element is given
+by the following formula: <img src="spatnav_distance.gif" alt="" />, where
+<span class="math_ref">x</span> is the Euclidean distance along the axis of
+navigation, <span class="math_ref">y</span> is the Euclidean distance along
+the orthogonal axis and <span class="math_ref">D</span> is the area of the
+overlap rect of two element if they overlap.</p>
+<p>Please note that this is a simplified explanation of how spatial navigation
+works; the actual algorithm is complicated and takes more parameters
+into consideration.</p>
+<p style="text-align:center">
+<img src="spatnav.png" alt="Spatial navigation" />
+</p>
+
+<h2 id="which-windows-have-spatial-navigation-enabled-by-default">Which windows have spatial navigation enabled by default?</h2>
+<p>Spatial navigation is enabled in legacy TVStore applications as a
+fallback for applications that lack their own navigation logic.</p>
+<p>Spatial navigation is also enabled for HbbTV applications as a fallback.</p>
+<p>Vewd Core disables spatial navigation on all other types of
+windows by default. We do this to prevent overusage of
+functionality that is implementation-specific and can be
+solved by in-app methods.</p>
+<p>Spatial navigation can still be enabled globally or per window by using
+the <a href="preferences.html#spatial_navigation_enabled.default">related preferences</a>.</p>
+<h2 id="how-do-you-actually-trigger-spatial-navigation">How do you actually trigger spatial navigation?</h2>
+<p>Spatial navigation is triggered by the arrow keys (Left, Right, Up, Down).
+Enter follows the focused link or activates the element.</p>
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li>Spatial navigation does not trigger the <code>:hover</code> CSS selector.</li>
+<li>Spatial navigation does not traverse the shadow DOM, making it impossible
+  to use to control native audio/video controls.</li>
+<li>It is not possible to use spatial navigation to reach the native controls
+  of HTML5 media elements.</li>
+</ul>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,855 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Memory Control</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Memory Control</h1>
+<p>The Vewd SDK supports memory management on several levels. What
+functions are of use in a specific integration will depend on the use
+case.</p>
+<p>On a low end device with limited system memory available a memory limit
+can be set to enable the <a href="#memory-controller">Vewd Memory_Controller</a>
+and keep the memory usage in check. It can be used to prevent memory
+usage that would trigger the Linux kernel OOM killer to take out the
+process that is rendering a memory consuming video stream. This type of
+memory management is vital for preserving the foreground application and
+the main targeted user experience.</p>
+<p>On high end devices with plenty of system memory available the purpose
+may be more about performance and user experience in for example
+application switching. Memory management in this case can include
+minimizing memory usage on a backgrounded Vewd integration that was
+left alive to minimize start-up time and to preserve non-persistent
+application state. For this purpose the <a href="omi/group__suspend.html">Suspend OMI
+API</a> can be used. The <a href="#memory-controller">Vewd Memory
+Controller</a> may also be of use to try to limit
+unnecessary memory usage in a foregrounded Vewd browser to allow
+another application to be preserved for as long as possible in the
+background. For this purpose it is possible to <a href="#set-memory-limit">set the memory limit
+dynamically</a>.</p>
+<p>Another important aspect to make good use of the available memory is to
+<a href="#media-configuration">tune the media buffers</a> to fit the intended use
+case. Too large buffers could be very wasteful - A device that only
+plays HD content can get away with much smaller buffers than a 4k
+device. In a similar vein it is also important to consider <a href="#images">how images
+are used and cached</a> and to <a href="#shm">configure /dev/shm properly</a></p>
+<p>To understand the memory usage on a particular setup, Vewd provides many
+different ways to <a href="#memory-measurements">measure memory usage</a>. In
+particular, the <a href="#in-package-sysmem-monitor-tool">Vewd sysmem_monitor</a>
+may be used to profile memory on both Vewd and native applications.</p>
+<p>Memory usage is a complex topic. To get a better understanding of memory
+usage in general and how it relates to the browser it is recommended to
+read the <a href="#memory-explained">Understanding system memory and out-of-memory
+situations</a> section.</p>
+<h2 id="memory-controller">Memory Controller</h2>
+<p>Vewd Core implements a memory limit for the browser. Setting this limit
+is the easiest way to ensure that the browser does not use up all
+available system memory and get killed by the <a href="#oom-killer">system OOM
+handler</a>. It has the effect that Vewd Core will drop
+caches, stop page loading, and possibly shutdown sub-processes in order
+to maintain memory usage below the limit — quite drastic measures, but
+usually less severe than a system wide out-of-memory (OOM) situation.</p>
+<h3 id="overview-memory-management-in-a-multi-process-model">Overview - memory management in a multi process model</h3>
+<p>The browser uses <a href="architecture.html">multiple
+processes</a>. Most importantly related
+to memory management, web pages are loaded in separate processes from
+the main process, but there are processes for other things as
+well. The memory limit is a single limit for all processes of the
+browser, except the client process, sandbox process and zygote
+processes. The main idea is for each process to count its allocations
+of system memory towards a local memory limit — its memory
+allowance. Each process' memory allowance is carved out of a global,
+browser-wide, memory allowance that is originally set to the browser
+memory limit. A process that is running out of allowance can acquire
+more from the global pool until it runs dry. Likewise, a process that
+has plenty of allowance can give some back, and it will be requested
+to do so in low-memory situations. When there is no more global
+allowance, and no allowance can be reclaimed, the browser has run out
+of memory. The browser takes action before this point to drop caches,
+trigger garbage collection, pause resource loading, and even stop page
+loading. Even with all of these measures, the amount of utilized
+memory cannot be always kept within the memory limit, especially if
+the memory limit is set low. Therefore, it is important for the
+integration to set <a href="#apis">memory limit</a> correctly in relation to
+their use case and to react on
+<a href="#browser-memory-event">BrowserMemoryEvent</a> events to free up as much
+memory as possible.</p>
+<p><a name="low-memory"></a></p>
+<h3 id="what-to-expect-on-low-memory">What to expect on low memory</h3>
+<p>When the browser runs close to the limit it tries to prevent the memory
+usage from increasing further. It is accomplished by releasing memory
+and preventing memory intensive actions. Memory is released primarily by
+triggering ECMAScript garbage collections and dropping caches. In
+addition, resource loads are paused and eventually page loads will get
+aborted.</p>
+<p>Effects on the browser include:</p>
+<ul>
+<li>Images might be missing on the page.</li>
+<li>Video streaming may be stopped.</li>
+<li>XHR might not go through.</li>
+<li>Any resource might fail to load.</li>
+<li>More disruptive ECMAScript garbage collects.</li>
+<li>Cached data will be lost.</li>
+</ul>
+<h3 id="caveats-and-limitations">Caveats and Limitations</h3>
+<p>The client process isn't covered by the memory limit, only the browser
+core processes. Consequently, excessive memory use by the integration
+won't get picked up and lead to a low memory situation in the browser.</p>
+<p>The browser overrides the system allocator with an instrumented custom
+allocator that precisely counts all allocations. It means that all
+allocations from the browser core processes gets counted - not only
+allocations from Vewd Core itself, but also allocations from plugins
+and backend integration code.</p>
+<p>Only heap memory is counted towards the limit. This means that memory
+occupied by binaries and memory-mapped files is not included in the
+count.</p>
+<p>A poorly designed application may execute JavaScript code that allocates
+a large amount of memory without freeing it. If this script execution do
+not respond to a 'page load halt' the memory controller can not block
+the memory allocations. In this case the only choice is for the
+integration to act on the OOM event and kill the application to prevent
+the system overrun of memory usage.</p>
+<p>If a custom video streaming backend is used that integrates the <a href="uva.html">UVA
+APIs</a> and is running within the Vewd browser process, buffered
+video data will be counted but not limited by the memory controller. To
+prevent applications from freezing during video playback, it is
+important to set the memory limit to a level that allows required data
+buffering. The integration should also monitor
+<a href="#browser-memory-event">BrowserMemoryEvent</a> and respond to LOW state by
+trying to adjust its buffering strategies to mitigate temporary memory
+overruns.</p>
+<p><a name="apis"></a></p>
+<h2 id="memory-controller-apis">Memory Controller APIs</h2>
+<p>The APIs described below work only when a memory limit has been set.
+Details on the API is also found in <a href="omi/group__memory.html">the doxygen
+documentation</a>.</p>
+<p><a name="configure-memory-limit"></a></p>
+<h3 id="configuring-the-memory-limit">Configuring the memory limit</h3>
+<p>By default, the memory limit is enabled and set to <strong>350 MB</strong> for this platform by exporting the
+adequate <code>MEMORY_LIMIT</code> environment variable in
+<code>browser_env.sh</code> script if it is not already set. You can
+specify different memory limit by explicitly setting the
+<code>MEMORY_LIMIT</code>. For example, to impose a 500 MB memory limit:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code><span style="color: #388038">export</span> <span style="color: #b04040">MEMORY_LIMIT</span><span style="color: #666666">=</span><span style="color: #2838b0">$((</span> <span style="color: #444444">500</span><span style="color: #666666">*</span><span style="color: #444444">1024</span><span style="color: #666666">*</span><span style="color: #444444">1024</span> <span style="color: #2838b0">))</span>
+</code></pre></div>
+
+<p>Should you wish to disable the memory limit, make sure the environment
+variable is not set (or, equivalently, set to 0).</p>
+<p>When choosing the limit to use on an integration, the target use cases
+of the integration must be <a href="#in-package-sysmem-monitor-tool">tested</a> to
+verify that the limit is feasible. If the memory limit is set too high
+some or all of the browser's processes might be killed by the Linux
+OOM-killer when system memory runs low. The browser may also cause
+problems for other services running on device. In turn, if the memory
+limit is set too low the integration may run out of memory allowance
+which can lead to <a href="#low-memory">unwanted behavior</a> on the target use
+cases.</p>
+<p>The set limit can be verified if looking at the system output when
+starting the Vewd core integration. There will be an INFO log
+(<code>--log-level=info</code>) printed with a message similar to: <code>"Memory
+controller enabled. Allowance: 350MB"</code>. Alternatively, if the
+memory limit was disabled, it will print: <code>Memory controller
+disabled.</code>.</p>
+<p><a name="set-memory-limit"></a></p>
+<h3 id="changing-the-memory-limit-during-run-time">Changing the memory limit during run time</h3>
+<p>In some scenarios it can be beneficial to change the limit while the
+browser is running. For example, let's say that you have a mix of native
+and web apps and want to keep them running in the background if
+possible. In order to make the best use of available memory and to guard
+against OOM you will need to have some memory management between the
+apps. A part of it could be to adjust the memory limit. You could for
+example lower the memory limit in the browser when a native app is
+activated. It will make the browser act to prevent memory growth past
+the limit and give you an early warning if the memory grows too close.
+Another example would be to make room for a known large web app by
+terminating a native app and temporarily raising the memory limit.
+Similarly, you could terminate a native app and raise the limit in
+response to a LOW event to avoid the browser running out of memory.</p>
+<p>The <a href="omi/classomi_1_1msg_1_1SetMemoryLimit.html">SetMemoryLimit</a>
+message is used to change the memory limit. It can only be used
+if the browser was started with the <code>MEMORY_LIMIT</code> environment
+variable set, otherwise the memory allowance system is completely
+disabled and the API will fail. It is quite straight forward to change
+the memory limit, but as explained below, there are some caveats.</p>
+<p>Raising the memory limit is a trivial operation. It simply adds to the
+pool of available memory that the browser will be able to use when
+needed. Unless the browser is low on memory when the limit is raised,
+you won't see any immediate effects on memory usage. In general the same
+recommendations as for <a href="#configure-memory-limit">configuring the
+<code>MEMORY_LIMIT</code></a> applies also when you
+raise the limit during run time - i.e. test thoroughly that the limit
+works in your use case and doesn't land you in system wide OOM.</p>
+<p>Lowering the limit is more complicated than raising it. Lowering the
+limit is trivial as long as there is enough available memory to withdraw
+- simply shrink the pool of available memory. It gets more complicated
+when the limit is lowered below or close to the current memory usage
+(i.e. so much that the pool of available memory is depleted). Setting
+the limit directly in that situation will inevitably lead to the browser
+running out of memory. So instead of doing that, the browser triggers a
+memory cleanup to release enough memory that the limit can be set
+without causing a low memory situation. The cleanup does things like
+running garbage collects and evicting caches, but it doesn't reach
+resources held by the integration code. Considering this, it is
+advisable for the integration to release resources before lowering the
+limit (e.g. to free buffers in custom video backends).</p>
+<p>Despite the memory cleanup, it won't always be possible to lower the
+limit without ending up in a low memory or even OOM situation. In
+particular, it might not be possible to go back to an earlier limit
+after having temporarily raised the limit to complete a memory intensive
+operation in the browser. The reason for this is usually a buildup of
+unreleasable memory caused by things like memory fragmentation and
+subsystems that are initialized on first use that can't be torn down
+completely until the browser shuts down. Due to this you will probably
+have to do some testing to ensure that the extra buildup of memory fits
+below the limit you set. Even so, it always a good idea to devise a
+strategy on how to deal with the event that the limit can't be lowered
+without running low on memory. To support you in this the API allows you
+to either force or abort a limit change that can't be carried through
+without running into a low memory situation. For further fine tuning,
+the API also lets you set a timeout on how long it should try to cleanup
+memory before the limit change is either forced or aborted.</p>
+<p>Note that due to the memory buildups it is quite easy to unintentionally
+set the memory limit too low even if you take care to free resources
+before you lower the limit. For example, let's say you start out with a
+fairly low limit, one close to the current memory usage, then you raise
+the limit for a web app to be run. When the web app is done you probably
+want to set the limit back to where you started. What you will find is
+that after you have run the web app the memory usage is often higher
+than it was before, sometimes it is even higher than the limit you had
+before. So, basically, if you simply do - raise limit, run web app,
+close web app, restore limit - you could easily end up setting a limit
+that is too low. The remedy is to take some height for this when
+deciding the limit. As always, you would need to test your scenario to
+find out what a good limit would be.</p>
+<p>Summary:</p>
+<ul>
+<li>The <a href="omi/classomi_1_1msg_1_1SetMemoryLimit.html">SetMemoryLimit</a>
+    message is used to change the memory limit.</li>
+<li>Raising the limit is quick, but take care not to raise it too much.</li>
+<li>Raise the limit to make room for demanding web apps, lower it to
+    protect native apps or other things outside the browser.</li>
+<li>Raising the limit can be a means to avert an OOM situation in the
+    browser.</li>
+<li>Once there has been a high memory usage it might not be possible to
+    go back to the same limit as before.</li>
+<li>Lowering the limit can trigger a memory cleanup that could take some
+    time.</li>
+<li>If possible, release resources held by the plugin and backend
+    integrations before lowering the limit</li>
+<li>Take some height for fragmentation and growth on first use when
+    deciding memory limits</li>
+<li>How much time to spend trying to release memory can be set in the
+    API.</li>
+<li>A limit can be forced, but it might cause a low memory or OOM
+    situation.</li>
+<li>The API requires the memory controller to be enabled
+    (<code>MEMORY_LIMIT</code> set).</li>
+</ul>
+<p><a name="browser-memory-event"></a></p>
+<h3 id="memory-state-events">Memory state events</h3>
+<p>Vewd core can not limit memory usage on it's own. The integration is
+expected to listen to the events and act accordingly to help alleviate
+high memory usage situations.</p>
+<p>The BrowserMemoryEvent is sent out to indicate a state change in the
+memory allowance system, e.g., when the browser is starting to run low
+on memory or is recovering from a low memory situation. It has a single
+property to indicate which state the browser just entered:</p>
+<ul>
+<li>OK — The browser's allocated allowance is well below the set limit.</li>
+<li>LOW — The allocated allowance is nearing the memory limit, running
+    low on free memory.</li>
+<li>OOM — The allocated allowance is above the limit.</li>
+</ul>
+<p>In order to avoid flooding the integration with these events when the
+memory usage hovers close to one of the limits, the memory controller
+has a <a href="https://en.wikipedia.org/wiki/Hysteresis">hysteresis</a>-based state
+management. I.e., after entering an upper threshold for a lower memory
+state, you need to free enough memory to reach <em>another</em> lower threshold
+in order to leave the low memory state.</p>
+<p style="text-align: center">
+  <img style="width: 84%; max-width: 700px;"
+      src="memory_state_transitions.svg" alt="Memory State Transitions" />
+</p>
+
+<div style="text-align: center">
+
+Runtime memory allocation and states.
+
+</div>
+
+<p>The thresholds and limits depicted at the graph above are provided for
+illustrative purposes only. No assumptions should be made by the
+integration code about the values of the given threshold or the actual
+memory used and available at the moment of receiving
+<code>BrowserMemoryEvent</code> OMI event.</p>
+<p>Upon receiving LOW and OOM events, the integration has a choice: either
+ignore them and accept that the current content stops loading and that
+(in <a href="#caveats-and-limitations">some specific cases</a>) the Linux
+<a href="#oom-killer">OOM-killer</a> may kick in, or use all available means to
+free as much memory as possible in the given circumstances. When LOW or
+OOM events occur, the browser has already tried its best at cleaning up
+browser resources: purged caches, forced garbage collection and other
+measures. At this point the integration should try to clean out any
+cached data that the integration owns and keeps alive. If possible,
+browser windows running in the background should be destroyed and video
+backend memory cleared. Finally, if the actions above is not sufficient
+for resolving the OOM state, a restart of the full browser may be
+necessary.</p>
+<p><a href="omi/classomi_1_1evt_1_1BrowserMemoryEvent.html">Link to OMI
+documentation.</a></p>
+<h3 id="poll-for-memory-usage">Poll for memory usage</h3>
+<p>APIs are provided for the integration to poll the current memory usage
+in the browser. This may be useful for example for managing multi-window
+strategies, deciding windows to discard at LOW/OOM states, or for
+debugging purposes.</p>
+<p>The APIs provide a total memory usage and peak usage as well as a breakdown per allocator:</p>
+<ul>
+<li><strong>Generic</strong> — Anything that doesn't go into any of the other allocators.</li>
+<li><strong>V8</strong> — The EcmaScript engine heap for allocating EcmaScript objects.</li>
+<li><strong>PartitionAlloc</strong> — Allocator replacing the system allocator (for new/malloc)</li>
+<li><strong>Discardable</strong> — Allocator for <a href="#discardable">discardable memory</a>.</li>
+<li><strong>Oilpan</strong> — Garbage collected allocator for (mostly) DOM related objects.</li>
+<li><strong>GPU transfer buffer</strong> — For GPU related cross process data transfers</li>
+<li><strong>GPU</strong> — GPU allocated memory.</li>
+<li><strong>Shared IPC buffer</strong> — Shared memory buffers used for IPC.</li>
+</ul>
+<p><strong>Note:</strong> Polling is effective to see approximate memory usage. But it
+is not likely to catch sudden peaks. See the section on <a href="#tracking-peaks">tracking
+peaks</a> further below.</p>
+<h4 id="getbrowsermemoryinformation">GetBrowserMemoryInformation</h4>
+<p>This message retrieves the total amount of memory allocated by all the processes of the browser.</p>
+<p>You can learn more about the message in the OMI documentation for the
+<a href="omi/classomi_1_1msg_1_1GetBrowserMemoryInformation.html">message</a> and the
+<a href="omi/classomi_1_1msg_1_1GetBrowserMemoryInformation_1_1Result.html">result</a>.</p>
+<h4 id="getwindowmemoryinformation">GetWindowMemoryInformation</h4>
+<p>This message fetches the amount of memory allocated by the process
+associated with a specific window.</p>
+<p>A window is usually associated with a single process, but the maximum
+number of processes is automatically throttled depending on available
+memory on the host device. If this limit is reached, a single process
+might be shared between multiple windows. There is also a
+<code>group_with</code> API in the <code>CreateWindow</code> message that
+allows process sharing in low-memory use cases. In these case, where a
+process is shared, the reported memory usage in each message response
+will be the combined result of all the windows.</p>
+<p>In addition to the current memory usage, the message will also report
+the peak value since last message. This is useful to catch sudden spikes
+which are likely to occur e.g., during script parse or at video
+buffering.</p>
+<p>You can learn more about the message in the OMI documentation for the
+<a href="omi/classomi_1_1msg_1_1GetWindowMemoryInformation.html">message</a> and the
+<a href="omi/classomi_1_1msg_1_1GetWindowMemoryInformation_1_1Result.html">result</a>.</p>
+<h3 id="the-per-window-priority-feature">The per-window priority feature</h3>
+<p><em>Only use this feature when strictly required and on windows running
+controlled content of known (maximum) size! The priority feature will
+override the attempt to maintain the set memory limit which can lead to
+overruns. There is also a risk that a priority process starve out other
+processes in the same browser instance, unintentionally halting
+execution of other content.</em></p>
+<p>In some use cases a window is rendering content that should never be
+interrupted. One example is a user interface (UI) where the user must be
+able to interact with the UI in an OOM situation to stop an application
+or close down a window.</p>
+<p>To support this there is a priority system in the memory allocator that
+allows a window to be created with higher priority than normal. This
+priority setting will still allow the memory controller to perform less
+interrupting clean-up and memory-preservative actions, but the window
+will never be forced to completely stop loading content. Request for
+memory from the prioritized window will also have priority over windows
+with lower priority.</p>
+<p>This feature is useful to run specific controlled content, but
+integrators must be wary that the setting prevents the memory controller
+from acting to limit the total memory usage. If priority is set on a
+window that renders content that loads a huge amount of data, or that
+has any kind of “leak”, the memory limit can be expected to be overrun.</p>
+<p>Priority is set on a window using the <code>priority</code> parameter in the
+<code>CreateWindow</code> message. The default priority is <code>0</code>.</p>
+<p>Prioritized windows will always be created and run with a separate
+render process. On low-memory systems where the default is to only allow
+a few running render processes this may mean that additional memory is
+used due to process overhead. A separate render process is a hard
+requirement for this feature, but if multiple windows of equal priority
+are created in one integration it is possible to use the
+<code>CreateWindow</code> <code>group_with</code> parameter to create all the
+prioritized windows in a single render process.</p>
+<p><strong>Note:</strong> There are currently two prioritized windows used internally in
+Vewd Core: the <a href="tv_browser.html">Open Internet Module</a> UI window and the
+<a href="virtual_keyboard.html">virtual keyboard</a>. Both have priority <code>1</code>
+(highest priority).</p>
+<h2 id="media-configuration">Media configuration</h2>
+<p>A big part of memory allocated by the browser will be memory used by
+video data buffers. To avoid excessive memory usage it is important to
+configure the media buffers according to use case. Keeping the data
+buffers small means less system memory footprint, but may affect
+performance, e.g. on an unstable network connection. Allowing a
+minimum storage of 10-15 seconds of video playback may be recommended.</p>
+<p>For DASH/HLS media content the default configuration is set in the
+<a href="preferences.html#adaptive_streaming.buffer_duration_limit">adaptive_streaming.buffer_duration_limit</a>
+configuration. The usage of 'duration' means that the memory usage
+will differ depending on the played media content and
+resolution. There are also options for setting a byte limit on the
+buffers. If this option is used more data may be stored for
+low-resolution content, but the maximum data usage will be
+better controlled.</p>
+<p>For MSE (Media Source Extensions), the default limits are set using
+the
+<a href="preferences.html#media_source_buffer_memory_limit.default_audio_limit">media_source_buffer_memory_limit</a>
+configuration.</p>
+<p>The default values of the MSE media buffers are set to match an Ultra HD
+use case.</p>
+<p>When memory in the browser runs low the memory controller may adjust
+the memory limits of these buffers. This can cause eject of already
+downloaded data and in worst cases affect the playback. To avoid
+negative effects the <code>MEMORY_LIMIT</code> should always be configured to cover
+the default memory usage on full allocation into these data buffers on
+prioritized applications.</p>
+<p><a name="images"></a></p>
+<h2 id="image-handling-and-limitations">Image handling and limitations</h2>
+<p>The Vewd browser does a number of things to keep memory usage of images
+under control.</p>
+<p>In order to prevent OOM caused by very large images, there's a limit
+set on images that they must not exceed.
+The default limit is 17 megapixels (i.e. 68 MB). It can be changed
+using the
+<a href="preferences.html#max_megapixels_decoded_image">max_megapixels_decoded_image</a>
+configuration.</p>
+<p>Images larger than the configured limit are treated differently depending on
+the image format:</p>
+<ul>
+<li>Images of other formats than JPEG are blocked by failing the decoding.</li>
+<li>Linear JPEG images are down sampled and displayed with a
+    poorer quality than the original.</li>
+<li>Progressive JPEG images are blocked if they can't be fully decoded
+    without using more memory than the configured limit.</li>
+</ul>
+<p>Decoded image data is either put in <a href="#discardable">discardable memory</a>.
+It provides the lowest level of memory control for decoded images, on
+top of which more fine grained image cache control is built. If memory
+runs low the underlying discardable memory is simply dropped and the
+images will have to be decoded again if needed. It is a low level
+mechanism and as such a bit crude. It drops memory in large segments
+containing several allocations (not only decoded images). Any one of
+those allocations might be locked, preventing the whole segment from
+getting dropped. This makes the system somewhat inefficient but still
+very useful.</p>
+<p>The next level of memory control for decoded images is a simple memory
+budget to keep the decoded image cache from using up all the discardable
+memory. The browser tries to keep the amount of memory occupied by
+decoded images below 75% of the discardable memory. That way decoded
+images will rarely cause discardable memory to run low, and coarse
+grained discardable memory evictions can often be avoided. When the
+memory usage in the decoded image cache gets too high, currently unused
+decoded images will be dropped until the memory usage is within budget.
+This mechanism affects images that are still referenced by the page but
+are not needed to render the current frame. For instance, when a page is
+scrolled down, images higher up the page might get evicted as new images
+are scrolled into view and decoded.</p>
+<p>Note that memory overruns in the image cache is possible if the number
+of images being actively decoded and/or used for rasterization is too
+high. That situation would need to be addressed in the web application.</p>
+<p>In combination with the memory budget, decoded images that are no longer
+referenced by any page will also get evicted. It is quite natural, as
+those images won't be reused and keeping them will simply waste memory
+and may cause more valuable images to get evicted. Unlike the memory
+budget, this mechanism does not benefit pages with a static set of
+images. It only works on pages where images are replaced or removed
+when no longer needed, which is the recommended approach to keep the
+memory usage at a minimum.</p>
+<p><a name="memory-measurements"></a></p>
+<h2 id="measuring-memory-usage-on-device">Measuring memory usage on device</h2>
+<p>To measure the memory usage of the Vewd Core browser integration on
+target, there are different approaches. To check what the browser
+internally counts, the
+<a href="#getwindowmemoryinformation">GetWindowMemoryInformation</a> and
+<a href="#getbrowsermemoryinformation">GetBrowserMemoryInformation</a> APIs
+mentioned in the sections above can be implemented in the integration.
+This will give an account of the memory that the memory controller
+counts against the set memory limit. There is also a Chromium tool that
+can be used on any integration: <a href="#the-leak-detector-tool">the Leak
+Detector</a> which can be used to get a detailed
+view of memory allocation on renderer processes. For external
+measurements, Vewd has added a utility tool in the package: <a href="#in-package-sysmem-monitor-tool">the
+sysmem_monitor tool</a>.</p>
+<div class="alert">
+Warning: Memory profiling puts a heavy strain on the target system —
+performance impact is expected. These tools are strictly for development
+phase and must not be enabled on the system at final deployment!
+</div>
+
+<p><a name="tracking-peaks"></a></p>
+<h3 id="tracking-memory-peaks">Tracking memory peaks</h3>
+<p>Used to detect the true maximum memory usage in use cases where sudden
+memory spikes may occur, e.g., during video playback. Unlike other measurement
+tools using polling, these tools will register the actual peak memory usage
+rather than an instantaneous value.</p>
+<p>Target use cases for this tool is use cases that triggers bigger memory
+allocations in a short time period, generating "memory spikes". This can
+for example be when video data is being buffered over the network, or
+when a Service Worker is loaded causing a heavy load on the JavaScript
+parser.</p>
+<p><a name="per-process-memory-logging"></a></p>
+<h4 id="per-process-memory-usage-logs">Per-process memory usage logs</h4>
+<p><strong><em>Logging affects performance. Do not use this flag in deployment!</em></strong></p>
+<p>The <code>--performance-memory-per-process-logs=&lt;interval-in-ms&gt;</code> command-line switch will enable
+logging of memory usage of the Vewd browser processes into the system output.</p>
+<p>With this flag enabled each non-zygote process running in the Vewd browser will
+log the peak memory usage into the system output on the minimum
+interval of <code>&lt;interval-in-ms&gt;</code>. For performance issues, repeating values are
+not written to log.</p>
+<p>The memory usage logs can be picked up from the system output. This is an example
+using python regexps:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code># 1: pid 2: process type 3: poll interval (ms)
+r&#39;\[(\d+):.*\] PEAK_MEMORY_LOG::process_type=(\w+)::interval_ms=(\d+)&#39;
+# 1: pid 2: allocated memory (kB)
+r&#39;\[(\d+):.*\] PEAK_MEMORY_DATA::allocated_kB=(\d+)::&#39;
+</code></pre></div>
+
+<p>Expected process_type values are:</p>
+<ul>
+<li><code>browser</code> for the main process (including plugin and backend integration code).</li>
+<li><code>renderer</code> for windows, UI components like virtual keyboard, and ChromeVox.</li>
+<li><code>utility</code>for underlying processes, e.g., network service.</li>
+</ul>
+<h4 id="total-browser-peak-over-omi-getbrowsermemoryinformation-api">Total browser peak over OMI GetBrowserMemoryInformation API</h4>
+<p>Tracking the total memory usage peak through the MemoryInformation API, in particular
+<a href="#getbrowsermemoryinformation">GetBrowserMemoryInformation</a></p>
+<p>In a multi-process environment tracking memory is tricky. The memory
+count can be tracked in each process, but merging these counts into one
+needs to be done with some kind of polling function. Reporting on each
+allocation would be too heavy on the system. The
+<code>--memory-usage-test-track-peaks=&lt;interval-in-ms&gt;</code> flag was
+added for this. The run flag is set while defining an interval on how
+often to "merge" the peaks. A higher interval puts less strain on the
+system, but make the reported "total peak" number less reliable.</p>
+<p>The number gained from periodic reports can never be totally accurate.
+But any miscount in the peak should always be a "high" count, and if all
+but one process is displaying fairly stable memory usage the value
+should be fairly close to the actual, even on a slightly larger interval.
+If a miscount is suspected the use case might be re-run with a shorter polling
+period to check if it makes a difference.</p>
+<p>Enabling the flag will enable the peak data reporting in the
+<code>GetBrowserMemoryInformation</code> message, see the <a href="omi/group__memory.html">API
+documentation</a> for further information. (In
+<code>GetWindowMemoryInformation</code> the peak data report is always
+enabled in the SDK)</p>
+<p>When the browser is terminated the total memory peak for the system
+and per process will also be reported in the system output.</p>
+<p>Note that to make the output visible the <code>log-level</code> needs to be set
+to level <code>info</code>. Here is an example of how to use the flag when
+running the in-package simple reference example:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>./run_browser.sh simple_gles --log-level<span style="color: #666666">=</span>info --memory-usage-test-track-peaks<span style="color: #666666">=500</span>
+</code></pre></div>
+
+<p><a name="tracking-media-memory"></a></p>
+<h3 id="tracking-memory-in-media-buffers">Tracking memory in media buffers</h3>
+<p>Media data (video, audio and subtitles) that is buffered within the
+SDK can be tracked into the system output by using the
+<code>--performance-media-logs</code> command-line switch.</p>
+<p>This will track memory usage split into 3 different buffer categories
+depending on type of video content: MSE, MSM (DASH/HLS) and
+Progressive.</p>
+<p>The allocated memory logs can be picked up from the system output. This is an example
+using python regexps:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code># 1:buffer category 2:alloc video 3:alloc audio 4:alloc text 5: buffer instance ID
+r&#39;(\w+) media_source_buffer_allocated\[video:(\d+),audio:(\d+),text:(\d+)\]::(0x[a-fA-F0-9]+)&#39;
+</code></pre></div>
+
+<p>Note that multiple instances may exist at the same time.</p>
+<p>This command-line switch also enabled log output on performance
+related events like buffer underrun and video resolution change that
+may be useful to determine problems in the video playback
+performance. Example log output:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>[...] buffering stream underrun in backend
+[...] new video size: 1920x1080
+</code></pre></div>
+
+<p><a name="in-package-sysmem-monitor-tool"></a></p>
+<h3 id="in-package-sysmem_monitor-tool">In-package sysmem_monitor tool</h3>
+<p>Use this tool to figure out how to set the memory limit on the device
+(running without memory controller can show you when the system OOM
+handler steps in.) Also run this script to verify that the Vewd browser
+successfully manages the memory usage against the set limit. (Please see
+<a href="#caveats-and-limitations">the Caveats and Limitations</a> section.)</p>
+<p>The script requires a Linux kernel that supports Proportional Set Size (PSS) in
+<code>/proc/pid/smaps</code> to run.</p>
+<p>The <code>sysmem_monitor</code> utility tool is found in-package under
+<code>utils/memory/</code>. The <code>sysmem_monitor</code> script samples
+memory information from the kernel's proc file system (smaps' PSS
+information). Use the <code>sysmem_log_to_html.py</code> script to parse
+the data into a HTML graph. The scripts' <code>-h</code> option will provide
+more information on how to run them.</p>
+<p>Note that the "total-heap" graph is the one that match against the
+memory controller count and the set memory limit.</p>
+<p>Also note that the RAM value deduced from PSS information differs
+slightly from the memory usage counted by the memory controller. This is
+mainly because of a known issue that parts of the shared memory is not
+counted. Other reasons are that the sandbox and zygote processes are not
+included in the internal calculations and that the multi-process
+architecture of the browser introduces certain measuring delays
+internally. Testing the integration on the target system is required to
+know exactly how much the memory count differs in a given use case. The
+<code>--performance-memory-per-process-logs=&lt;interval-in-ms&gt;</code> may be useful in this.</p>
+<p>It is possible to use the tool to monitor any process on a Linux
+system. See <code>sysmem_log_to_html.py -h</code> for details.</p>
+<h3 id="the-leak-detector-tool">The Leak Detector tool</h3>
+<p><em>Measures data usage in the renderer processes only.</em></p>
+<p>Use this tool when you have observed a suspicious memory usage in a
+renderer process (e.g., by monitoring the browser memory usage using the
+<a href="#in-package-sysmem-monitor-tool">sysmem_monitor tool</a>). Suspicious
+behavior could for example a build-up of the memory allocated in a
+renderer process, either over time or as the content is navigated.</p>
+<p>The leak detector runs on the renderer processes and tracks objects that
+are currently alive in Blink, i.e alive in the web page. It will also
+report the memory controller's count for the renderer, same as reported
+by the <a href="#getwindowmemoryinformation">GetWindowMemoryInformation</a>
+message.</p>
+<p>This tool is included in the Vewd Core and is enabled using the following
+command line options:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>--leak-detector=&lt;interval in seconds&gt; --log-level=info
+</code></pre></div>
+
+<p>It is also possible to have the leak detector output the measurements to
+a CSV file on disk. Due to the fact that leak detector exists in render
+process, it is currently only possible in "no-sandbox" mode. The
+following command will output a &lt;file_prefix>.&lt;pid> CSV
+file per each running renderer:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>--leak-detector=&lt;interval in seconds&gt; --leak-detector-file=&lt;file_prefix&gt; --no-sandbox
+</code></pre></div>
+
+<p>If a buildup is observed in live objects, and if this buildup is cleared
+when navigating away from the current web application, it may be useful
+to run the web application under a JavaScript analyzer such as
+<a href="https://developer.chrome.com/docs/devtools/memory-problems/">devtools</a>
+in Chrome desktop to see if the application might have some problems,
+before further investigating if there are garbage collect problems
+within the browser.</p>
+<p>Regular garbage collect happens at intervals. Script execution
+may delay this. Sometimes a buildup may occur for a longer time, only to
+be suddenly cleared when the engine finally gets time to do a garbage
+collect sweep. This is expected behavior, but may still be a problem in
+some cases and in need of tuning. If this is the case for the use case
+under investigation, the issue may not reproduce under this tool.</p>
+<p><strong>Note:</strong> this tool triggers heavy garbage collect when gathering
+data. Using a too low interval can significantly impact performance in
+the browser. When profiling use cases like heavy video playback a
+large interval is recommended. Object buildups will still be visible.</p>
+<p><a name="logs"></a></p>
+<h2 id="logging">Logging</h2>
+<p>The actions taken by the memory controller to prevent memory overrun can
+be observed using the <code>--log-level</code> command switch on levels
+<code>warning</code> and <code>info</code>.</p>
+<ul>
+<li>On <strong>warning</strong> level: logs on disruptive actions such as page load
+    halt or blocked process launch. Logs when entering memory states
+    'Low Memory' and 'Out-Of-Memory'.</li>
+<li>On <strong>info</strong> level: Re-entry into 'OK' memory state.</li>
+</ul>
+<p>Log entries generated by the memory controller start with the string
+<strong>Memory Controller</strong>.</p>
+<p><a name="memory-explained"></a></p>
+<h2 id="understanding-system-memory-and-out-of-memory-situations">Understanding system memory and out-of-memory situations</h2>
+<p>Desktop computers, with plenty of RAM and swap to back it up, rarely run
+out of memory. In fact, when it does happen, users are quite likely not
+to recognize the cause and write it off as a glitch in the system. This
+has had an impact on how platform applications are written. One might
+expect an application to have some means to handle and recover
+gracefully from an out-of-memory (OOM) situation, but this is most often
+not the case. In practice, it is very difficult to recover when there is
+no more memory to be had. Well-behaved applications tend to exit, while
+others are likely to crash on a failed memory allocation.</p>
+<p>Of course, this situation has not gone unnoticed by the Linux kernel
+developers. The kernel itself has been adapted for these usage patterns
+to make the system as a whole handle memory and OOM situations in the
+best possible way. A few concepts are of particular importance when it
+comes to understanding and configuring the system memory on Linux: <a href="#oom-killer">the
+OOM-killer</a>, <a href="#overcommit">overcommiting</a>,
+<a href="#paging">paging</a> and <a href="#shared-libraries">shared libraries</a>.</p>
+<p><a name="oom-killer"></a></p>
+<h3 id="the-oom-killer">The OOM-killer</h3>
+<p>The Linux kernel has a built-in mechanism to protect the system from OOM
+situations — <em>the OOM-killer</em>. It kills processes to make more memory
+available when memory is running low on the system. It uses a
+sophisticated algorithm to figure out which processes to kill. Even so,
+automatically killing processes is a very risky business that might
+severely affect the system. It is possible to affect the kill selection
+process a bit but there are no guarantees that important processes, such
+as the processes running the browser service or OMI integration, are
+unaffected.</p>
+<p>Where on desktop, an application on a web page overusing memory would
+result in a sad smiley and a message of out of memory in the tab, on an
+embedded system it's more likely that the whole process loading the web
+page would be killed off. In worst case, the browser process could be
+killed as well, preventing any possible save of the situation. <em>This is
+the main motivator for the memory limit in Vewd browser — preventing
+memory usage on levels that would trigger the OOM killer.</em> It is why the
+memory controller will eventually halt page load on applications that
+overuse memory. (Please do take care to note <a href="#caveats-and-limitations">the Caveats and
+Limitations</a> section.)</p>
+<p>The memory requirements of the browser heavily depend on the
+applications intended to run within the browser. On systems with very
+limited memory, it's especially important to perform tests on the target
+device with the target configuration and the intended use cases to
+determine a suitable memory limit that will prevent the system OOM kills
+without unnecessarily limiting the performance and user experience.</p>
+<h3 id="overcommit">Overcommit</h3>
+<p>Vewd Core makes heavy use of overcommit to reserve virtual memory
+upfront. This memory will not be counted against the memory limit until
+the memory is about to be written to. For this reason, <em>the system
+running the Vewd browser must not be configured to disallow overcommit.</em></p>
+<p>Often, applications allocate more memory than they use. It could be due
+to simple design decisions such as allocating extra large buffers to
+have some space in which to grow. Sometimes, there are more subtle
+reasons, such as allocation patterns that cause fragmentation in the
+allocator. Regardless of the reason, it is undesirable that applications
+sit on a lot of memory that is not used. This withholds memory that
+could be put to use by other applications or by the system itself.</p>
+<p>This is where overcommit comes into play. When overcommit is used,
+memory allocations do not immediately reserve (commit) memory for the
+process. Instead, memory is reserved when first accessed. It means that,
+as long as the memory is not used by the process, it remains available
+to the rest of the system. This makes it more or less harmless to
+allocate more than needed. Some applications have come to rely on this
+fact and allocate very large blocks of memory that are only partially
+used. Such applications might not work well when overcommit is disabled.</p>
+<p>Another notable consequence of overcommit is that allocation functions
+(e.g., malloc()) do not normally fail due to OOM. Instead, the failure
+is deferred until the memory is accessed, at which point the process may
+be forced to crash. This makes it considerably more difficult for
+application writers to perform OOM-handling.</p>
+<h3 id="paging">Paging</h3>
+<p>Paging is often associated with the swap file: when memory is low, some
+pages of memory are paged out — written down to disk in the swap file.
+On a Linux system, this is only part of the truth. Linux will actually
+do a limited form of paging, even if swap is turned off. Parts of files
+that are mapped into memory can still be paged out. It is easy for the
+system to do so. Since the contents are already on disk, the memory does
+not have to be written to a swap file. The memory is simply dropped and
+reread if needed again. The most important implication of this is that
+binaries and shared-libraries do not have to exist fully in memory, but
+only the parts that are actively used. It is a very important safety
+vent, since the system can drop them when running low on memory.</p>
+<p>The memory occupied by memory-mapped files is not counted against the
+memory limit in Vewd Core. It is seen as less important, since the
+system will be able to drop that memory to a large extent. This needs to
+be taken into account when setting the limit. Some headroom will be
+needed to keep the system from trashing or in other ways behaving badly.</p>
+<p>The degree to which binaries are read into memory depend on the system
+configuration. Memory pressure on the device will also heavily effect
+the paging performed. For this reason it is hard to predict the actual
+memory footprint of the Vewd browser on a system without performing
+tests on the target device with the target configuration. We have
+observed differences to up to 100% on different linux distributions and
+configurations.</p>
+<h3 id="shared-libraries">Shared libraries</h3>
+<p>Shared libraries are an important factor in keeping the memory usage
+down on the system. A shared library will only be put in memory once,
+regardless of how many processes are using it. Without shared libraries,
+the memory usage of a normal Linux system would be significantly higher.</p>
+<p>Whether or not a library is shared does not affect the Vewd memory limit
+since memory occupied by libraries is not counted against the limit.
+However, it has implications when measuring the total memory usage of
+the browser. Large parts of the Vewd browser code resides in shared
+libraries. Because of this, PSS should be used to
+accurately represent the memory footprint of the Vewd browser, as
+opposed to Resident Set Size (RSS) that count the full size of the
+shared memory into each process causing double counts in this case.</p>
+<p><a name="shm"></a></p>
+<h3 id="shared-memory">Shared Memory</h3>
+<p>The browser makes heavy use of shared memory to transfer data between
+processes and for discardable memory (see <a href="#discardable">below</a>).
+Consequently, if the system is not configured to match the shared memory
+load, it will affect the browser. Misconfiguration can deteriorate
+performance, or even prevent the browser from functioning correctly.
+<em>Always setup the <code>/dev/shm</code> shared memory mount on a system
+running the Vewd browser.</em></p>
+<p><a name="shm_recommendations"></a>
+Shared memory is allocated by creating files on a kind of RAM disk
+mounted on <code>/dev/shm</code>. To configure shared memory on the system you
+simply mount the RAM disk with options for a tmpfs, recommendations
+as follows:</p>
+<ol>
+<li>use <code>none</code> as the device to mount (never specify a physical
+    device)</li>
+<li>use the default size (do not specify a size)</li>
+<li>mount it at <code>/dev/shm</code> or link it to the mount location (e.g.
+    <code>/run/shm</code>)</li>
+</ol>
+<p>A typical <code>/etc/fstab</code> mount entry will look something like this:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>none /dev/shm tmpfs nosuid,nodev 0 0
+</code></pre></div>
+
+<p>It might be tempting to configure <code>/dev/shm</code> to a much smaller size
+than the default in an effort to lower the overall memory usage.
+However, it is usually not a good idea. It doesn't save any memory
+upfront as <code>/dev/shm</code> uses only as much memory as needed to keep the
+files in memory. Instead, it increases the risk of <code>/dev/shm</code> running
+out of space which can cause the browser (or other programs) to
+become unusable or crash.</p>
+<p>The shared memory usage of the browser is counted against the set
+memory limit and is released when memory runs low. Therefore
+configuring a memory limit on the browser will also keep shared memory
+usage down. It is preferred to do that rather than minimizing the size
+of <code>/dev/shm</code> as the browser can then do what is needed to balance the
+memory usage so that currently running web applications can use as
+much shared memory as they require, while still preventing the system
+from running out of memory. (See the <a href="#discardable">discardable
+memory</a> section for important use cases.)</p>
+<p>In addition, to further minimize the shared memory usage, the browser
+sets up the shared memory files to be <a href="#overcommit">overcommitted</a>.
+Consequently, even though the files are created with sizes matching
+the allocations the actual memory usage can be considerably lower.
+Overcommit saves a lot of memory as it is common that shared memory
+buffers are much larger than their typical usage. There is a downside
+however, overcommit of shared memory is limited to the size of
+<code>/dev/shm</code>. If <code>/dev/shm</code> runs out of space, writing to overcommitted
+shared memory will result in the offending process getting killed with
+a SIGABORT. It is something to watch out for as it suggests that the
+system might be running out of shared memory. However, it is unlikely
+to be a problem if <code>/dev/shm</code> is setup as per the
+<a href="#shm_recommendations">recommendations</a> above.</p>
+<p>Another thing to note about shared memory files is that they occupy
+memory even when they are not mapped in process memory. It happens
+quite frequently that a producer process is done with a shared memory
+file before a consumer process has mapped the file to read the result.
+In between the file won't be mapped in any process, but (obviously)
+still occupy memory. Accordingly, the browser tracks memory usage of
+shared memory files for as long as they exist, regardless of if the
+files are mapped in process memory or not.</p>
+<p><a name="discardable"></a></p>
+<h3 id="discardable-memory">Discardable memory</h3>
+<p>The browser implements a type of memory storage called discardable
+memory. It has a fast path for releasing the underlying memory back to
+the system which the browser uses when it runs low on memory (close to
+the limit). Naturally, once the memory is released, the data stored in
+the memory is lost and needs to be recreated if needed again. Releasing
+is quick and easy, the memory is released directly, without asking the
+owner of the memory to free it first. The owner finds out about it
+later, when it tries to use the lost data, and will then have to
+recreate it.</p>
+<p>These characteristics makes discardable memory a very good candidate for
+storing cached data that can be easily recreated. In particular, the
+browser uses discardable memory for storing decoded image data as it can
+easily be recreated from encoded image data.</p>
+<p>Discardable memory is counted towards the memory limit and, as
+previously mentioned, will be released when memory runs low. However, it
+is implemented using shared memory. This means that a large amount of
+data will be stored in shared memory. It is therefore important that the
+system is configured to allow a significant amount of shared memory (see
+<a href="#shm">above</a>). Otherwise, data will have to be recreated often and
+browser performance will suffer (e.g. images will be decoded over and
+over again).</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<map id="omi::msg::SendPlatformEvent" name="omi::msg::SendPlatformEvent">
+<area shape="rect" id="node1" title="This message dispatches the given string to all functions / closures registered in JavaScript of docu..." alt="" coords="5,155,221,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="57,80,170,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="29,5,198,32"/>
+</map>

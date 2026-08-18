@@ -1,0 +1,5 @@
+<map id="omi::msg::MouseCursor" name="omi::msg::MouseCursor">
+<area shape="rect" id="node1" title="Make the mouse cursor visible/invisible." alt="" coords="5,155,181,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="37,80,150,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="9,5,178,32"/>
+</map>

@@ -1,0 +1,4 @@
+<map id="omi::components::input::NexusIrInput" name="omi::components::input::NexusIrInput">
+<area shape="rect" id="node1" title="Nexus input driver class." alt="" coords="5,95,181,136"/>
+<area shape="rect" id="node2" href="$classomi_1_1components_1_1input_1_1InputReader.html" title="Input reader interface." alt="" coords="5,5,181,47"/>
+</map>

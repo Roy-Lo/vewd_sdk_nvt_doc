@@ -1,0 +1,450 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>UVA DRM system-integration guidelines</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>UVA DRM system-integration guidelines</h1>
+<h2 id="introduction">Introduction</h2>
+<p>The <a href="uva/class_u_v_a_media_backend.html">UVAMediaBackend</a> may require cooperation with the DRM
+system for proper content playback. While it is up to the integration to provide
+such functionality, below are some guidelines on how to achieve this.
+This document describes the behavior and guidelines for Chromium/Blink-based
+Vewd Core products.</p>
+<p>The DRM implementation in <code>UVA</code> is split into two functional parts:</p>
+<ul>
+<li>The <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> and <a href="uva/class_u_v_a_d_r_m_client.html">UVADRMClient</a>,
+  which serve the licence acquisition algorithm and other things defined in
+  the EME (Encrypted Media Extensions) and DrmAgent (HbbTV) specifications.</li>
+<li>The <a href="uva/class_u_v_a_d_r_m_backend_1_1_u_v_a_d_r_m_decrypter.html">UVADRMBackend::UVADRMDecrypter</a>, which
+  serves content decryption.</li>
+</ul>
+<p>To support DRM, at least the <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> must be
+implemented. The decryption is handled entirely in the backend
+(the <a href="uva/class_u_v_a_d_r_m_client.html">UVADRMClient</a> will never attempt to create a decrypter and
+use it), so, theoretically, there is a possibility of implementing a
+completely different way of decrypting.</p>
+<p>Vewd Core provides internal implementation of ClearKey DRM ("org.w3.clearkey")
+according to EME specification. In this case
+<a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> will provide
+<a href="uva/class_u_v_a_d_r_m_backend_1_1_u_v_a_d_r_m_decrypter.html">UVADRMBackend::UVADRMDecrypter</a> via
+<a href="uva/group__vewduva__api.html#ga3b4f848baa71c52fa45c90ecca4a9e6c">UVADRMBackend::getDecrypter</a>.</p>
+<p>The Vewd package contains a Clearkey (EME 0.1b specification) backend
+implementation. This can be used to learn the concepts of the
+interaction between the <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a>,
+<a href="uva/class_u_v_a_d_r_m_backend_1_1_u_v_a_d_r_m_decrypter.html">UVADRMBackend::UVADRMDecrypter</a> and the
+<a href="uva/class_u_v_a_d_r_m_client.html">UVADRMClient</a>, and Vewd is able to provide support regarding
+that interaction.</p>
+<p>The implementations from the <code>UVA</code> package can even be used as a
+starting point of the implementation of the device-specific
+backends, or even as a final integrations of the DRM API.</p>
+<p>Note that the Playready and Widevine <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> is not
+included in the standard Vewd package. In order to obtain a custom package containing the
+Playready or Widevine DRM backed, please get in touch with your Vewd contact.</p>
+<h2 id="obtaining-the-drm-backend-in-the-media-backend">Obtaining the DRM backend in the media backend</h2>
+<p>When the <a href="uva/class_u_v_a_media_backend.html">UVAMediaBackend</a> instance is initialized,
+it obtains the argument "automatic_key_system_selection". If it is true, it
+means that the backend is expected to detect what DRM systems are
+supported by the content and to select the most appropriate DRM
+backend for the decryption. If it is false, the backend is allowed
+only to use the DRM that was explicitly set on it using the
+<a href="uva/group__vewduva__api.html#ga939357c21d0c6d847abe911ad714d463"><code>UVAMediaBackend::setKeySystem()</code></a> call.</p>
+<p>When the <a href="uva/class_u_v_a_media_backend.html">UVAMediaBackend</a> encounters the encrypted content,
+it shall obtain an instance of the <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> using
+the <a href="uva/group__vewduva__api.html#ga0bac13cd8acf5d961d82b9ef6b1d1307"><code>UVAClient::getDRMBackend()</code></a> function.</p>
+<p>If the <a href="uva/class_u_v_a_media_backend.html">UVAMediaBackend</a> can not obtain the
+<a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> (for example, when there is no
+<a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> implemented for supporting some
+specific DRM ID), then the playback shall fail. However, if the media
+backend does not know the key system
+(automatic_key_system_selection was false upon initialization, and
+<a href="uva/group__vewduva__api.html#ga939357c21d0c6d847abe911ad714d463"><code>UVAMediaBackend::setKeySystem()</code></a> was not
+called), then the playback shall be in paused state.</p>
+<p>The <a href="uva/class_u_v_a_client.html">UVAClient</a> creates the <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> by
+calling the <a href="uva/class_u_v_a_1_1_factory.html#a34d764f31c6cae52809f36e4ea79a0df">UVA::Factory::RequestDRMBackend</a>
+method, if necessary. Each <a href="uva/class_u_v_a_client.html">UVAClient</a> instance will return the
+same <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> instance each time
+the <a href="uva/group__vewduva__api.html#ga0bac13cd8acf5d961d82b9ef6b1d1307"><code>UVAClient::getDRMBackend()</code></a> function is
+called with same ID, assuring there is at most one
+<a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> per supported DRM system.
+This mapping is important for EME, where the DRM system communicates
+with a web application via JavaScript.</p>
+<h2 id="interaction-between-the-drm-backend-and-the-drm-client">Interaction between the DRM backend and the DRM client</h2>
+<p>In case of HTML5 media element or OIPF VideoOnDemand using adaptive streaming,
+the <a href="uva/class_u_v_a_client.html">UVAClient</a> creates the <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a>.
+The backend's instance will be the same as the one which is passed to the
+<a href="uva/class_u_v_a_media_backend.html">UVAMediaBackend</a> in response to the
+<a href="uva/group__vewduva__api.html#ga0bac13cd8acf5d961d82b9ef6b1d1307"><code>UVAClient::getDRMBackend()</code></a> call.</p>
+<p>It is important to know that the result of the calls made by the
+<a href="uva/class_u_v_a_client.html">UVAClient</a> into the DRM backend shall be available for all
+decrypters that were created by that backend, so, for example, the
+keys that are added can allow the decrypters to decrypt
+content. It applies not only to the decrypters which will be
+created afterwards, but also to the ones that were created before
+the key was added.</p>
+<p>When the <a href="uva/class_u_v_a_client.html">UVAClient</a> creates the
+<a href="uva/class_u_v_a_media_backend.html">UVAMediaBackend</a>, it also creates the
+<a href="uva/class_u_v_a_d_r_m_client.html">UVADRMClient</a>, which shall be used by the
+<a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> when reporting events.</p>
+<p>Generally all API is asynchronous. If method returns <code>UVA_OK</code> the confirmation
+message <a href="uva/class_u_v_a_d_r_m_event.html">UVADRMEvent</a> must be sent according to the method's
+description. In other cases <a href="uva/class_u_v_a_d_r_m_client.html">UVADRMClient</a> will treat the result
+as one of:</p>
+<ol>
+<li><code>UVA_NOT_SUPPORTED</code> - the feature is not implemented or type is not supported.</li>
+<li><code>UVA_ERROR</code>, <code>UVA_NOT_INITIALIZED</code> - means critical error.</li>
+</ol>
+<p>In both error cases <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> must not send any
+messages related to the call. <a href="uva/class_u_v_a_d_r_m_client.html">UVADRMClient</a> guarantees that
+there won't be another call in session context until previous one will be
+confirmed or method not returned <code>UVA_OK</code>.</p>
+<h2 id="drm-system-detection">DRM-system detection</h2>
+<p>Media-content container formats (for example MPEG, ASF) have specified
+boxes/headers/fields that are used to provide information about
+content encryption. That data can be used to determine which DRM
+system should be used to handle such content properly. Container
+formats are extensible, and it is likely that some systems will add
+system-specific data to the container-format specification by defining
+their own custom boxes/fields/headers. Such data may contain
+information identifying the content in a given DRM system or information
+needed for proper content decryption.</p>
+<p>While demultiplexing a container, the <a href="uva/class_u_v_a_media_backend.html">UVAMediaBackend</a>
+(media stack) may encount information indicating that the stream might be
+encrypted. In this case it should notify the <a href="uva/class_u_v_a_client.html">UVAClient</a> by sending
+<a href="uva/group__vewduva__api.html#gga28de2a03fbac2f6b516b9d4a59df51e8aa0ae04b60339a62020913ce5a52cfbaf">UVAEvent::NeedKeySystem</a> event. The information will
+be passad to application which should handle the DRM initialization data
+and request media key system access. Successfully handled data will cause
+calling <a href="uva/group__vewduva__api.html#ga939357c21d0c6d847abe911ad714d463"><code>UVAMediaBackend::setKeySystem()</code></a>
+on the <a href="uva/class_u_v_a_media_backend.html">UVAMediaBackend</a>.</p>
+<p>![Encrypted content detection for progressive streaming]
+(progressive_encrypted_content_detection.svg)</p>
+<p>In the case of MSE streaming, the <a href="uva/class_u_v_a_client.html">UVAClient</a> 's internal demuxer
+will detect the DRM system and perform the licence-acquisition sequence
+according to the EME specification. The <a href="uva/class_u_v_a_client.html">UVAClient</a>  will call
+<a href="uva/group__vewduva__api.html#ga939357c21d0c6d847abe911ad714d463">UVAMediaBackend::setKeySystem</a> so that the backend can get hold
+of the <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> corresponding to the key system.</p>
+<p>![Encrypted content detection for MSE streaming]
+(mse_encrypted_content_detection.svg)</p>
+<p><em>Note:</em> The <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> may
+be created before the <a href="uva/class_u_v_a_media_backend.html">UVAMediaBackend</a> is
+created if JavaScript interacts with a DRM system prior to when the
+media stack is needed to handle specific content on web page.</p>
+<p><em>Note:</em> MSM stands for Media Streaming Module.</p>
+<h2 id="drm-support-changes">DRM support changes</h2>
+<p>When plugging in or out conditional-access module (CAM)
+<a href="uva/class_system_status_d_r_m_event.html">SystemStatusDRMEvent</a> event with the associated
+<code>DRMSystemId</code> should be raised. This event should be reported for each
+supported DRM-protected content (<code>DRMSystemID</code>). Followingly, the
+<code>onDRMSystemStatusChange()</code> event is raised in JavaScript.</p>
+<p>Furthermore, DRM integration can query global DRM client with
+<a href="uva/group__vewduva__api.html#gaa018da9e0852d599e73a9be52467d41c">UVADRMBackend::getGlobalDrmClient</a> to signal updates in DRM systems,
+such as adding and removing support for DRM systems, while there are no active
+instances of DRM backends at the time.</p>
+<h2 id="streams-decryption">Streams decryption</h2>
+<p>The <a href="uva/class_u_v_a_media_backend.html">UVAMediaBackend</a> may be set up to use a specific
+DRM-system decryption functionality with the
+<a href="uva/group__vewduva__api.html#ga939357c21d0c6d847abe911ad714d463">UVAMediaBackend::setKeySystem</a> function, if it was initialized
+with "automatic_key_system_selection" set to <code>false</code>. If this is the case,
+then it is prohibited to decrypt the stream with another system than the one
+selected by the call.</p>
+<p>![Decryptor creation] (decrypter_creation.svg)</p>
+<p>After successfully retrieving the necessary <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a>,
+the demultiplexer may create the
+<a href="uva/class_u_v_a_d_r_m_backend_1_1_u_v_a_d_r_m_decrypter.html">UVADRMBackend::UVADRMDecrypter</a> that will
+provide decryption functionality. If necessary, the decrypter should be
+initialized internally by <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a>
+with the DRM-system-specific data retrieved from the media container
+(data may identify the content being processed, encryption
+algorithm, etc). During that initialization, the decrypter (in cooperation with
+the <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a>) should prepare itself for content
+decryption. Such action may require checking privileges stored in a license in
+the DRM system, as well as retrieving decryption keys needed for this content.</p>
+<p>The decrypter should then be used in the demultiplexing process to
+decrypt the encrypted parts of the content. Usually the container format
+will consist of payloads of encrypted data (frame, stream in frame),
+encapsulated in boxes/headers. The demultiplexer should parse the
+boxes/headers to retrieve any relevant DRM-system-dependent data
+related to this payload, pass it to the decrypter, and do payload
+decryption by calling
+<a href="uva/group__vewduva__api.html#ga3b513f7cfd90df98403cdd4fafe1c791">UVADRMBackend::UVADRMDecrypter::decrypt</a>.</p>
+<p>It is assumed decryption can pause playback if the relevant key is not
+retrieved yet. <a href="uva/class_u_v_a_media_backend.html">UVAMediaBackend</a> should wait until the
+key/license is delivered and successfully installed in the
+<a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> and the decrypter can obtain necessary
+keys/licence.</p>
+<p><em>Note</em> Blocking implementation of
+<a href="uva/group__vewduva__api.html#ga3b513f7cfd90df98403cdd4fafe1c791">UVADRMBackend::UVADRMDecrypter::decrypt</a>
+is NOT recommended.</p>
+<h2 id="mse-streams-decryption">MSE streams decryption</h2>
+<p>The encryption metadata extracted by
+the <a href="uva/class_u_v_a_client.html">UVAClient</a> is provided to the
+<a href="uva/class_u_v_a_media_backend.html">UVAMediaBackend</a> together with the media
+data in the <a href="uva/class_u_v_a_decoder_buffer.html">UVADecoderBuffer</a>
+objects. The <a href="uva/group__vewduva__api.html#ga2f14f36dd5d63011016b1ac9dbfa53d5">UVADecoderBuffer::GetKID</a>
+method will return a non-null ID if the chunk is encrypted.  When an
+encrypted chunk is encountered by
+the <a href="uva/class_u_v_a_media_backend.html">UVAMediaBackend</a>, it needs to extract the
+information about which parts of the chunk are in clear and
+which are encrypted. This can be done by looping through the list of
+<a href="uva/struct_u_v_a_decoder_buffer_1_1_sub_sample_encryption_info.html">UVADecoderBuffer::SubSampleEncryptionInfo</a>
+structs accessed by
+<a href="uva/group__vewduva__api.html#gad8a92061118296782f2a501b463ef5f2">UVADecoderBuffer::GetSubSampleDecryptionData</a>.
+The encrypted data shall be decrypted calling the
+<a href="uva/group__vewduva__api.html#ga3b513f7cfd90df98403cdd4fafe1c791">UVADRMBackend::UVADRMDecrypter::decrypt</a>
+for each sub-sample, providing the initialization vector from the
+<a href="uva/class_u_v_a_decoder_buffer.html">UVADecoderBuffer</a>.</p>
+<p>There are a few optimization hints regarding this algorithm:</p>
+<ul>
+<li>The backend does not have to release the decrypter after the
+  algorithm ends. The need for releasing the decrypter arises when
+  the init data changes, but otherwise the only thing that the
+  backend has to do is to release the decrypter when the media
+  backend is destroyed.</li>
+<li>If more than one stream is encrypted (if there are, for example,
+  two sources, one for audio and one for video data), each of
+  these streams will have different init data. There is no need to
+  re-create the decrypter when switching from decoding one stream
+  to decoding the other stream. The backend can request two
+  decrypters from the same DRM backend and use them
+  simultanously. This depends a lot on the implementation of the
+  DRM backend and the DRM decrypter, but the backends implemented
+  by Vewd allow this, and it is encouraged to implement DRM
+  integrations in this way.</li>
+<li>There is no need to allocate a buffer for the decrypted
+  data. The DRM decrypter API allows in-place decryption, meaning
+  that the implementation may perform decryption to the same
+  buffer used to pass the encrypted data.  However, whether this is
+  desired or not depends a lot on the DRM backend's implementation
+  and requirements. This can be valuable to do for performance
+  reasons. If in-place decryption is desired, the pointer to the
+  media data can be obtained using the
+  <a href="uva/group__vewduva__api.html#gaccf87fb4be3f9fd62bc619dafca3e1a3">UVADecoderBuffer::GetWritableData</a>.
+  After the buffer is decrypted, the
+  <a href="uva/group__vewduva__api.html#ga65cfd00bb1b35fdc4f1dca4f33d4f8ef">UVADecoderBuffer::SetUnencrypted</a> method
+  must be called on it. It is of course important to take security
+  aspects into consideration before deciding to do so, as this
+  will place the unencrypted data in memory allocated and owned by
+  Vewd.</li>
+<li>The DRM decrypters should be reference-counted, so
+  destruction of the decrypter is only possible when all
+  references to it are dropped, using the
+  <a href="uva/group__vewduva__api.html#ga96c8d2ba701e0b08a3ce88e27bcfe89e">UVADRMBackend::releaseDecrypter</a> method.</li>
+</ul>
+<p><img alt="Decryption for MSE streaming" src="mse_decryption.svg" /></p>
+<p><em>Note:</em> MSM stands for Media Streaming Module.</p>
+<ul>
+<li>When <a href="uva/group__vewduva__api.html#ga3b4f848baa71c52fa45c90ecca4a9e6c">UVADRMBackend::getDecrypter</a>
+  is called, the DRM backend shall construct the decrypter for the given init
+  data and return it to the caller.</li>
+<li>The DRM decrypter shall be stored in the DRM backend's
+    internal container, so it can be quickly found when there is a
+    need of notifying decrypters about new keys, or other things.</li>
+<li>If a DRM decryptor created with the same init data already
+    exists, the existing instance is passed, instead of creating a
+    new one. As long as thread-safety when decrypting in the media
+    backend can be achieved, the same instance of the decrypter
+    may be returned from subsequent calls to <code>getDecrypter()</code> with
+    the same init data.</li>
+<li>There may be a possibility that <code>getDecrypter()</code> is called
+    twice with the same init data. It may happen, for example, if
+    the webpage contains a faulty stream with the same init data
+    for its two substreams. The DRM decrypter should be
+    reference-counted so that it does not cause memory corruption when
+    it is released twice.</li>
+<li>Prior to returning the DRM decrypter, the DRM backend must
+    initialize it with the given init data.</li>
+<li>When
+  <a href="uva/group__vewduva__api.html#ga3b513f7cfd90df98403cdd4fafe1c791">UVADRMBackend::UVADRMDecrypter::decrypt</a>
+  is called, the decrypter shall perform the following tasks:</li>
+<li>If the key is not known, return <code>UVA_ERROR</code>.</li>
+<li>If the init vector is provided, convert it into a DRM
+     system-specific vector and let it be the <strong>used IV</strong>. The
+     <strong>used IV</strong> must be persistent (although mutable) during
+     the whole life of the DRM decrypter.</li>
+<li>If the init vector is not provided, let the <strong>stored IV</strong>
+     be <strong>used IV</strong>.</li>
+<li>Decrypt the data in a platform-specific and DRM
+     system-specific way. This operation will modify the <strong>used IV</strong>.</li>
+<li>Store the <strong>used IV</strong> as the <strong>stored IV</strong>.</li>
+<li>Return the <code>UVADRMBackend::UVADRMDecrypter::OK</code> status.</li>
+</ul>
+<p>Processing subsamples:</p>
+<ul>
+<li>Let the buffer <strong>pointer</strong> be at the start of the media
+  data carried by the <a href="uva/class_u_v_a_decoder_buffer.html">UVADecoderBuffer</a>.
+  For all members of the subsample encryption info list
+  <a href="uva/group__vewduva__api.html#gad8a92061118296782f2a501b463ef5f2">UVADecoderBuffer::GetSubSampleDecryptionData</a>,
+  do:</li>
+<li>Move the <strong>pointer</strong> by
+   <a href="uva/group__vewduva__api.html#gab0e3bc650e591ad4e0a2e3d461a3e6ef">UVADecoderBuffer::SubSampleEncryptionInfo::unencrypted_data_count</a>
+   of the buffer's data - this data is not encrypted and shall therefore not be
+   decrypted.</li>
+<li>Decrypt the data starting at <strong>pointer</strong> and ending at
+    <a href="uva/group__vewduva__api.html#ga7ebf47f75ad82eda9f168425eaeffa8d">UVADecoderBuffer::SubSampleEncryptionInfo::encrypted_data_count</a><ul>
+<li>if it is the first member of the SubSampleEncryptionInfo
+  list, pass the init vector to the
+  <a href="uva/group__vewduva__api.html#ga3b513f7cfd90df98403cdd4fafe1c791">UVADRMBackend::UVADRMDecrypter::decrypt</a>
+  method.</li>
+<li>if it is not the first member, it means that the data
+  has no new init vector. The old one shall not be used,
+  because it is valid only for the first chunk of
+  data. The decrypter will keep track of what was the last set
+  init vector, and how much data was decrypted with this
+  vector, and it is a decrypter who must handle
+  subsequent data correctly if a new init vector is not
+  set. The media backend shall pass <code>nullptr</code> init vector and
+  size of the init vector being 0 to the \ref
+  <a href="uva/group__vewduva__api.html#ga3b513f7cfd90df98403cdd4fafe1c791">UVADRMBackend::UVADRMDecrypter::decrypt</a>
+  method.</li>
+<li>if the decryption failed because of the key being
+  unknown, the <code>UVAMediaBackend</code> shall handle it internally by
+  requesting a key (see <a href="uva/group__vewduva__api.html#gga28de2a03fbac2f6b516b9d4a59df51e8aa0ae04b60339a62020913ce5a52cfbaf">UVAEvent::NeedKeySystem</a>).
+  The media backend shall go into paused state and continue
+  the rest of steps asynchronously when the key is added.</li>
+</ul>
+</li>
+<li>Move the <strong>pointer</strong> by <a href="uva/group__vewduva__api.html#ga7ebf47f75ad82eda9f168425eaeffa8d">UVADecoderBuffer::SubSampleEncryptionInfo::encrypted_data_count</a>.</li>
+</ul>
+<p><strong>Warning:</strong> if <a href="uva/group__vewduva__api.html#gad8a92061118296782f2a501b463ef5f2">UVADecoderBuffer::GetSubSampleDecryptionData</a>
+was called all sub samples must be released by the <a href="uva/class_u_v_a_media_backend.html">UVAMediaBackend</a>.</p>
+<h2 id="the-license-acquisition-process">The license acquisition process</h2>
+<p>If the application knows that the DRM system needs a server certificate, the
+<a href="uva/group__vewduva__api.html#ga8dc603bd40e80368b3c80c79c00dd521">UVADRMBackend::setServerCertificate</a> will
+be called first.</p>
+<p><img alt="EME setting server certificate" src="eme_set_server_certificate.svg" /></p>
+<p>The application, after <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> has been successfully
+created, starts new session by calling
+<a href="uva/group__vewduva__api.html#ga9d2a39682655e71646ab485eeb772eae">UVADRMBackend::openSession</a>.
+This call returns a new unique session name by sending event the
+<a href="uva/class_session_opened_d_r_m_event.html">SessionOpenedDRMEvent</a>. The session name is used in
+JavaScript to identify a session or load a previously created session.</p>
+<p>Next step is to generate the licence request by calling
+<a href="uva/group__vewduva__api.html#ga3e0b6ed7a529c68d0731a939f035b010">UVADRMBackend::generateRequest</a>. The result of
+the call should be
+<a href="uva/class_session_message_d_r_m_event.html"><code>SessionMessageDRMEvent(LICENSE_REQUEST)</code></a> with the
+request.
+At this step the <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> may want to update key's
+statuses by sending <a href="uva/class_key_statuses_changed_d_r_m_event.html">KeyStatusesChangedDRMEvent</a>
+event or session expiration date by sending
+<a href="uva/class_session_expiration_update_d_r_m_event.html">SessionExpirationUpdateDRMEvent</a> event.</p>
+<p>After licence has been successfully acquired from server the
+<a href="uva/group__vewduva__api.html#ga49e14c947cd33a3df58f0b406cad5396">UVADRMBackend::updateSession</a> will ba called on
+the <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a>. The result of this call must be
+<a href="uva/class_u_v_a_d_r_m_event.html"><code>UVADRMEvent(SESSION_UPDATED)</code></a> or
+<a href="uva/class_error_d_r_m_event.html">ErrorDRMEvent</a>. If the session has been succefully updated
+the <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> may want to update key's statuses or
+make an individualization request by sending
+<a href="uva/class_session_message_d_r_m_event.html"><code>SessionMessageDRMEvent(INDIVIDUALIZATION_REQUEST)</code></a>
+and wait for <a href="uva/group__vewduva__api.html#ga49e14c947cd33a3df58f0b406cad5396">UVADRMBackend::updateSession</a>.</p>
+<p>The DRM backend should inform all existing DRM decrypters about
+the keys that are usable. The interface for doing this is not
+specified; the backend may do it in any way, or even not do it
+at all (provided that the DRM system itself will allow
+decryption of the content after the key is usable). The point is
+that after adding the key, all existing decrypters and all
+future decrypters must be able to decrypt the content for
+which that key serves, until the key is revoked.</p>
+<p><img alt="EME key acquisition" src="eme_key_acquisition.svg" /></p>
+<p>Every session can be closed by <a href="uva/class_u_v_a_d_r_m_client.html">UVADRMClient</a> or by
+<a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a>.
+Session is closed when <a href="uva/class_u_v_a_d_r_m_client.html">UVADRMClient</a> will receive
+<a href="uva/class_u_v_a_d_r_m_event.html"><code>UVADRMEvent(SESSION_CLOSED)</code></a>.</p>
+<p><img alt="EME closing session" src="eme_close_session.svg" /></p>
+<h2 id="persistent-sessions">Persistent sessions</h2>
+<p>The <a href="uva/class_u_v_a_d_r_m_client.html">UVADRMClient</a> may want to load a previously saved session.
+A persistent session is created when
+<a href="uva/group__vewduva__api.html#ga9d2a39682655e71646ab485eeb772eae">UVADRMBackend::openSession</a>
+is called with <code>PERSISTENT_LICENSE</code> as parameter. This kind of session can be
+loaded after it has been closed by
+<a href="uva/group__vewduva__api.html#ga8006974e3f05d834231597653f032cd7">UVADRMBackend::loadPersistentSession</a>.
+Removing a persistent session is more complicated because it requires
+sending a <code>LICENSE_RELEASE</code> message to license server. The session is fully
+removed when the server confirms the process.  After that,
+<a href="uva/group__vewduva__api.html#ga49e14c947cd33a3df58f0b406cad5396">UVADRMBackend::updateSession</a> is called on
+the backend and the session is removed.</p>
+<p><img alt="EME load/remove persistent sessoin" src="eme_load_remove_session.svg" /></p>
+<h2 id="keylicense-acquisition-process-as-defined-by-oipf-spec">Key/license acquisition process as defined by OIPF spec</h2>
+<p>In the OIPF case, the <code>VideoOnDemand</code> object (media stack)
+and the <code>DRMAgent</code> (DRM system communication)
+objects are separated; therefore, there will be separate instances
+of <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> classes that will handle
+DRM-system interaction with those objects, unlike in the EME spec.</p>
+<p>When a <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> sends the
+<a href="uva/group__vewduva__api.html#gga28de2a03fbac2f6b516b9d4a59df51e8aa0ae04b60339a62020913ce5a52cfbaf">UVAEvent::NeedKeySystem</a> event to the
+<a href="uva/class_u_v_a_d_r_m_client.html">UVADRMClient</a>, a <code>DRMRightsError</code>
+event will be raised in the <code>VideoOnDemand</code> object.</p>
+<p>Calling 'sendDRMMessage' on a <code>DRMAgent</code> object will result in a call to
+the <a href="uva/group__vewduva__api.html#ga91e722c1fac0f71efe27b34db3db49a6">UVADRMBackend::sendDRMMessage</a>
+function. It should parse the message sent to it and process it in
+the DRM system, accordingly. The result should be reported to the client by
+sending the <a href="uva/class_result_message_d_r_m_event.html">ResultMessageDRMEvent</a> event to
+the <a href="uva/class_u_v_a_d_r_m_client.html">UVADRMClient</a>, passing the DRM system a
+specific response message together with resulting code inside. The
+response will be received as a JavaScript event sent to the listener
+registered in the <code>DRMAgent</code> object. The
+OIPF <code>DRMAgent</code> can also query the
+underlying backend, whether it permits playing or recording the content
+(based on license validity);
+the <a href="uva/group__vewduva__api.html#ga24810814c84b20144fd3df40b98a833a">UVADRMBackend::canPlayContent</a>
+and <a href="uva/group__vewduva__api.html#ga7286131feef1f4e676bde6592ba0a9a0">UVADRMBackend::canRecordContent</a> methods
+of the <a href="uva/class_u_v_a_d_r_m_backend.html">UVADRMBackend</a> interface are used for that purpose.</p>
+<p>From the DRM-system-integration side, it is also possible to
+raise a custom message, which is eventually delivered to the web
+application as a JavaScript event. The UVA
+<a href="uva/class_system_message_d_r_m_event.html">SystemMessageDRMEvent</a> is used for that purpose.</p>
+<p>The web application is responsible for keeping connection and
+interaction between the <code>VideoOnDemand</code> and <code>DRMAgent</code> objects, if necessary.</p>
+<p><strong>Note: <a href="uva/class_key_statuses_changed_d_r_m_event.html">KeyStatusesChangedDRMEvent</a> must be sent
+before <a href="uva/class_result_message_d_r_m_event.html">ResultMessageDRMEvent</a>
+if any of key status has changed during processing DRM message.</strong></p>
+<p><img alt="OIPF sendDrmMessage" src="oipf_send_drm_message.svg" /></p>
+<h2 id="playready-and-widevine-drm-integration">Playready and Widevine DRM integration.</h2>
+<h3 id="the-playready-certificate-files">The Playready certificate files</h3>
+<p>If you have requested and gotten a package containing the Playready
+DRM backend, it should work out of the box using the "run_browser.sh" script.
+If the backend is not able to initialize, it could be because it is
+unable to find the Playready certificate files.  The Playready library
+will look for the certificates in a ".playready/" folder located in the
+current working directory.  The package includes a symbolic link to
+the certificates, but if the platform does not support symbolic links,
+or if you are running without the "run_browser.sh" script, you might want to
+manually create the .playready/ directory and have it contain the
+certificate files from "3rdpartylibs/playready/certs/"</p>
+<h3 id="the-widevine-certificate-files">The Widevine certificate files</h3>
+<p>If you have requested and gotten a package containing the Widevine
+DRM backend, it should work out of the box using the "run_browser.sh" script.
+If the backend is not able to initialize, it could be because it is
+unable to find the device certificate file. The Widevine library will look for
+it in either a hardcoded path (in which case that path should be included in the
+readme.txt), or the directory specified by the <code>WIDEVINE_CERT_DIR</code> environment
+variable, which
+by default is set to "$PWD/3rdpartylibs/widevine/test_certs/" by the
+browser_env.sh script. If there is no such variable in the environment, the
+library will look in "$BROWSER_HOME/.widevine/" unless <code>BROWSER_HOME</code> is
+undefined, in which case "~/.widevine/" is used. If the path is hardcoded, it's
+not possible to customize it using <code>WIDEVINE_CERT_DIR</code>, and the other fallbacks
+are also inactive, meaning that the hardcoded path is the only one the library
+will read from.</p>
+<p>Note that the library only checks for the existence of the mentioned environment
+variables and <em>not</em> the validity of paths they point to or whether the directory
+actually contains Widevine certificates.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><strong>EME</strong> - <a href="https://www.w3.org/TR/encrypted-media/">Encrypted Media Extensions specification</a></li>
+<li><strong>OIPF</strong> - OPEN IPTV Forum Release 1 Version 1.1 (2009-10-08) specification</li>
+</ul>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

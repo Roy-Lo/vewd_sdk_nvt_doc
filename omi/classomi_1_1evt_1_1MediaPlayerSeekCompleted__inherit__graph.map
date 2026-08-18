@@ -1,0 +1,5 @@
+<map id="omi::evt::MediaPlayerSeekCompleted" name="omi::evt::MediaPlayerSeekCompleted">
+<area shape="rect" id="node1" title="Notifies that a requested seek has completed. This event signals that a seek requested by the msg::Me..." alt="" coords="5,155,203,196"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="58,80,150,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="49,5,159,32"/>
+</map>

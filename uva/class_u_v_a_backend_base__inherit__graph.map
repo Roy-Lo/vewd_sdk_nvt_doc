@@ -1,0 +1,8 @@
+<map id="UVABackendBase" name="UVABackendBase">
+<area shape="rect" id="node1" title=" " alt="" coords="304,321,557,589"/>
+<area shape="rect" id="node3" href="$class_u_v_a_audio_input_backend.html" title=" " alt="" coords="5,637,216,861"/>
+<area shape="rect" id="node4" href="$class_u_v_a_dvb_backend.html" title=" " alt="" coords="239,645,406,854"/>
+<area shape="rect" id="node5" href="$class_u_v_a_text_to_speech_backend.html" title="Implementation interface for a text&#45;to&#45;speech backend." alt="" coords="431,659,647,839"/>
+<area shape="rect" id="node6" href="$class_u_v_a_video_broadcast_backend.html" title=" " alt="" coords="671,637,913,861"/>
+<area shape="rect" id="node2" href="$class_u_v_a_backend.html" title=" " alt="" coords="304,5,557,273"/>
+</map>

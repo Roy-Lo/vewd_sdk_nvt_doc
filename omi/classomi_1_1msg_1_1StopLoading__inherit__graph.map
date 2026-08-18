@@ -1,0 +1,5 @@
+<map id="omi::msg::StopLoading" name="omi::msg::StopLoading">
+<area shape="rect" id="node1" title="Stop loading the current web content in the given window." alt="" coords="5,155,176,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="34,80,147,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="6,5,175,32"/>
+</map>

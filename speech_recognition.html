@@ -1,0 +1,113 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Speech Recognition (Speech-to-Text)</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Speech Recognition (Speech-to-Text)</h1>
+<h2 id="overview">Overview</h2>
+<p>Vewd supports speech-to-text through the use of the
+<a href="https://w3c.github.io/speech-api/">Speech Recognition Web Speech API</a> and the speech is
+processed by the <a href="https://cloud.google.com/speech-to-text/">Google Cloud Speech-to-Text</a> service.
+The JavaScript API can be found at <a href="https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition">https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition</a>.</p>
+<h2 id="getting-started">Getting started</h2>
+<p>There are a few steps that need to be followed to setup speech-to-text in Vewd:</p>
+<h3 id="api-key">API key</h3>
+<p>The speech processing engine requires an API key to be used, which
+you need to get from <a href="https://cloud.google.com/speech-to-text/">https://cloud.google.com/speech-to-text/</a>.
+The API key can be abused in the wrong hands, and to try to prevent that, Vewd will
+encrypt the API key in the browser. The API key should be added to the browser
+using the OMI preference <a href="preferences.html#speech_recognition.api_key">speech_recognition.api_key</a>
+and it has to be added using the <a href="omi/classomi_1_1msg_1_1SetPref.html">SetPref</a> API.</p>
+<p><em>Note: Vewd doesn't guarantee that your API key won't be abused. Vewd provides
+the best available option to secure your API key against abuse, however if you
+wish to secure the key further, then you should use multiple keys for different
+users and restrict the usage of the keys in Google Cloud settings.</em></p>
+<h3 id="audio-input-setup">Audio input setup</h3>
+<p>Audio input is implemented as an <a href="uva.html">UVA</a> module and by default alsa is used.
+If you need to use audio input without alsa then you need to implement your own
+audio input <a href="uva.html">UVA</a>, see <a href="../src/uva/include/uva_audioinputbackend.h">uva_audioinputbackend.h</a>
+for the interface that needs to be implemented and <a href="uva.html">uva.html</a> for the full <a href="uva.html">UVA</a> documentation.
+After audio is captured, it should be sent to the <code>UVA</code> client as a <code>NewAudiodataEvent</code> event
+and on error <code>AudioInputErrorEvent</code> should be sent instead (see <a href="../src/uva/include/uva_event.h">uva_event.h</a>).</p>
+<h3 id="audio-input-website-permission">Audio input website permission</h3>
+<p>Vewd blocks the use of microphone on all websites by default and you need to whitelist
+the websites you trust by using the OMI preference <a href="preferences.html#microphone.whitelist">microphone.whitelist</a>.</p>
+<p><em>Note: It is recommended to only whitelist websites that show some indication
+when the microphone is being used. Users want to know when audio is being recorded.</em></p>
+<h3 id="verify-setup">Verify setup</h3>
+<p>To verify you have the correct setup, you can run the <a href="#SpeechRecognitionExample">code example provided</a>.
+As mention in the <a href="preferences.html#microphone.whitelist">microphone.whitelist</a> documentation,
+you need to run speech recognition on a trusted (HTTPS) domain.
+You can alternatively try Google's demo for chrome: <a href="https://www.google.com/intl/en/chrome/demos/speech.html">https://www.google.com/intl/en/chrome/demos/speech.html</a>.</p>
+<h2 id="limitations">Limitations</h2>
+<p>The Speech Recognition API standard defines multiple <a href="https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition#Properties">properties</a> to change
+how speech is processed, however not all of the properties are supported by Vewd.
+The following properties are not supported:</p>
+<ul>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/grammars">grammars</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/continuous">continuous</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/interimResults">interimResults</a></li>
+</ul>
+<h2 id="speech-recognition-example-code"><a name="SpeechRecognitionExample"></a>Speech Recognition example code</h2>
+<p>Here is a full code example of speech recognition:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code><span style="color: #888888">&lt;</span><span style="color: #2838b0">html</span><span style="color: #888888">&gt;</span>
+<span style="color: #888888">&lt;</span><span style="color: #2838b0">body</span><span style="color: #888888">&gt;</span>
+<span style="color: #888888">&lt;</span><span style="color: #2838b0">script</span><span style="color: #888888">&gt;</span>
+<span style="color: #2838b0">try</span> <span style="color: #888888">{</span>
+    <span style="color: #2838b0; font-style: italic">var</span> SpeechRecognition <span style="color: #666666">=</span> <span style="color: #388038">window</span><span style="color: #888888">.</span>SpeechRecognition <span style="color: #666666">||</span> <span style="color: #388038">window</span><span style="color: #888888">.</span>webkitSpeechRecognition<span style="color: #888888">;</span>
+    <span style="color: #2838b0; font-style: italic">var</span> recognition <span style="color: #666666">=</span> <span style="color: #2838b0">new</span> SpeechRecognition<span style="color: #888888">();</span>
+    recognition<span style="color: #888888">.</span>onstart <span style="color: #666666">=</span> <span style="color: #2838b0; font-style: italic">function</span><span style="color: #888888">()</span> <span style="color: #888888">{</span>
+        console<span style="color: #888888">.</span>log<span style="color: #888888">(</span><span style="color: #b83838">&quot;start recognition!&quot;</span><span style="color: #888888">);</span>
+    <span style="color: #888888">}</span>
+
+    recognition<span style="color: #888888">.</span>onspeechend <span style="color: #666666">=</span> <span style="color: #2838b0; font-style: italic">function</span><span style="color: #888888">()</span> <span style="color: #888888">{</span>
+        console<span style="color: #888888">.</span>log<span style="color: #888888">(</span><span style="color: #b83838">&quot;speech end!&quot;</span><span style="color: #888888">);</span>
+    <span style="color: #888888">}</span>
+
+    recognition<span style="color: #888888">.</span>onerror <span style="color: #666666">=</span> <span style="color: #2838b0; font-style: italic">function</span><span style="color: #888888">(</span>event<span style="color: #888888">)</span> <span style="color: #888888">{</span>
+        console<span style="color: #888888">.</span>log<span style="color: #888888">(</span><span style="color: #b83838">&quot;Speech error! &quot;</span> <span style="color: #666666">+</span> event<span style="color: #888888">.</span>error<span style="color: #888888">);</span>
+        <span style="color: #2838b0">if</span><span style="color: #888888">(</span>event<span style="color: #888888">.</span>error <span style="color: #666666">==</span> <span style="color: #b83838">&#39;no-speech&#39;</span><span style="color: #888888">)</span> <span style="color: #888888">{</span>
+            console<span style="color: #888888">.</span>log<span style="color: #888888">(</span><span style="color: #b83838">&quot;No speech detected&quot;</span><span style="color: #888888">)</span>
+        <span style="color: #888888">}</span>
+    <span style="color: #888888">}</span>
+
+    recognition<span style="color: #888888">.</span>onresult <span style="color: #666666">=</span> <span style="color: #2838b0; font-style: italic">function</span><span style="color: #888888">(</span>event<span style="color: #888888">)</span> <span style="color: #888888">{</span>
+        console<span style="color: #888888">.</span>log<span style="color: #888888">(</span><span style="color: #b83838">&quot;onresult:&quot;</span><span style="color: #888888">);</span>
+        <span style="color: #2838b0">for</span> <span style="color: #888888">(</span><span style="color: #2838b0; font-style: italic">let</span> i <span style="color: #666666">=</span> <span style="color: #444444">0</span><span style="color: #888888">;</span> i <span style="color: #666666">&lt;</span> event<span style="color: #888888">.</span>results<span style="color: #888888">.</span>length<span style="color: #888888">;</span> <span style="color: #666666">++</span>i<span style="color: #888888">)</span> <span style="color: #888888">{</span>
+            <span style="color: #2838b0; font-style: italic">let</span> results <span style="color: #666666">=</span> event<span style="color: #888888">.</span>results<span style="color: #888888">[</span>i<span style="color: #888888">];</span>
+            console<span style="color: #888888">.</span>log<span style="color: #888888">(</span><span style="color: #b83838">&quot;  alternatives:&quot;</span><span style="color: #888888">);</span>
+            <span style="color: #2838b0">for</span> <span style="color: #888888">(</span><span style="color: #2838b0; font-style: italic">let</span> j <span style="color: #666666">=</span> <span style="color: #444444">0</span><span style="color: #888888">;</span> j <span style="color: #666666">&lt;</span> results<span style="color: #888888">.</span>length<span style="color: #888888">;</span> <span style="color: #666666">++</span>j<span style="color: #888888">)</span> <span style="color: #888888">{</span>
+                <span style="color: #2838b0; font-style: italic">let</span> alternative <span style="color: #666666">=</span> results<span style="color: #888888">[</span>j<span style="color: #888888">];</span>
+                console<span style="color: #888888">.</span>log<span style="color: #888888">(</span><span style="color: #b83838">&quot;    transcript: &quot;</span> <span style="color: #666666">+</span> alternative<span style="color: #888888">.</span>transcript<span style="color: #888888">);</span>
+                console<span style="color: #888888">.</span>log<span style="color: #888888">(</span><span style="color: #b83838">&quot;    confidence: &quot;</span> <span style="color: #666666">+</span> alternative<span style="color: #888888">.</span>confidence<span style="color: #888888">);</span>
+            <span style="color: #888888">}</span>
+        <span style="color: #888888">}</span>
+    <span style="color: #888888">}</span>
+
+    recognition<span style="color: #888888">.</span>start<span style="color: #888888">();</span>
+    console<span style="color: #888888">.</span>log<span style="color: #888888">(</span><span style="color: #b83838">&quot;Recognition started!&quot;</span><span style="color: #888888">);</span>
+<span style="color: #888888">}</span>
+<span style="color: #2838b0">catch</span><span style="color: #888888">(</span>e<span style="color: #888888">)</span> <span style="color: #888888">{</span>
+    console<span style="color: #888888">.</span>error<span style="color: #888888">(</span>e<span style="color: #888888">);</span>
+<span style="color: #888888">}</span>
+<span style="color: #888888">&lt;/</span><span style="color: #2838b0">script</span><span style="color: #888888">&gt;</span>
+Open the console to see speech recognition output
+<span style="color: #888888">&lt;/</span><span style="color: #2838b0">body</span><span style="color: #888888">&gt;</span>
+<span style="color: #888888">&lt;/</span><span style="color: #2838b0">html</span><span style="color: #888888">&gt;</span>
+</code></pre></div>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

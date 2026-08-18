@@ -1,0 +1,5 @@
+<map id="omi::msg::MediaPlayerLoad" name="omi::msg::MediaPlayerLoad">
+<area shape="rect" id="node1" title="Loads media content in a media player window. This message requests given media player to start loadi..." alt="" coords="5,155,208,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="50,80,163,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="22,5,191,32"/>
+</map>

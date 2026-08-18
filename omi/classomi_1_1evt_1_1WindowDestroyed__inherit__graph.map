@@ -1,0 +1,5 @@
+<map id="omi::evt::WindowDestroyed" name="omi::evt::WindowDestroyed">
+<area shape="rect" id="node1" title="Notifies that window was destroyed. This event is sent when:" alt="" coords="5,155,208,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="61,80,153,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="51,5,162,32"/>
+</map>

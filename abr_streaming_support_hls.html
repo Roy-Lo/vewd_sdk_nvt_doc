@@ -1,0 +1,418 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Vewd's HLS client</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Vewd's HLS client</h1>
+<h1 id="features-supported-restrictions-and-special-requirements">Features supported, restrictions, and special requirements</h1>
+<h2 id="hls-protocol-version-1-pantos-00-through-pantos-02">HLS protocol version 1 (Pantos-00 through Pantos-02)</h2>
+<h3 id="main-features-offered-in-this-version-of-hls">Main features offered in this version of HLS:</h3>
+<ul>
+<li>VOD streaming</li>
+<li>Live streaming</li>
+<li>DRM</li>
+</ul>
+<h3 id="vewds-restrictions-and-special-requirements-for-this-version-of-hls">Vewd's restrictions and special requirements for this version of HLS:</h3>
+<ul>
+<li>Third-party DRM systems such as PlayReady, Widevine, etc. are not yet supported.</li>
+<li>Media segments cannot use the MPEG-2 Program Stream format. Note that as of HLS protocol version 2, the HLS specification no longer allows media segments to use the MPEG-2 Program Stream container format.</li>
+<li>Media segments <em>must</em> be independently decodable. In other words, the first video frame in every media segment <em>must</em> be a keyframe (known as an IDR frame in H.264).<ul>
+<li>Note that streams that ignore this restriction will play, but frames prior to the first keyframe in a segment are discarded (as allowed by Pantos-21). This means that the video playback will freeze momentarily while the decoder is waiting for the keyframe. Audio will play normally while the video is frozen. These freezes will happen when switching between different video qualities.</li>
+</ul>
+</li>
+<li>Media segments <em>must</em> be aligned across different quality levels (variant streams), and segments <em>must</em> have matching media sequence numbers in all quality levels.</li>
+<li>HLS itself has no codec restrictions, but Vewd's implementation does:<ul>
+<li>The video codec must be H.264 or HEVC.</li>
+<li>The audio codec must be one of the following: AAC-LC, HE-AAC, HE-AACv2, MP3, AC-3, E-AC-3.</li>
+</ul>
+</li>
+</ul>
+<h3 id="playlist-tags-used-in-this-version-of-hls">Playlist tags used in this version of HLS:</h3>
+<ul>
+<li>EXT-X-TARGETDURATION<ul>
+<li>Implemented according to specification. Used for determining the playlist reload interval and to prevent seeking too close to the live edge.</li>
+</ul>
+</li>
+<li>EXT-X-MEDIA-SEQUENCE<ul>
+<li>Vewd Core uses media sequence numbers for identifying matching content across multiple quality levels (variant streams).</li>
+</ul>
+</li>
+<li>EXT-X-KEY<ul>
+<li>Provides information necessary to decrypt media files that follow it. Note that the HLS specification does not specify how to integrate specific DRM toolkits such as ViewRight, PlayReady, Widevine, etc. Support for EXT-X-KEY simply means that Vewd Core has the infrastructure in place for supporting DRM toolkits via the EXT-X-KEY tag.</li>
+</ul>
+</li>
+<li>EXT-X-PROGRAM-DATE-TIME<ul>
+<li>Vewd Core ignores this tag, as it is just informative, not required for streaming.</li>
+</ul>
+</li>
+<li>EXT-X-ALLOW-CACHE<ul>
+<li>Vewd Core never caches media segments, so this tag is irrelevant and is ignored.</li>
+</ul>
+</li>
+<li>EXT-X-ENDLIST<ul>
+<li>Implemented according to the specification.</li>
+</ul>
+</li>
+<li>EXT-X-STREAM-INF<ul>
+<li>Implemented according to the specification.</li>
+<li><em>Note that the PROGRAM-ID attribute is ignored by Vewd Core, as it has been removed from later versions of HLS.</em></li>
+</ul>
+</li>
+<li>EXT-X-DISCONTINUITY<ul>
+<li>Implemented according to the specification.</li>
+</ul>
+</li>
+</ul>
+<h3 id="media-segment-formats-allowed-by-this-version-of-hls">Media segment formats allowed by this version of HLS:</h3>
+<ul>
+<li>MPEG-2 TS</li>
+<li>MPEG-2 Audio Elementary stream (AAC with ADTS headers)</li>
+<li>MPEG-2 PS<ul>
+<li><em>Not supported by Vewd Core, because it is no longer allowed as of HLS protocol version 2.</em></li>
+</ul>
+</li>
+</ul>
+<h2 id="hls-protocol-version-2-pantos-03-and-pantos-04">HLS protocol version 2 (Pantos-03 and Pantos-04)</h2>
+<h3 id="main-new-features-offered-in-this-version-of-hls">Main new features offered in this version of HLS:</h3>
+<p>No new features.</p>
+<h3 id="vewds-restrictions-and-special-requirements-for-this-version-of-hls_1">Vewd's restrictions and special requirements for this version of HLS:</h3>
+<p>No new restrictions (all restrictions and special requirements listed in previous protocol versions still apply).</p>
+<h3 id="new-playlist-tags-introduced-in-this-version-of-hls">New playlist tags introduced in this version of HLS:</h3>
+<ul>
+<li>EXT-X-VERSION<ul>
+<li>Implemented according to specification (indicates the compatibility version of an HLS playlist file).</li>
+</ul>
+</li>
+</ul>
+<h3 id="extensions-to-existing-playlist-tags">Extensions to existing playlist tags:</h3>
+<ul>
+<li>EXT-X-KEY now has an IV attribute.<ul>
+<li>Implemented according to specification.</li>
+</ul>
+</li>
+<li>EXT-X-STREAM-INF now has a RESOLUTION attribute.<ul>
+<li>Implemented according to specification.</li>
+</ul>
+</li>
+</ul>
+<h2 id="hls-protocol-version-3-pantos-05-and-pantos-06">HLS protocol version 3 (Pantos-05 and Pantos-06)</h2>
+<h3 id="main-new-features-offered-in-this-version-of-hls_1">Main new features offered in this version of HLS:</h3>
+<p>No new features.</p>
+<h3 id="vewds-restrictions-and-special-requirements-for-this-version-of-hls_2">Vewd's restrictions and special requirements for this version of HLS:</h3>
+<p>No new restrictions (all restrictions and special requirements listed in previous protocol versions still apply).</p>
+<h3 id="new-playlist-tags-introduced-in-this-version-of-hls_1">New playlist tags introduced in this version of HLS:</h3>
+<p>No new tags.</p>
+<h3 id="extensions-to-existing-playlist-tags_1">Extensions to existing playlist tags:</h3>
+<ul>
+<li>EXTINF supports floating point durations.<ul>
+<li>Supported by Vewd Core.</li>
+</ul>
+</li>
+</ul>
+<h2 id="hls-protocol-version-4-pantos-07-and-pantos-08">HLS protocol version 4 (Pantos-07 and Pantos-08)</h2>
+<h3 id="main-new-features-offered-in-this-version-of-hls_2">Main new features offered in this version of HLS:</h3>
+<ul>
+<li>Byte-range indexing (segments can be concatenated on the web server).<ul>
+<li>Supported by Vewd Core.</li>
+</ul>
+</li>
+<li>Alternate audio and video tracks (typically used for multiple audio languages).<ul>
+<li>Alternate audio tracks are supported by Vewd Core (alternate video is ignored).</li>
+</ul>
+</li>
+<li>I-frame-only tracks (typically used for fast forward/rewind functionality, aka trick play).<ul>
+<li>Not supported by Vewd Core.</li>
+</ul>
+</li>
+</ul>
+<h3 id="vewds-restrictions-and-special-requirements-for-this-version-of-hls_3">Vewd's restrictions and special requirements for this version of HLS:</h3>
+<ul>
+<li>Vewd Core ignores I-frame-only tracks. Streams that make use of this feature will play, but no trick play functionality will be available.</li>
+<li>Alternate video tracks are ignored.</li>
+<li>All restrictions and special requirements listed in previous protocol versions still apply.</li>
+</ul>
+<h3 id="new-playlist-tags-introduced-in-this-version-of-hls_2">New playlist tags introduced in this version of HLS:</h3>
+<ul>
+<li>EXT-X-BYTERANGE<ul>
+<li>Implemented according to specification.</li>
+</ul>
+</li>
+<li>EXT-X-PLAYLIST-TYPE<ul>
+<li>Ignored (EXT-X-ENDLIST provides all necessary information about the live/VOD status of the stream).</li>
+</ul>
+</li>
+<li>EXT-X-MEDIA<ul>
+<li>Implemented according to specification.</li>
+</ul>
+</li>
+<li>EXT-X-I-FRAMES-ONLY<ul>
+<li>Ignored.</li>
+</ul>
+</li>
+<li>EXT-X-I-FRAME-STREAM-INF<ul>
+<li>Ignored.</li>
+</ul>
+</li>
+</ul>
+<h3 id="extensions-to-existing-playlist-tags_2">Extensions to existing playlist tags:</h3>
+<ul>
+<li>EXT-X-STREAM-INF now has two new attributes: AUDIO and VIDEO (used in combination with EXT-X-MEDIA for alternative audio/video support).<ul>
+<li>The AUDIO attribute is implemented according to specification, the VIDEO attribute is ignored.</li>
+</ul>
+</li>
+</ul>
+<h2 id="hls-protocol-version-5-pantos-09-through-pantos-11">HLS protocol version 5 (Pantos-09 through Pantos-11)</h2>
+<h3 id="main-new-features-offered-in-this-version-of-hls_3">Main new features offered in this version of HLS:</h3>
+<ul>
+<li>Initialization Segments (out-of-band stream metadata) for I-frame only tracks.<ul>
+<li>N/A (I-frame-only tracks are not yet supported by Vewd Core).</li>
+</ul>
+</li>
+<li>Secure path DRM (sample-based encryption).<ul>
+<li>Not supported by Vewd Core.</li>
+</ul>
+</li>
+<li>WebVTT subtitles.<ul>
+<li>Supported by Vewd Core.</li>
+</ul>
+</li>
+<li>Support for alternative DRM key file formats.<ul>
+<li>Not supported by Vewd Core.</li>
+</ul>
+</li>
+</ul>
+<h3 id="vewds-restrictions-and-special-requirements-for-this-version-of-hls_4">Vewd's restrictions and special requirements for this version of HLS:</h3>
+<ul>
+<li>Vewd Core has no support for the SAMPLE-AES encryption scheme, and streams using this feature will not play.</li>
+<li>Vewd Core ignores the KEYFILE and KEYFORMATVERSIONS attributes, and assumes all streams use the legacy "identity" format. Streams that use a different key format will not play.</li>
+<li>All restrictions and special requirements listed in previous protocol versions still apply.</li>
+<li>X-TIMESTAMP-MAP metadata header used in WebVTT segments is ignored.</li>
+</ul>
+<h3 id="new-playlist-tags-introduced-in-this-version-of-hls_3">New playlist tags introduced in this version of HLS:</h3>
+<ul>
+<li>EXT-X-MAP<ul>
+<li>This tag is used to link to Initialization Segments.  As of HLSv5, it is only used together with I-frame-only tracks.</li>
+</ul>
+</li>
+</ul>
+<h3 id="extensions-to-existing-playlist-tags_3">Extensions to existing playlist tags:</h3>
+<ul>
+<li>EXT-X-KEY got two new attributes: KEYFORMAT and KEYFORMATVERSIONS.<ul>
+<li>Ignored by Vewd Core.</li>
+</ul>
+</li>
+<li>EXT-X-KEY's METHOD attribute can now be SAMPLE-AES.<ul>
+<li>Not supported by Vewd Core.</li>
+</ul>
+</li>
+<li>EXT-X-MEDIA's TYPE attribute can now be SUBTITLES.<ul>
+<li>Implemented according to specification.</li>
+</ul>
+</li>
+</ul>
+<h2 id="hls-protocol-version-6-pantos-12-and-pantos-13">HLS protocol version 6 (Pantos-12 and Pantos-13)</h2>
+<h3 id="main-new-features-offered-in-this-version-of-hls_4">Main new features offered in this version of HLS:</h3>
+<ul>
+<li>Initialization Segments (out-of-band stream metadata) for all types of media data (not just I-frame only tracks like before).<ul>
+<li>Supported by Vewd Core.</li>
+</ul>
+</li>
+<li>Playlists can now specify the preferred starting point.<ul>
+<li>Supported by Vewd Core.</li>
+</ul>
+</li>
+<li>Closed captions.<ul>
+<li>Supported by Vewd Core, with some restrictions.</li>
+</ul>
+</li>
+<li>Better descriptions of alternate renditions using the CHARACTERISTICS attribute.<ul>
+<li>Ignored by Vewd Core.</li>
+</ul>
+</li>
+</ul>
+<h3 id="vewds-restrictions-and-special-requirements-for-this-version-of-hls_5">Vewd's restrictions and special requirements for this version of HLS:</h3>
+<ul>
+<li>Closed captions are currently only handled by the backend, with no assistance from Vewd Core. No information regarding closed captions is passed from the playlists to the backend, so the backend is required to figure out everything by itself based on the video data it receives.</li>
+<li>All restrictions and special requirements listed in previous protocol versions still apply.</li>
+</ul>
+<h3 id="new-playlist-tags-introduced-in-this-version-of-hls_4">New playlist tags introduced in this version of HLS:</h3>
+<ul>
+<li>EXT-X-DISCONTINUITY-SEQUENCE<ul>
+<li>Supported by Vewd Core.</li>
+</ul>
+</li>
+<li>EXT-X-START<ul>
+<li>Implemented according to specification.</li>
+</ul>
+</li>
+<li>EXT-X-INDEPENDENT-SEGMENTS<ul>
+<li>Ignored by Vewd Core since all segments are required to be independent with Vewd's HLS client.</li>
+</ul>
+</li>
+</ul>
+<h3 id="extensions-to-existing-playlist-tags_4">Extensions to existing playlist tags:</h3>
+<ul>
+<li>EXT-X-MEDIA's TYPE attribute can now be CLOSED-CAPTIONS.<ul>
+<li>Ignored by Vewd Core, since closed captions are encoded into the video stream, so the video backend will automatically receive this data.</li>
+</ul>
+</li>
+<li>EXT-X-MEDIA has three new attributes: ASSOC-LANGUAGE, INSTREAM-ID, and CHARACTERISTICS.<ul>
+<li>Ignored by Vewd Core.</li>
+</ul>
+</li>
+<li>EXT-X-STREAM-INF and the EXT-X-I-FRAME-STREAM-INF<ul>
+<li>The PROGRAM-ID attribute of the tags has been removed. Those attributes are now ignored by Vewd Core.</li>
+</ul>
+</li>
+</ul>
+<h2 id="hls-protocol-version-7-pantos-14-through-rfc8216">HLS protocol version 7 (Pantos-14 through RFC8216)</h2>
+<h3 id="main-new-features-offered-in-this-version-of-hls_5">Main new features offered in this version of HLS:</h3>
+<ul>
+<li>Playlists now have a standardized way of carrying arbitrary session data.<ul>
+<li>Ignored by Vewd Core.</li>
+</ul>
+</li>
+<li>The closed captions format can now be CEA708.<ul>
+<li>Ignored by Vewd Core, since closed captions are encoded into the video stream, so the video backend will automatically receive this data.</li>
+</ul>
+</li>
+<li>Pantos-19: Support for in-playlist timed metadata.<ul>
+<li>Ignored by Vewd Core.</li>
+</ul>
+</li>
+<li>Pantos-20: Media segments can now use the fragmented MP4 container format.</li>
+</ul>
+<h3 id="vewds-restrictions-and-special-requirements-for-this-version-of-hls_6">Vewd's restrictions and special requirements for this version of HLS:</h3>
+<ul>
+<li>Pantos-20: Vewd Core only supports single-track fMP4 segments.</li>
+<li>All restrictions and special requirements listed in previous protocol versions still apply.</li>
+</ul>
+<h3 id="new-playlist-tags-introduced-in-this-version-of-hls_5">New playlist tags introduced in this version of HLS:</h3>
+<ul>
+<li>EXT-X-SESSION-DATA<ul>
+<li>Ignored by Vewd Core - no support for session data has been implemented. Streams that use it may still work, provided the session data is not required for accessing the content.</li>
+</ul>
+</li>
+<li>EXT-X-SESSION-KEY (introduced in Pantos-17)<ul>
+<li>Ignored by Vewd Core. This feature just improves efficiency when multiple Variant Streams or Renditions use the same keys and formats, so streams that use it will still work even if Vewd Core ignores this tag.</li>
+</ul>
+</li>
+<li>Pantos-19: EXT-X-DATERANGE<ul>
+<li>This tag is used to define timed metadata. Vewd Core ignores this tag, as it is just informative, not required for streaming.</li>
+</ul>
+</li>
+</ul>
+<h3 id="extensions-to-existing-playlist-tags_5">Extensions to existing playlist tags:</h3>
+<ul>
+<li>EXT-X-MEDIA's INSTREAM-ID attribute can now take SERVICE as a value (used for CEA708 closed captions).<ul>
+<li>The INSTREAM-ID attribute is ignored by Vewd Core, but the closed captions may still work, as it will still be received by the backend via the video elementary stream.</li>
+</ul>
+</li>
+<li>Pantos-14: EXT-X-STREAM-INF and EXT-X-I-FRAME-STREAM-INF added AVERAGE-BANDWIDTH attribute.<ul>
+<li>Used by Vewd Core adaptation algorithm when available. Fallback to BANDWIDTH (which is the peak value)
+  when not available.</li>
+</ul>
+</li>
+<li>Pantos-15: EXT-X-MEDIA has one new attribute: FRAME-RATE.<ul>
+<li>Ignored by Vewd Core since this is only an informational value.</li>
+</ul>
+</li>
+<li>Pantos-20: EXT-X-MEDIA has one new attribute: CHANNELS.<ul>
+<li>Ignored by Vewd Core since this is only an informational value.</li>
+</ul>
+</li>
+<li>Pantos-20: EXT-X-STREAM-INF has one new attribute: HDCP-LEVEL.<ul>
+<li>Ignored by Vewd Core (always considered as HDCP-LEVEL=NONE).</li>
+</ul>
+</li>
+</ul>
+<h3 id="playlist-tags-removed-in-this-version-of-hls">Playlist tags removed in this version of HLS:</h3>
+<ul>
+<li>EXT-X-ALLOW-CACHE<ul>
+<li>Ignored by Vewd Core - segments are never cached on the client side.</li>
+</ul>
+</li>
+</ul>
+<h2 id="hls-protocol-version-8-rfc8216-draft-00-through-rfc8216-draft-03">HLS protocol version 8 (RFC8216 draft 00 through RFC8216 draft 03)</h2>
+<h3 id="main-new-features-offered-in-this-version-of-hls_6">Main new features offered in this version of HLS:</h3>
+<ul>
+<li>Draft-00: IMSC1 subtitles added to recognized subtitle formats.<ul>
+<li>Not supported by Vewd Core.</li>
+</ul>
+</li>
+<li>Draft-00: Variable substitution.<ul>
+<li>Not supported by Vewd Core.</li>
+</ul>
+</li>
+<li>Draft-00: Changes in general client responsibilities in respect to EXT-X-TARGETDURATION.<ul>
+<li>Not implemented yet.</li>
+</ul>
+</li>
+</ul>
+<h3 id="vewds-restrictions-and-special-requirements-for-this-version-of-hls_7">Vewd's restrictions and special requirements for this version of HLS:</h3>
+<ul>
+<li>All restrictions and special requirements listed in previous protocol versions still apply.</li>
+<li>Draft-00: EXT-X-TARGETDURATION<ul>
+<li>The recommended playlist offset to join a live stream has changed.
+  Vewd Core chooses a segment that starts at least three target durations
+  from the end of the playlist file. New requirement is the duration of the
+  last segment in the Playlist plus two target durations from the end of the playlist file.</li>
+<li>The minimum delay before reloading a Playlist file has changed.
+  Vewd Core waits for at least a target duration before attempting to reload
+  the playlist. New requirement is waiting for the duration of the last segment in the playlist.</li>
+</ul>
+</li>
+</ul>
+<h3 id="new-playlist-tags-introduced-in-this-version-of-hls_6">New playlist tags introduced in this version of HLS:</h3>
+<ul>
+<li>Draft-00: EXT-X-GAP<ul>
+<li>This tag indicates that the segment to which it applies should not be loaded by client.
+  Ignored by Vewd Core. Streams with EXT-X-GAP may have playback errors.</li>
+</ul>
+</li>
+<li>Draft-00: EXT-X-DEFINE<ul>
+<li>Ignored by Vewd Core. Used for variable substitution feature.</li>
+</ul>
+</li>
+<li>Draft-03: EXT-X-BITRATE<ul>
+<li>This tag identifies the approximate segment bit rate of the Media Segment(s) to which it applies.
+  Ignored by Vewd Core.</li>
+</ul>
+</li>
+</ul>
+<h3 id="extensions-to-existing-playlist-tags_6">Extensions to existing playlist tags:</h3>
+<ul>
+<li>Draft-00: EXT-X-STREAM-INF and EXT-X-I-FRAME-STREAM-INF added VIDEO-RANGE attribute.<ul>
+<li>This attribute can be used for signaling HDR format. Ignored by Vewd Core.</li>
+</ul>
+</li>
+<li>Draft-00: EXT-X-STREAM-INF attribute HDCP-LEVEL added TYPE-1 value.<ul>
+<li>Ignored by Vewd Core (always considered as HDCP-LEVEL=NONE).</li>
+</ul>
+</li>
+<li>Draft-02: EXT-X-MEDIA defined new parameter for CHANNELS attribute for identification
+  of object-based audio.<ul>
+<li>Ignored by Vewd Core.</li>
+</ul>
+</li>
+</ul>
+<h3 id="supported-media-segment-formats">Supported media segment formats:</h3>
+<ul>
+<li>Optional AC-4 packed audio format has been partially added (the immersive stereo content is not supported).</li>
+</ul>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

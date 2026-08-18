@@ -1,0 +1,5 @@
+<map id="omi::evt::DisplaySize" name="omi::evt::DisplaySize">
+<area shape="rect" id="node1" title="Notification of the size of the current display. Communicates the size of the currently used display." alt="" coords="5,155,165,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="39,80,131,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="30,5,141,32"/>
+</map>

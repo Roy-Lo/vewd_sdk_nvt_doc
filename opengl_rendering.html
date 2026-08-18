@@ -1,0 +1,108 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>OpenGL ES 2.0 rendering through the OMI</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>OpenGL ES 2.0 rendering through the OMI</h1>
+<p>OpenGL ES is a cross-platform API for 2D and 3D graphics on
+embedded systems. Vewd uses OpenGL ES 2.0 to take advantage of
+the power in modern graphics processing units (GPU). This allows
+for high frame-rate animations and the ability to render advanced
+HTML content, such as CSS 3D transforms and WebGL. Another benefit
+of using the GPU for graphics rendering is that it frees up
+resources on the central processing unit (CPU) so that it can
+perform other tasks in parallel. Vewd Core supports OpenGL ES 2.0 on a
+number of reference platforms. Adding support for more platforms
+is possible, as long as well-performing OpenGL ES 2.0 drivers are
+available.</p>
+<h2 id="features">Features</h2>
+<p>Below are some notable features available in Vewd Core in an OpenGL ES
+2.0 accelerated build.</p>
+<ul>
+<li><strong>Hardware-accelerated compositing</strong> <br/>
+  Hardware-accelerated compositing is the means of splitting the
+  page into several layers that can be rendered separately and
+  then composited using hardware acceleration. If only
+  one layer needs to be updated, it will be done separately;
+  then, a re-composite with the other layers is performed. The
+  compositor is the fundamental building block for hardware
+  acceleration in Chromium/Blink and therefore in Vewd Core. For
+  a more in-depth description please read the
+  <a href="hardware_acceleration.html">Hardware acceleration in Vewd Core</a>
+  section of the documentation. The external
+  links below also provide a good overview of compositing in Chromium.<ul>
+<li><a href="http://www.chromium.org/developers/design-documents/gpu-accelerated-compositing-in-chrome">GPU accelerated compositing in Chrome</a> (May 2014)</li>
+<li><a href="https://www.youtube.com/watch?v=Lpk1dYdo62o">Compositing in Blink and WebKit</a> (YouTube video, May 2013)</li>
+</ul>
+</li>
+<li><strong>High frame-rate animations with CSS transforms</strong> <br/>
+ Animation of the CSS transform property is treated specially and
+ performed within the compositor. As long as no updates other than
+ the animation of the transform are needed, this allows for a smooth
+ animation. Read more about animating 2D transforms in this
+ <a href="https://www.paulirish.com/2012/why-moving-elements-with-translate-is-better-than-posabs-topleft/">article</a>.</li>
+<li><strong>CSS 3D transforms</strong> <br/>
+ CSS 3D transforms can be used to achieve 3D-like effects
+ on regular web content.</li>
+<li><strong>WebGL</strong> <br/>
+ WebGL is an API that exposes OpenGL ES 2.0 as a 3D drawing
+ context within JavaScript. See the <a href="webgl.html">WebGL</a>
+ documentation for details about WebGL.</li>
+</ul>
+<h2 id="usage">Usage</h2>
+<p>In an attempt to get the best performance and the simplest
+integration possible, we have decided to handle the majority of the
+interfacing with OpenGL ES 2.0 and EGL APIs internally. The
+only thing needed to get it running on a supported platform is to
+call the Browser constructor with a
+<code>StaticConfiguration</code> object with the
+<code>backend</code> field set to
+<code>StaticConfiguration::OPENGLES</code>.
+After that, nothing more needs to be done by the integration code.</p>
+<p>During startup, Vewd Core will dynamically load three OpenGL ES 2.0 related
+libraries:</p>
+<ul>
+<li><code>libGLESv2.so</code> &#8212; The OpenGL ES 2.0 library (provided by the platform)</li>
+<li><code>libEGL.so</code> &#8212; The EGL library (provided by the platform)</li>
+<li><code>libnative_egl.so</code> &#8212; This is the library connecting EGL to the native
+display on the platform (provided in the Vewd package)</li>
+</ul>
+<p>Startup will fail if any of these libraries or their platform specific
+dependencies (<code>libMali.so</code>, for example) cannot be
+found in the locations listed in the
+<code>LD_LIBRARY_PATH</code> environment variable.</p>
+<p>Vewd does not detect the resolution of the screen when using
+OpenGL ES &#8212; it always assumes 720p. To override this, it is
+possible to set the
+<code>BROWSER_EGL_SCREEN_SIZE</code> environment
+variable to <code>&lt;width&gt;x&lt;height&gt;</code> to specify a non-720p display.</p>
+<p>Example (for 1080p):</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code><span style="color: #b04040">BROWSER_EGL_SCREEN_SIZE</span><span style="color: #666666">=</span>1920x1080
+<span style="color: #388038">export</span> BROWSER_EGL_SCREEN_SIZE
+</code></pre></div>
+
+<h2 id="diagnostic-tool">Diagnostic tool</h2>
+<p>The <a href="about:gpu">about:gpu</a> page is a quick and easy
+tool to use for finding GPU information for the system. This page
+contains information about which graphics features that are
+accelerated, which driver bug workarounds that are enabled,
+information about detected problems, driver information, and
+information about the OpenGL driver version. The information on
+about:gpu page is often useful for diagnosing OpenGL ES related
+problems.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

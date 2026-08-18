@@ -1,0 +1,5 @@
+<map id="omi::msg::IMESetComposition" name="omi::msg::IMESetComposition">
+<area shape="rect" id="node1" title="Start or update the current composition. Starts a new composition, or replaces the current compositio..." alt="" coords="5,155,224,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="58,80,171,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="30,5,199,32"/>
+</map>

@@ -1,0 +1,49 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Touch input</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Touch input</h1>
+<h2 id="overview">Overview</h2>
+<p>Vewd supports touch input and <a href="https://www.w3.org/TR/pointerevents/">touch events</a>.
+The touch event documentation can be found at
+<a href="https://developer.mozilla.org/en-US/docs/Web/API/Touch_events/Using_Touch_Events">https://developer.mozilla.org/en-US/docs/Web/API/Touch_events/Using_Touch_Events</a>.
+See <a href="#TouchInputExample">code example provided</a> for a full example of touch input.</p>
+<p>Events that are triggered on mouse input
+(such as <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/click_event">click</a>) are also triggered
+for touch input, so there is no need for touch specific events
+(such as <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/touchmove_event">touchmove</a>)
+unless there is a need to get the coordinate of each finger on the screen.</p>
+<h2 id="touch-input-example-code"><a name="TouchInputExample"></a>Touch input example code</h2>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code><span style="color: #888888">&lt;</span><span style="color: #2838b0">html</span><span style="color: #888888">&gt;</span>
+<span style="color: #888888">&lt;</span><span style="color: #2838b0">body</span><span style="color: #888888">&gt;</span>
+
+<span style="color: #888888">&lt;</span><span style="color: #2838b0">h1</span><span style="color: #888888">&gt;</span>touchstart Event<span style="color: #888888">&lt;/</span><span style="color: #2838b0">h1</span><span style="color: #888888">&gt;</span>
+<span style="color: #888888">&lt;</span><span style="color: #2838b0">p</span> <span style="color: #388038">ontouchstart</span><span style="color: #666666">=</span><span style="color: #b83838">&quot;touch_start()&quot;</span><span style="color: #888888">&gt;</span>Touch this paragraph to trigger a function that will write &quot;Hello World&quot;.<span style="color: #888888">&lt;/</span><span style="color: #2838b0">p</span><span style="color: #888888">&gt;</span>
+<span style="color: #888888">&lt;</span><span style="color: #2838b0">p</span> <span style="color: #388038">id</span><span style="color: #666666">=</span><span style="color: #b83838">&quot;touch_demo&quot;</span><span style="color: #888888">&gt;&lt;/</span><span style="color: #2838b0">p</span><span style="color: #888888">&gt;</span>
+
+<span style="color: #888888">&lt;</span><span style="color: #2838b0">script</span><span style="color: #888888">&gt;</span>
+<span style="color: #2838b0; font-style: italic">function</span> touch_start<span style="color: #888888">()</span> <span style="color: #888888">{</span>
+  <span style="color: #388038">document</span><span style="color: #888888">.</span>getElementById<span style="color: #888888">(</span><span style="color: #b83838">&quot;touch_demo&quot;</span><span style="color: #888888">).</span>innerHTML <span style="color: #666666">=</span> <span style="color: #b83838">&quot;Hello World&quot;</span><span style="color: #888888">;</span>
+<span style="color: #888888">}</span>
+<span style="color: #888888">&lt;/</span><span style="color: #2838b0">script</span><span style="color: #888888">&gt;</span>
+
+<span style="color: #888888">&lt;/</span><span style="color: #2838b0">body</span><span style="color: #888888">&gt;</span>
+<span style="color: #888888">&lt;/</span><span style="color: #2838b0">html</span><span style="color: #888888">&gt;</span>
+</code></pre></div>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

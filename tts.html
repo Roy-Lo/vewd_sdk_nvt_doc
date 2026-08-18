@@ -1,0 +1,225 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Text-to-speech and accessibility</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Text-to-speech and accessibility</h1>
+<h2 id="overview">Overview</h2>
+<p>As the Internet becomes ubiquitous, and content and services available over
+the Internet become vital to everyone, it is important that these services are
+accessible to everyone.</p>
+<p>Regulatory bodies in the US, EU and other markets have set accessibility
+requirements for devices operating in their markets. In the US, for example,
+the FCC has mandated that devices which are vital for modern communication must
+be accessible to people with disabilities.</p>
+<p>In order to meet the accessibility requirements for people with limited vision,
+Vewd Core may be integrated with the speech synthesis engine
+provided by the platform. Once integrated, the following text-to-speech
+functionality (henceforth called <strong>TTS</strong>) will be enabled:</p>
+<ul>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API">WebSpeech API</a>,
+  providing web application with the possibility to directly incorporate the speech
+  synthesis.</li>
+<li>A screen reader, allowing users with visual impairments to navigate
+  web pages with the help of the reader's spoken feedback.</li>
+</ul>
+<h4 id="disclaimer">Disclaimer</h4>
+<p><em>Vewd cannot guarantee that its products or services are suitable for
+a particular market or device. The regulatory responsibilities for a device
+always lie with the manufacturer, operator and/or brand selling the device.
+Each manufacturer or operator needs to seek its own legal advice and make its
+own assessment regarding the regulatory requirements which apply to its
+devices.</em></p>
+<p><em>The features described herein are not solely handled by Vewd products,
+but may be partly implemented by the operating system, integration code,
+middleware and applications and can therefore vary between devices.</em></p>
+<h2 id="webspeech-api">WebSpeech API</h2>
+<p><a href="https://wicg.github.io/speech-api">WebSpeech API</a>
+is a set of JavaScript APIs available to web application allowing the web
+developers to incorporate the speech synthesis.
+The APIs allow the web page to generate text-to-speech output as well as control
+its activation and timing.</p>
+<h2 id="screen-reader">Screen reader</h2>
+<p>Vewd Core has an integrated screen reader based on Google ChromeVox.</p>
+<p>When enabled, it provides the accessible way to navigate the web page without
+relying on ability to read text or identify layout of control elements.
+It exposes its own "accessibility focus" on the elements that can be read or
+operated, providing the spoken feedback describing the elements, which includes
+reading out paragraphs of the text through platform speech synthesis.</p>
+<h3 id="wai-aria">WAI-ARIA</h3>
+<p>WAI-ARIA is a set of standards specifying how web applications can define the
+semantics of a web page, e.g. define that a link is a command, that an area is
+content, and navigation sequences between areas.</p>
+<p>The hints provided by WAI-ARIA are used by the screen reader to enrich the
+experience and work accordingly to the expectations of web page authors building
+accessibility-enabled pages.</p>
+<h3 id="navigating-with-the-screen-reader">Navigating with the screen reader</h3>
+<p>The ChromeVox screen reader provides the set of navigation commands allowing to
+navigate the structure of the Web application at different granularity levels,
+in addition to the standard navigation through the selectable items (links,
+tabs, button, etc.).</p>
+<p>On the PC device, in order to enter the navigation command, the user needs to
+hold down the platform-specific modifier keys and press the key sequence
+corresponding to the command:</p>
+<ul>
+<li>Next object / item - <code>RIGHT</code> arrow key</li>
+<li>Next line - <code>DOWN</code> arrow key</li>
+<li>Previous object / item - <code>LEFT</code> arrow key</li>
+<li>Previous line - <code>UP</code> arrow key</li>
+<li>Activate / force click current item - <code>ENTER</code> key</li>
+<li>Start reading from current location - <code>R</code> key</li>
+<li>Next character - <code>Shift</code> + <code>RIGHT</code> arrow key</li>
+<li>Previous character - <code>Shift</code> + <code>LEFT</code> arrow key</li>
+<li>Next word - <code>Control</code> + <code>Shift</code> + <code>RIGHT</code> arrow key</li>
+<li>Previous word - <code>Control</code> + <code>Shift</code> + <code>LEFT</code> arrow key</li>
+<li>Move to bottom of page - <code>Ctrl</code> + <code>RIGHT</code> arrow key</li>
+<li>Move to top of page - <code>Ctrl</code> + <code>LEFT</code> arrow key</li>
+<li>Announce the title of the current page - <code>A</code> key, then <code>W</code></li>
+<li>Announce the URL of the current page - <code>A</code> key, then <code>U</code></li>
+<li>Speak the current time and date - <code>A</code> key, then <code>D</code></li>
+<li>Next button - <code>B</code> key</li>
+<li>Next checkbox - <code>X</code> key</li>
+<li>Next combo box - <code>C</code> key</li>
+<li>Next editable text area - <code>E</code> key</li>
+<li>Next form field - <code>F</code> key</li>
+<li>Next heading - <code>H</code> key</li>
+<li>Next link - <code>L</code> key</li>
+<li>Next table - <code>T</code> key</li>
+<li>Next visited link - <code>V</code> key</li>
+<li>Previous button - <code>Shift</code> + <code>B</code> key</li>
+<li>Previous checkbox - <code>Shift</code> + <code>X</code> key</li>
+<li>Previous combo box - <code>Shift</code> + <code>C</code> key</li>
+<li>Previous editable text area - <code>Shift</code> + <code>E</code> key</li>
+<li>Previous form field - <code>Shift</code> + <code>F</code> key</li>
+<li>Previous heading - <code>Shift</code> + <code>H</code> key</li>
+<li>Previous link - <code>Shift</code> + <code>L</code> key</li>
+<li>Previous table - <code>Shift</code> + <code>T</code> key</li>
+<li>Previous visited link - <code>Shift</code> + <code>V</code> key</li>
+</ul>
+<p>Additionally the so-called <em>sticky mode</em> is available. When enabled, it is not
+necessary to hold the special modifier key. Note: In the sticky mode, all key
+input events are redirected automatically to the screen reader. Therefore,
+they will never reach other internal handlers
+(e.g. <a href="spatial_navigation.html">spatial navigation</a>) and JavaScript event
+handlers registered by the web page.</p>
+<p>On TVs and set-top boxes, the keyboard is usually not available to the user,
+with the remote-controller unit being the only input source.
+Therefore, it is only feasible to operate the screen reader in the
+<em>sticky mode</em>. In order not to block other input operations, the device must
+provide the remote-controller key to switch between normal operation and
+accessibility mode (<em>sticky mode</em>). The key code of this key is specified using
+<a href="preferences.html#chromevox.sticky_mode_toggle_key">chromevox.sticky_mode_toggle_key</a>
+preference.</p>
+<p>The regular (non-sticky) mode of operation is also available, if the device
+has a USB keyboard (or similar input device) connected.
+Vewd Core defines the <code>META</code> / <code>WIN</code> key as the accessibility modifier
+key.</p>
+<p>Integrators are also free to <em>fabricate</em> the input events corresponding to any
+of the above commands if it is intended to expose the corresponding action
+through other device-specific means.</p>
+<h3 id="mouse-navigation">Mouse navigation</h3>
+<p>When the accessibility key modifier (<code>META</code> / <code>WIN</code>) is pressed, or the
+<em>sticky mode</em> is enabled, the elements are navigated to, with the accessibility
+focus, when hovered with the mouse cursor.</p>
+<h3 id="user-interaction-feedback">User interaction feedback</h3>
+<p>When screen reader is enabled, the feedback to the user input action can be given:</p>
+<ul>
+<li>Mouse cursor position is highlighted when moving operating the pointing
+  device.</li>
+<li>Caret position in input boxes is highlighted when typing and new letters are
+  uttered out.</li>
+<li>Focused page elements are highlighted.</li>
+</ul>
+<p>All these highlights are disabled by default but can be enabled with
+corresponding <a href="preferences.html#accessibility_focus_highlight_enabled">preference setting</a>.</p>
+<h3 id="enabling-and-disabling-screen-reader">Enabling and disabling screen reader</h3>
+<p>Screen reader can be enabled or disabled globally, or on a per-window basis.
+This is controlled by the
+<a href="preferences.html#chromevox_enabled.default">chromevox_enabled.default</a>
+global preference
+and the
+<a href="preferences.html#chromevox_enabled.override">chromevox_enabled.override</a> window
+preference.</p>
+<p>In the Simple browser and Vewd Browser examples, screen reader can be toggled by pressing
+<code>Ctrl+F10</code> key combination, or the <code>Subtitles</code> button on a remote control.</p>
+<h3 id="implementation-overview">Implementation overview</h3>
+<p>In order to provide the described functionality, the screen reader leverages
+the accessibility tree maintained internally by the browser. Accessibility tree
+may been seen as similar to the document DOM tree, but simplified to carry only
+visible / operable elements of the web page and taking into account the WAI-ARIA
+modifiers, if available.
+Additionally, it is not limited to single document, but spans between all
+the OMI windows, at top end, and all frames in the document, at bottom end.</p>
+<p>The screen reader is, internally, written in JavaScript, however, it is not
+executed in the context of the web page - it operates in the internal
+environment, similar to <em>browser extensions</em> known from the desktop browsers,
+running in the separate process, thus guaranteeing isolation in both security
+and performance.</p>
+<h3 id="integration-with-open-internet-module-vewd-browser">Integration with Open Internet Module (Vewd Browser)</h3>
+<p>The ChromeVox screen reader requires keyboard / remote controller input
+(arrow keys) in order to facilitate the navigation through the web page.
+In <a href="tv_browser.html">Vewd Browser</a>, the arrow keys are, in the default mode,
+used by the virtual cursor.
+Therefore, when accessibility mode is enabled and the screen reader is operating
+in the <em>sticky mode</em>, it is not possible to operate the virtual cursor with the
+remote arrow keys that are consumed by the screen reader instead.
+This implies that the Open Internet Module idiom to activate the browser bar by
+placing the virtual cursor at the top edge will not be available in the
+<em>sticky mode</em>. Hence, it is strongly encouraged to provide the
+<a href="tv_browser.html#dedicated_keys">browser bar dedicated key</a> on the device remote
+controller in order not to impede the usability of the browser.</p>
+<h3 id="limitations">Limitations</h3>
+<h4 id="earcons">Earcons</h4>
+<p>Earcons are currently not supported.</p>
+<h4 id="usb-keyboard-experience">USB keyboard experience</h4>
+<p>ChromeVox screen reader provides an extensive list of additional key
+combinations activating additional accessibility navigation commands.
+Currently, only several commands are supported,
+as listed in the <a href="#navigating-with-the-screen-reader">previous section</a>.
+The support for key combination when USB keyboard is attached is planned for
+the future Vewd Core release.</p>
+<h4 id="chromevox-console-output">ChromeVox console output</h4>
+<p>The console output in the JavaScript console is triggered from ChromeVox
+and reflects the utterances that ChromeVox sends to the TTS
+pipeline. This output can differ to what will actually reach the UVA
+TTS backend because of internal processing in the TTS stack. Empty
+utterances may be dropped and utterances may be canceled before the
+backend is reached etc.
+When submitting bug reports, always include both the ChromeVox console
+output and backend logs. The dummy TTS backend is preferably used for
+the backend logs.</p>
+<h2 id="system-integration">System integration</h2>
+<p>The TTS functionality is integrated with the platform using a <a href="uva.html">UVA platform
+integration API</a>. In order to enable TTS functionality, UVA backends
+need to implement a
+<a href="uva/class_u_v_a_text_to_speech_backend.html">UVATextToSpeechBackend interface</a>. Once the
+backend implementation has supplied a list of available voices
+(see <a href="uva/class_u_v_a_text_to_speech_backend.html#aac9a6747699ec8754dc6e6bf8aea5d48">getVoices</a>) the TTS will commence.</p>
+<p>There is an offline TTS backend implementation, based on
+<a href="https://android.googlesource.com/platform/external/svox/">SVOX Pico</a>, that in
+combination with the screen reader and WebSpeech API becomes a complete
+text-to-speech solution</p>
+<p>The demonstrative implementation, that prints the speech utterances
+to the console, is provided in the
+<a href="uva/index.html#build_dummy">dummy UVA backend</a>.</p>
+<h3 id="configure-tts-backend">Configure TTS Backend</h3>
+<p>To control which TTS backend implementation is used configure the environment
+variable <code>UVA_TTS_BACKEND</code> to point to the shared object file of the TTS backend
+to use. SVOX Pico backend is enabled by default so to switch to for example the
+dummy TTS backend use <code>export UVA_TTS_BACKEND=libuvattsbackend-dummy.so</code>.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

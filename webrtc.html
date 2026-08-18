@@ -1,0 +1,122 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>WebRTC for Videconferencing</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>WebRTC for Videconferencing</h1>
+<h2 id="overview">Overview</h2>
+<p>WebRTC (Web Real-Time Communication) is a peer-to-peer way of exchanging audio and video data between web browsers, thus enabling users to engage in videoconferencing calls in the browser itself. WebRTC provides Javascript APIs to handle the various aspects of videoconferencing such as accessing audio and video devices, initiating a call, etc, thus making it easy for anyone to enable WebRTC in their web browser product. Thus the advantage of WebRTC is, as long as a browser product exists for a particular device/OS, users can engage in videoconferencing in numerous apps even if a native port of the app does not exist for the device.</p>
+<p>WebRTC is implemented in the Chromium source code, which provides software encoding and decoding. To enable hardware-based decoding, WebRTC is linked with Vewd's High-Level Decoder (HLD). Other Features and enhancements made to support WebRTC on Vewd SDK are discussed below.</p>
+<h2 id="features">Features</h2>
+<p><strong>Hardware Decoding</strong> - Hardware decoding on Linux is achieved with High-Level Decoder (HLD) HLD decodes input encoded video frames into video textures which are handled by the adapter and passed to Chromium for presentation. HLD's features and performance are platform-dependent and it is customized for every Vewd-supported platform.</p>
+<p><strong>Camera and microphone support</strong> was implemented using ALSA and Video for Linux (V4L) for sound and video processing respectively.</p>
+<p><strong>Resolution Control</strong> - Resolution control mechanism has been implemented to limit the resolution of the encoded video frames in order to achieve a smooth framerate on low end platforms.</p>
+<p><strong>Add on licensing</strong> may be applicable for WebRTC.
+<strong>Access Control</strong> - Allows integrator or end-user to grant or deny videoconferencing web apps webcam access. Currently this is done by manually whitelisting apps in a config file but granting/denying permissions via the <a href="omi_introduction.html">OMI API</a> has been tested as well.</p>
+<h2 id="video-and-audio-codecs">Video and Audio Codecs</h2>
+<p>As per the <a href="https://datatracker.ietf.org/doc/html/rfc7742">IETF specifications for video</a>, browsers must have support for VP8 and H.264 video codecs to be WebRTC compliant. Most Webrtc applications tested were observed to be using VP8, and some also had support for the newer VP9 codec in addition. Some other apps such as Skype and Microsoft Teams only use H.264.</p>
+<p>For audio, as per the <a href="https://datatracker.ietf.org/doc/html/rfc7874">IETF specifications</a>, Opus and G.711 codecs are used.</p>
+<h2 id="app-compatibility">App Compatibility</h2>
+<p>Following is a list of apps have been tested with the Vewd SDK and have been noted to be working fine, both on Linux and Android.</p>
+<table>
+<thead>
+<tr>
+<th>App</th>
+<th align="center">Codecs Supported</th>
+<th align="center">UA override needed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whereby</td>
+<td align="center">VP8, VP9</td>
+<td align="center">No</td>
+</tr>
+<tr>
+<td>Gruveo</td>
+<td align="center">VP8</td>
+<td align="center">No</td>
+</tr>
+<tr>
+<td>BlueJeans</td>
+<td align="center">VP8</td>
+<td align="center">No</td>
+</tr>
+<tr>
+<td>Veedeeo</td>
+<td align="center">VP8</td>
+<td align="center">No</td>
+</tr>
+<tr>
+<td>Google Meet</td>
+<td align="center">VP8, VP9</td>
+<td align="center">Yes</td>
+</tr>
+<tr>
+<td>Jitsi</td>
+<td align="center">VP8, VP9</td>
+<td align="center">No</td>
+</tr>
+<tr>
+<td>Talky</td>
+<td align="center">VP8, VP9</td>
+<td align="center">No</td>
+</tr>
+<tr>
+<td>Zoho Meeting</td>
+<td align="center">VP8</td>
+<td align="center">Yes</td>
+</tr>
+<tr>
+<td>BigBlueButton</td>
+<td align="center">VP8</td>
+<td align="center">Yes</td>
+</tr>
+<tr>
+<td>Goto Meeting</td>
+<td align="center">VP8</td>
+<td align="center">Yes</td>
+</tr>
+<tr>
+<td>Appr.tc</td>
+<td align="center">VP9, VP8, H.264</td>
+<td align="center">No</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-to-test">How to Test</h2>
+<p>Here's an example of how to test WebRTC videoconferencing with the web app appr.tc. Other videoconferencing apps can also be tested in a similar way.</p>
+<ul>
+<li>Go to https://appr.tc in the host device and create a new room. Grant webcam access.</li>
+<li>Extract the SDK on the target/BCM device</li>
+<li>Edit browser_home/config.json and whitelist appr.tc to allow it to access the webcam connected to BCM. Alternatively you may skip this step and use the "--use-fake-ui-for-media" switch while launching the browser.</li>
+<li>Prepare the browser for launch. Specify the appr.tc room link as the URL, the --override-audio-manager switch to enable audio, and use other switches from the list below as required.</li>
+<li>Start the browser and join the call.</li>
+</ul>
+<h2 id="command-line-flags">Command-Line Flags</h2>
+<p><code>--user-agent="&lt;user_agent_string&gt;"</code> <br>
+Fakes the user agent string. This is needed for some of the applications above to work. See <a href="preferences.html#user_agent">user_agent</a> for details.</p>
+<p><code>--camera-width-limit=&lt;Integer&gt;</code> <br>
+Limits the preferred width of a requested stream from a connected camera.</p>
+<p><code>--camera-height-limit=&lt;Integer&gt;</code> <br>
+Limits the preferred height of a requested stream from a connected camera.</p>
+<p><code>--camera-frame-rate-limit=&lt;Float&gt;</code> <br>
+Limits the preferred frame rate of a requested stream from a connected camera.</p>
+<p><code>--enable-features=WebRTCSWDecoders</code> <br>
+Enables the use of software video decoders.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

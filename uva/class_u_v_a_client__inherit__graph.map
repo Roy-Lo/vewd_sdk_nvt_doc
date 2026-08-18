@@ -1,0 +1,5 @@
+<map id="UVAClient" name="UVAClient">
+<area shape="rect" id="node1" title=" " alt="" coords="215,5,370,127"/>
+<area shape="rect" id="node2" href="$class_u_v_a_1_1_fake_client.html" title=" " alt="" coords="5,189,303,399"/>
+<area shape="rect" id="node3" href="$class_u_v_a_text_to_speech_client.html" title="Client interface that manages an UVATextToSpeechBackend." alt="" coords="327,175,539,413"/>
+</map>

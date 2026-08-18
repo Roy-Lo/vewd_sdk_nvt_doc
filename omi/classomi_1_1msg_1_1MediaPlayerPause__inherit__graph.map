@@ -1,0 +1,5 @@
+<map id="omi::msg::MediaPlayerPause" name="omi::msg::MediaPlayerPause">
+<area shape="rect" id="node1" title="Pauses media playback in a media player window. Requests given media player to pause media playback...." alt="" coords="5,155,216,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="54,80,167,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="26,5,195,32"/>
+</map>

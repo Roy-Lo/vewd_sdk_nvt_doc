@@ -1,0 +1,294 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Caches and persistent storage</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Caches and persistent storage</h1>
+<h2 id="overview">Overview</h2>
+<p>Vewd Core depends on persistent storage for configuration, caches, and
+browser state data. The storage requirement depends on the use
+case. Many caches and state data is stored per “browser context”. All
+generic windows share the same context by default. Other use
+cases, like Open Internet Module and HbbTV, have a separate context to
+store the state.</p>
+<p>Contexts will store the data in a dedicated sub-directory under
+<code>$BROWSER_HOME/contexts/</code>. Examples of dedicated contexts named by Vewd are:</p>
+<ul>
+<li>generic (Default)</li>
+<li>browser_ui (Open Internet Module)</li>
+<li>hbbtv</li>
+<li>web_ui</li>
+</ul>
+<p>If
+<a href="omi/classomi_1_1msg_1_1CreateWindow.html#a605343f444e214ab87eb4b04127c46e8">omi::msg::CreateWindow::browser_context</a>
+is used to
+create a named context for a specific window this will be stored as
+<code>$BROWSER_HOME/contexts/external/&lt;context&gt;</code>.</p>
+<h2 id="disk-usage">Disk usage</h2>
+<h3 id="summary">Summary</h3>
+<p>The estimated maximum disk usage in a generic case with default
+configuration is 8MB
+global data and additionally 106MB per context.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Size (worst-case)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Configuration and browser state</td>
+<td>2MB (global)</td>
+</tr>
+<tr>
+<td>Global storage and caches (Font cache, certificats, web_ui context, shaders)</td>
+<td>6MB (global)</td>
+</tr>
+<tr>
+<td>Per-context browser internal caches (Autofill and shaders)</td>
+<td>2.5MB</td>
+</tr>
+<tr>
+<td>HTTP Cache</td>
+<td>24MB</td>
+</tr>
+<tr>
+<td>Cookie storage</td>
+<td>13MB</td>
+</tr>
+<tr>
+<td>Code Cache</td>
+<td>32MB</td>
+</tr>
+<tr>
+<td>Temporary storage: Service Workers, IndexedDB</td>
+<td>16MB</td>
+</tr>
+<tr>
+<td>Local Storage</td>
+<td>16MB</td>
+</tr>
+<tr>
+<td>Web storage support functions</td>
+<td>0.5MB</td>
+</tr>
+<tr>
+<td>Client hints</td>
+<td>2MB</td>
+</tr>
+<tr>
+<td><strong>TOTAL</strong></td>
+<td><strong>114MB</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="configuration-and-browser-state">Configuration and browser state</h3>
+<p>Global data files using a limited amount of data. Reserving 1MB of
+data for all of these should be sufficient.</p>
+<ul>
+<li><code>&lt;browser_home&gt;/config.json</code></li>
+<li><code>&lt;browser_home&gt;/browser.js</code></li>
+<li><code>&lt;browser_home&gt;/sitepatching.json</code></li>
+<li><code>&lt;browser_home&gt;/metrics.json</code></li>
+<li><code>&lt;browser_home&gt;/identifiers.json</code></li>
+</ul>
+<p>Per-context browser state data. Reserving 1MB of data for all contexts
+should be sufficient.</p>
+<ul>
+<li><code>&lt;context&gt;/TransportSecurity</code> (cleared by
+<a href="omi/classomi_1_1msg_1_1ClearDiskCache.html">omi::msg::ClearDiskCache</a>
+)</li>
+<li><code>&lt;context&gt;/Network Persistent State</code> (cleared by
+<a href="omi/classomi_1_1msg_1_1ClearDiskCache.html">omi::msg::ClearDiskCache</a>
+)</li>
+</ul>
+<h3 id="global-storage-and-caches">Global storage and caches</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Storage path</th>
+<th>Default limit</th>
+<th>Configuration</th>
+<th>Clear data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Certificates</td>
+<td><code>&lt;browser_home&gt;/.pki/</code></td>
+<td>None, expect: &lt;1MB</td>
+<td>None</td>
+<td>None</td>
+</tr>
+<tr>
+<td><a href="font_handling.html">Font cache</a></td>
+<td><code>&lt;browser_home&gt;/Fontconfig/</code></td>
+<td>1MB</td>
+<td>None</td>
+<td>None</td>
+</tr>
+<tr>
+<td>web_ui (internal context)</td>
+<td><code>&lt;browser_home&gt;/contexts/web_ui/</code></td>
+<td>expect: &lt;1MB</td>
+<td>None</td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<h4 id="certificates">Certificates</h4>
+<p>Vewd Core ships with a set of trusted root certificates. Most certificates are
+2-4kB, depending on the cryptography used.
+The size for all root certificates included with Vewd Core is around 60kB.
+Any extra certificate added by the integration increases the storage
+requirements.</p>
+<h4 id="web_ui">web_ui</h4>
+<p><code>web_ui</code> is an internal UI context for features like for example Virtual
+Keyboard. Due to the controlled usage scope the storage requirements
+for this context should be considered be minimal.</p>
+<h3 id="browser-internal-caches">Browser internal caches</h3>
+<p>Data caches used for browser internal features.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Storage path</th>
+<th>Default limit</th>
+<th>Configuration</th>
+<th>Clear data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="autofill.html">Autofill database</a></td>
+<td><code>&lt;context&gt;/Web Data</code>, <code>&lt;context&gt;/Web Data-journal</code></td>
+<td>None, expect &lt;1MB usage</td>
+<td><a href="preferences.html#autofill.limit">autofill.limit</a></td>
+<td><a href="omi/classomi_1_1msg_1_1ClearWebFormsData.html">omi::msg::ClearWebFormsData</a></td>
+</tr>
+<tr>
+<td>Shader disk cache</td>
+<td><code>ShaderCache/</code>, <code>GrShaderCache/</code>, <code>&lt;context&gt;/GPUCache</code></td>
+<td>2MB per cache</td>
+<td>None</td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<h4 id="shader-disk-cache">Shader disk cache</h4>
+<p>The shader disk cache contains compiled GL shaders, backing the GPU
+memory cache between restarts. A few different internal clients, hence the
+multiple folders.</p>
+<h3 id="web-application-storage">Web application storage</h3>
+<p>Vewd Core supports a multiple of storage types for <a href="https://web.dev/storage-for-the-web/">web application
+data</a>. <a href="https://developer.chrome.com/docs/devtools/#storage">Devtools</a>
+can be used for inspecting cache usage in an application.</p>
+<p>Web storage data is always stored “per-context”. Since limits
+configuration is applied over all contexts, the maximum storage will
+multiply per context. Note that the limit will represent the ‘worst
+case’. If the use case for a context is controlled, data storage that
+never will be used can be discounted from the storage requirement. For
+example Local Storage or the temporary storage pool for Cache Storage
+and IndexedDB.</p>
+<h4 id="storage-pools">Storage pools</h4>
+<p><a href="https://developer.chrome.com/docs/apps/offline_storage/#temporary">Temporary web storage</a>
+share the same memory quota on disk. This means that data stored in
+one can take up space required by the other. It also means one web
+storage type may eject old data of another “type” with the LRU
+eviction algorithm that is used.</p>
+<h4 id="storage-listing">Storage listing</h4>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Storage path</th>
+<th>Default limit</th>
+<th>Configuration</th>
+<th>Clear data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="http://www.chromium.org/developers/design-documents/network-stack/disk-cache/very-simple-backend">HTTP cache</a></td>
+<td><code>&lt;context&gt;/Cache</code></td>
+<td>24MB</td>
+<td><a href="preferences.html#max_disk_cache_size">max_disk_cache_size</a>, <a href="command_line_options.html#enable-memory-cache">--enable-memory-cache</a></td>
+<td><a href="omi/classomi_1_1msg_1_1ClearDiskCache.html">omi::msg::ClearDiskCache</a></td>
+</tr>
+<tr>
+<td><a href="https://v8.dev/blog/code-caching-for-devs">Code cache</a></td>
+<td><code>&lt;context&gt;/Code Cache</code></td>
+<td>32MB</td>
+<td><a href="preferences.html#code-cache-max-size">code.cache.max_size</a></td>
+<td>None</td>
+</tr>
+<tr>
+<td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies">Cookies</a></td>
+<td><code>&lt;context&gt;/cookies</code>, <code>&lt;context&gt;/cookies-journal</code></td>
+<td>3300 entries is ~13MB</td>
+<td><a href="preferences.html#max_cookies">max_cookies</a></td>
+<td><a href="omi/classomi_1_1msg_1_1ClearCookies.html">omi::msg::ClearCookies</a></td>
+</tr>
+<tr>
+<td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Client_hints">Client hints</a></td>
+<td><code>&lt;context&gt;/client_hints.json</code></td>
+<td>2MB</td>
+<td>None</td>
+<td>None</td>
+</tr>
+<tr>
+<td><a href="https://web.dev/cache-api-quick-guide/">Cache Storage API</a></td>
+<td><code>&lt;context&gt;/Service Worker/</code></td>
+<td>16MB (pool)</td>
+<td><a href="preferences.html#temporary_storage_limit">temporary_storage_limit</a></td>
+<td>None</td>
+</tr>
+<tr>
+<td><a href="https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API">IndexedDB</a></td>
+<td><code>&lt;context&gt;/IndexedDB/</code></td>
+<td>16MB (pool)</td>
+<td><a href="preferences.html#temporary_storage_limit">temporary_storage_limit</a></td>
+<td>None</td>
+</tr>
+<tr>
+<td><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage">Local Storage</a></td>
+<td><code>&lt;context&gt;/Local Storage/</code></td>
+<td>16MB (5MB per application)</td>
+<td><a href="preferences.html#local_storage_limit">local_storage_limit</a></td>
+<td><a href="omi/classomi_1_1msg_1_1ClearLocalStorage.html">omi::msg::ClearLocalStorage</a></td>
+</tr>
+</tbody>
+</table>
+<p>Discontinued (limited or no support): <a href="https://developer.mozilla.org/en-US/docs/Web/API/File_and_Directory_Entries_API">File System API</a>, <a href="https://www.w3.org/TR/webdatabase/">WebSQL</a>.</p>
+<p>Supporting directories, using small amounts of data. Reserving 0.5 MB
+storage per context should be sufficient:</p>
+<ul>
+<li><code>&lt;context&gt;/blob_storage/</code></li>
+<li><code>&lt;context&gt;/databases/</code></li>
+<li><code>&lt;context&gt;/QuotaManager</code>, <code>&lt;context&gt;/QuotaManager-journal</code></li>
+</ul>
+<h3 id="extended-use-cases">Extended use cases</h3>
+<p>Specific use cases will have their own persistent storage. For example
+the Open Internet Module has a separate configuration file as well as
+bookmark and history state files stored in the context dedicated
+storage area. In many cases the use case specific storage overhead is
+insignificant compared to the web data storage, making the 'per
+context' maximum disk usage from above a valid estimate also in this case.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

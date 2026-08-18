@@ -1,0 +1,407 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Integration of the Vewd OIPF Framework</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Integration of the Vewd OIPF Framework</h1>
+<p>The Vewd OIPF framework is a thin wrapper layer between JavaScript interfaces
+and their C++ implementation on a platform level. This implementation must be
+created by the user. In order to facilitate this, Vewd exposes the appropriate
+<a href="uva/index.html">UVA backends</a>, which can be distinguished via a reference to
+the DAE specification in their header files. It is not required to implement all
+of them; it depends on a project's use case. Unimplemented backends will make
+calls to corresponding JavaScript functions impossible (they will be
+"undefined").</p>
+<p>The list of available OOIF-UVA backends can be found <a href="uva/group__ooifuva__api.html">in the UVA doxygen
+documentation</a>.</p>
+<h2 id="mappings-between-ooif-javascript-and-c-integration">Mappings between OOIF JavaScript and C++ integration</h2>
+<p>Each plain data type that is built-in into the JavaScript language is mapped to
+the plain data type on the integration level. Each complex data type is
+represented as a separate UVA backend.</p>
+<table>
+<thead>
+<tr>
+<th>JavaScript type</th>
+<th>C++ type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Number</code></td>
+<td><code>double</code></td>
+</tr>
+<tr>
+<td><code>Integer</code></td>
+<td><code>int</code></td>
+</tr>
+<tr>
+<td><code>String</code></td>
+<td><code>std::string</code></td>
+</tr>
+<tr>
+<td><code>Boolean</code></td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><code>CustomOIPFInterface</code></td>
+<td><code>UVACustomOIPFInterface</code></td>
+</tr>
+</tbody>
+</table>
+<p>As an example, let's take part of the OIPF's MetadataSearch JavaScript interface,
+which consists of a following methods and properties:</p>
+<table>
+<thead>
+<tr>
+<th>MetadataSearch interface - DAE 7.12.2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>readonly int searchTarget</code></td>
+</tr>
+<tr>
+<td><code>readonly SearchResults result</code></td>
+</tr>
+<tr>
+<td><code>void setQuery(Query query)</code></td>
+</tr>
+<tr>
+<td><code>Query createQuery(string field, int comparison, string value)</code></td>
+</tr>
+<tr>
+<td><code>void findProgrammesFromStream(Channel channel, nullable int startTime)</code></td>
+</tr>
+</tbody>
+</table>
+<p>The above interface has its C++ counterpart declared as follows:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code><span style="color: #2838b0">class</span> <span style="color: #287088">UVAMetadataSearch</span> <span style="color: #888888">{</span>
+<span style="color: #2838b0">public</span><span style="color: #666666">:</span>
+  UVAMetadataSearch<span style="color: #888888">();</span>
+  <span style="color: #2838b0">virtual</span> <span style="color: #666666">~</span>UVAMetadataSearch<span style="color: #888888">();</span>
+
+  <span style="color: #888888; font-style: italic">/**</span>
+<span style="color: #888888; font-style: italic">     This function corresponds to the OIPF property &quot;searchTarget&quot; as defined in the DAE [7.12.2.1].</span>
+<span style="color: #888888; font-style: italic">  */</span>
+  <span style="color: #2838b0">virtual</span> UVA_STATUS <span style="color: #785840">getSearchTarget</span><span style="color: #888888">(</span><span style="color: #2838b0; font-style: italic">int</span><span style="color: #666666">*</span> <span style="color: #2838b0">const</span> search_target_value<span style="color: #888888">);</span>
+  <span style="color: #888888; font-style: italic">/**</span>
+<span style="color: #888888; font-style: italic">     This function corresponds to the OIPF property &quot;result&quot; as defined in the DAE [7.12.2.1].</span>
+<span style="color: #888888; font-style: italic">  */</span>
+  <span style="color: #2838b0">virtual</span> UVA_STATUS getResult<span style="color: #888888">(</span>std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span><span style="color: #888888">;</span>UVASearchResults<span style="color: #666666">&gt;&amp;</span> result_value<span style="color: #888888">);</span>
+  <span style="color: #888888; font-style: italic">/**</span>
+<span style="color: #888888; font-style: italic">     This function corresponds to the OIPF method &quot;setQuery&quot; as defined in the DAE [7.12.2.2].</span>
+<span style="color: #888888; font-style: italic">  */</span>
+  <span style="color: #2838b0">virtual</span> UVA_STATUS <span style="color: #785840">setQuery</span><span style="color: #888888">(</span><span style="color: #2838b0">const</span> std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVAQuery<span style="color: #666666">&gt;&amp;</span> query<span style="color: #888888">);</span>
+  <span style="color: #888888; font-style: italic">/**</span>
+<span style="color: #888888; font-style: italic">     This function corresponds to the OIPF method &quot;createQuery&quot; as defined in the DAE [7.12.2.2].</span>
+<span style="color: #888888; font-style: italic">  */</span>
+  <span style="color: #2838b0">virtual</span> UVA_STATUS <span style="color: #785840">createQuery</span><span style="color: #888888">(</span><span style="color: #2838b0">const</span> std<span style="color: #666666">::</span>string<span style="color: #666666">&amp;</span> field<span style="color: #888888">,</span> <span style="color: #2838b0; font-style: italic">int</span> comparison<span style="color: #888888">,</span> <span style="color: #2838b0">const</span> std<span style="color: #666666">::</span>string<span style="color: #666666">&amp;</span> value<span style="color: #888888">,</span> std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVAQuery<span style="color: #666666">&gt;&amp;</span> return_value<span style="color: #888888">);</span>
+  <span style="color: #888888; font-style: italic">/**</span>
+<span style="color: #888888; font-style: italic">     This function corresponds to the OIPF method &quot;findProgrammesFromStream&quot; as defined in the DAE [7.12.2.2].</span>
+<span style="color: #888888; font-style: italic">  */</span>
+  <span style="color: #2838b0">virtual</span> UVA_STATUS <span style="color: #785840">findProgrammesFromStream</span><span style="color: #888888">(</span><span style="color: #2838b0">const</span> std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVAChannel<span style="color: #666666">&gt;</span> channel<span style="color: #888888">,</span> UVAValueStatus startTime_value_status<span style="color: #888888">,</span> <span style="color: #2838b0; font-style: italic">int</span> startTime<span style="color: #888888">);</span>
+<span style="color: #888888">};</span>
+</code></pre></div>
+
+<p>The user must create a class that implements the <code>UVAMetadataSearch</code> interface
+(derive from it). Such a class must implement the functions from the parent's
+interface. The functions' names correspond to the elements of the considered
+JavaScript interface. If a JavaScript property is marked as "readonly" then only
+the "get" function (i.e, the getter) is present, otherwise "get" and "set"
+(i.e., the setter) functions will exist. Some JavaScript properties or
+functions' arguments might be <code>null</code> or undefined. In such case, an additional
+argument of type <code>UVAValueStatus</code> is provided. Its value indicates that the
+argument next to it is <code>null</code>, <code>undefined</code>, or has a meaningful value. Only the
+arguments which have a value will be read or set by the integration. The table
+below shows examples of the type mappings:</p>
+<table>
+<thead>
+<tr>
+<th>JavaScript type</th>
+<th>C++ type (getters)</th>
+<th>C++ type (setters)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Number</code></td>
+<td><code>double* const</code></td>
+<td><code>double</code></td>
+</tr>
+<tr>
+<td><code>Integer</code></td>
+<td><code>int* const</code></td>
+<td><code>int</code></td>
+</tr>
+<tr>
+<td><code>Boolean</code></td>
+<td><code>bool* const</code></td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><code>String</code></td>
+<td><code>std::string&amp;</code></td>
+<td><code>const std::string&amp;</code></td>
+</tr>
+<tr>
+<td><code>CustomOIPFInterface</code></td>
+<td><code>std::shared_ptr&lt;UVACustomOIPFInterface&gt;</code></td>
+<td><code>const std::shared_ptr&lt;UVACustomOIPFInterface&gt;</code></td>
+</tr>
+<tr>
+<td><code>Number[]</code></td>
+<td><code>std::vector&lt;double&gt;&amp;</code></td>
+<td><code>const std::vector&lt;double&gt;&amp;</code></td>
+</tr>
+<tr>
+<td><code>IntegerCollection</code></td>
+<td><code>std::shared_ptr&lt;UVAIntegerCollection&gt;&amp;</code></td>
+<td><code>const std::shared_ptr&lt;UVAIntegerCollection&gt;&amp;</code></td>
+</tr>
+<tr>
+<td><code>StringCollection</code></td>
+<td><code>std::shared_ptr&lt;UVAStringCollection&gt;&amp;</code></td>
+<td><code>const std::shared_ptr&lt;UVAStringCollection&gt;&amp;</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="passing-data-and-memory-ownership">Passing data and memory ownership</h2>
+<p>All data passed from and to the integration through OOIF-UVA backends shall be
+created on the stack, unless smart pointers are used. Vewd does not take any
+responsibility for the memory allocated on the integration side. This allows for
+only certain types of operations:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>    UVA_STATUS UVAMetadataSearch<span style="color: #666666">::</span>getSearchTarget<span style="color: #888888">(</span><span style="color: #2838b0; font-style: italic">int</span><span style="color: #666666">*</span> <span style="color: #2838b0">const</span> search_target_value<span style="color: #888888">)</span>
+    <span style="color: #888888">{</span>
+      <span style="color: #2838b0; font-style: italic">int</span> some_value <span style="color: #666666">=</span> <span style="color: #444444">5</span><span style="color: #888888">;</span>
+      <span style="color: #666666">*</span>search_target_value <span style="color: #666666">=</span> <span style="color: #444444">10</span><span style="color: #888888">;</span>  <span style="color: #888888; font-style: italic">// OK</span>
+      search_target_value <span style="color: #666666">=</span> <span style="color: #2838b0">new</span> <span style="color: #2838b0; font-style: italic">int</span><span style="color: #888888">(</span><span style="color: #444444">10</span><span style="color: #888888">);</span>  <span style="color: #888888; font-style: italic">// WRONG</span>
+      search_target_value <span style="color: #666666">=</span> <span style="color: #666666">&amp;</span>some_value<span style="color: #888888">;</span>  <span style="color: #888888; font-style: italic">// WRONG</span>
+      <span style="color: #2838b0">return</span> UVA_OK<span style="color: #888888">;</span>
+    <span style="color: #888888">}</span>
+</code></pre></div>
+
+<p>Getters that require to return some interface accept a reference argument of
+type being a <strong>shared pointer</strong> to UVA interface object. This allows the
+automation of the life-time of such an interface and makes the whole OOIF-UVA
+backends' concept memory-leak free.</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>    UVA_STATUS <span style="color: #785840">getResult</span><span style="color: #888888">(</span>std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVASearchResults<span style="color: #666666">&gt;&amp;</span> result_value<span style="color: #888888">)</span>
+    <span style="color: #888888">{</span>
+      result_value <span style="color: #666666">=</span> std<span style="color: #666666">::</span>make_shared<span style="color: #666666">&lt;</span>UVASearchResultsImpl<span style="color: #666666">&gt;</span><span style="color: #888888">();</span>  <span style="color: #888888; font-style: italic">// OK</span>
+      result_value<span style="color: #888888">.</span>reset<span style="color: #888888">(</span><span style="color: #2838b0">new</span> UVASearchResultsImpl<span style="color: #888888">());</span>  <span style="color: #888888; font-style: italic">// OK</span>
+      result_value <span style="color: #666666">=</span> some_other_shared_ptr<span style="color: #888888">;</span>  <span style="color: #888888; font-style: italic">// OK</span>
+      <span style="color: #2838b0">return</span> UVA_OK<span style="color: #888888">;</span>
+    <span style="color: #888888">}</span>
+</code></pre></div>
+
+<p>When the OOIF's interface instance is passed from Vewd Core to the integration,
+it can be easily cast to the platform type, because it must have been created
+on the platform side before.</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>    UVA_STATUS <span style="color: #785840">findProgrammesFromStream</span><span style="color: #888888">(</span><span style="color: #2838b0">const</span> std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVAChannel<span style="color: #666666">&gt;&amp;</span> channel<span style="color: #888888">,</span> UVAValueStatus startTime_value_status<span style="color: #888888">,</span> <span style="color: #2838b0; font-style: italic">int</span> startTime<span style="color: #888888">)</span>
+    <span style="color: #888888">{</span>
+      std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVAChannelImpl<span style="color: #666666">&gt;</span> channel_impl <span style="color: #666666">=</span> std<span style="color: #666666">::</span>static_pointer_cast<span style="color: #666666">&lt;</span>UVAChannelImpl<span style="color: #666666">&gt;</span><span style="color: #888888">(</span>channel<span style="color: #888888">);</span>  <span style="color: #888888; font-style: italic">// OK</span>
+      <span style="color: #2838b0">if</span> <span style="color: #888888">(</span>startTime_value_status <span style="color: #666666">==</span> UVA_NULL_VALUE<span style="color: #888888">)</span>
+        channel_impl<span style="color: #666666">-&gt;</span>do_something_1<span style="color: #888888">(...);</span>
+      <span style="color: #2838b0">else</span> <span style="color: #2838b0">if</span> <span style="color: #888888">(</span>startTime_value_status <span style="color: #666666">==</span> UVA_UNDEFINED_VALUE<span style="color: #888888">)</span>
+        channel_impl<span style="color: #666666">-&gt;</span>do_something_2<span style="color: #888888">(...);</span>
+      <span style="color: #2838b0">else</span>
+        channel_impl<span style="color: #666666">-&gt;</span>do_something_3<span style="color: #888888">(</span>startTime<span style="color: #888888">,</span> <span style="color: #888888">...);</span>
+      <span style="color: #2838b0">return</span> UVA_OK<span style="color: #888888">;</span>
+    <span style="color: #888888">}</span>
+</code></pre></div>
+
+<p>Arrays are exchanged between the integration and Vewd Core as STL's vector
+containers. Regardless of the getter or setter methods, the container is held on
+the Vewd side. The integration only has to fill it with elements or read it when
+needed. Below is an example of array data type use in the integration:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>    UVA_STATUS UVAConfiguration<span style="color: #666666">::</span>getDtt_network_ids<span style="color: #888888">(</span>UVAValueStatus<span style="color: #666666">*</span> <span style="color: #2838b0">const</span> dtt_network_ids_status<span style="color: #888888">,</span> std<span style="color: #666666">::</span>vector<span style="color: #666666">&lt;</span><span style="color: #2838b0; font-style: italic">double</span><span style="color: #666666">&gt;&amp;</span> dtt_network_ids<span style="color: #888888">)</span> <span style="color: #888888">{</span>
+      dtt_network_ids<span style="color: #888888">.</span>push_back<span style="color: #888888">(</span><span style="color: #444444">2.0</span><span style="color: #888888">);</span>  <span style="color: #888888; font-style: italic">// OK</span>
+      dtt_network_ids<span style="color: #888888">.</span>insert<span style="color: #888888">(</span>dtt_network_ids<span style="color: #888888">.</span>begin<span style="color: #888888">(),</span> <span style="color: #444444">1.0</span><span style="color: #888888">);</span>  <span style="color: #888888; font-style: italic">// OK</span>
+      dtt_network_ids<span style="color: #888888">.</span>resize<span style="color: #888888">(</span><span style="color: #444444">5</span><span style="color: #888888">,</span> <span style="color: #444444">4.0</span><span style="color: #888888">);</span>  <span style="color: #888888; font-style: italic">// OK</span>
+      dtt_network_ids<span style="color: #888888">[</span><span style="color: #444444">2</span><span style="color: #888888">]</span> <span style="color: #666666">=</span> <span style="color: #444444">3.0</span><span style="color: #888888">;</span>  <span style="color: #888888; font-style: italic">// OK</span>
+      dtt_network_ids<span style="color: #888888">.</span>erase<span style="color: #888888">(</span>dtt_network_ids<span style="color: #888888">.</span>end<span style="color: #888888">()</span> <span style="color: #666666">-</span> <span style="color: #444444">1</span><span style="color: #888888">);</span>  <span style="color: #888888; font-style: italic">// OK</span>
+      <span style="color: #666666">*</span>dtt_network_ids_status <span style="color: #666666">=</span> UVA_VALUE<span style="color: #888888">;</span>
+      <span style="color: #2838b0">return</span> UVA_OK<span style="color: #888888">;</span>
+    <span style="color: #888888">}</span>
+</code></pre></div>
+
+<p>In addition to the normal arrays, the OIPF sepcification defines also the
+<code>Collection</code> template for storing series of data/objects. For details please
+refer to Annex K.1 of DAE specification. To ease the integration Vewd provides
+the <code>UVA::Collection</code> template as well as predefined <code>UVAIntegerCollection</code> and
+<code>UVAStringCollection</code> types which, apart from their standard interface, contain
+the utility methods for building the <code>Collections</code>. For examples of usage please
+refer to the below snippets.</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>UVA_STATUS <span style="color: #785840">getSIDescriptors</span><span style="color: #888888">(</span><span style="color: #2838b0; font-style: italic">int</span> descriptorTag<span style="color: #888888">,</span> <span style="color: #2838b0; font-style: italic">int</span> descriptorTagExtension<span style="color: #888888">,</span> UVAStringCollection<span style="color: #666666">&amp;</span> return_value<span style="color: #888888">)</span>
+<span style="color: #888888">{</span>
+  return_value<span style="color: #888888">.</span>clear<span style="color: #888888">();</span>
+  return_value<span style="color: #888888">.</span>pushBack<span style="color: #888888">(</span><span style="color: #b83838">&quot;string one&quot;</span><span style="color: #888888">);</span>  <span style="color: #888888; font-style: italic">// OK</span>
+  return_value<span style="color: #888888">.</span>setCollectionItem<span style="color: #888888">(</span><span style="color: #444444">1</span><span style="color: #888888">,</span> <span style="color: #b83838">&quot;string two&quot;</span><span style="color: #888888">);</span>  <span style="color: #888888; font-style: italic">// not supported`</span>
+  <span style="color: #2838b0">return</span> UVA_OK<span style="color: #888888">;</span>
+<span style="color: #888888">}</span>
+</code></pre></div>
+
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>UVA_STATUS <span style="color: #785840">setCapabilities</span><span style="color: #888888">(</span><span style="color: #2838b0">const</span> UVAIntegerCollection<span style="color: #666666">&amp;</span> capabilities<span style="color: #888888">)</span>
+<span style="color: #888888">{</span>
+  <span style="color: #2838b0">const</span> UVAIntegerCollection<span style="color: #666666">::</span>CollectionType<span style="color: #666666">&amp;</span> container <span style="color: #666666">=</span>
+      capabilites<span style="color: #888888">.</span>getRawContainer<span style="color: #888888">();</span>
+  <span style="color: #2838b0; font-style: italic">size_t</span> index <span style="color: #666666">=</span> <span style="color: #444444">0</span><span style="color: #888888">;</span>
+  <span style="color: #2838b0">for</span> <span style="color: #888888">(</span><span style="color: #2838b0">auto</span><span style="color: #666666">&amp;</span> <span style="color: #289870">item</span> <span style="color: #888888">:</span> container<span style="color: #888888">)</span> <span style="color: #888888">{</span>
+    std<span style="color: #666666">::</span>cout <span style="color: #666666">&lt;&lt;</span> <span style="color: #b83838">&quot;capability: &quot;</span> <span style="color: #666666">&lt;&lt;</span> item
+              <span style="color: #666666">&lt;&lt;</span> <span style="color: #b83838">&quot; at position &quot;</span> <span style="color: #666666">&lt;&lt;</span> index <span style="color: #666666">&lt;&lt;</span> std<span style="color: #666666">::</span>endl<span style="color: #888888">;</span>
+    <span style="color: #666666">++</span>index<span style="color: #888888">;</span>
+  <span style="color: #888888">}</span>
+  <span style="color: #2838b0">return</span> UVA_OK<span style="color: #888888">;</span>
+<span style="color: #888888">}</span>
+</code></pre></div>
+
+<h2 id="instantiation-of-ooif-uva-backends">Instantiation of OOIF-UVA backends</h2>
+<p>The Vewd OIPF Framework provides the UVAOOIFBackendFactory interface for the
+creation of some specific UVA backends, which are accessible in the JavaScript
+as global objects or in HTML as <code>&lt;object&gt;</code> with mimetype. Other UVA backends can
+be obtained from properties or methods of these backends.</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code><span style="color: #2838b0">class</span> <span style="color: #287088">UVAOOIFBackendFactory</span>
+<span style="color: #888888">{</span>
+<span style="color: #2838b0">public</span><span style="color: #666666">:</span>
+  UVAOOIFBackendFactory<span style="color: #888888">();</span>
+  <span style="color: #2838b0">virtual</span> <span style="color: #666666">~</span>UVAOOIFBackendFactory<span style="color: #888888">();</span>
+
+  <span style="color: #2838b0">virtual</span> UVA_STATUS <span style="color: #785840">createCapabilities</span><span style="color: #888888">(</span>std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVACapabilities<span style="color: #666666">&gt;&amp;</span> backend<span style="color: #888888">);</span>
+  <span style="color: #2838b0">virtual</span> UVA_STATUS <span style="color: #785840">createCSManager</span><span style="color: #888888">(</span>std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVACSManager<span style="color: #666666">&gt;&amp;</span> backend<span style="color: #888888">);</span>
+  <span style="color: #2838b0">virtual</span> UVA_STATUS <span style="color: #785840">createGatewayInfo</span><span style="color: #888888">(</span>std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVAGatewayInfo<span style="color: #666666">&gt;&amp;</span> backend<span style="color: #888888">);</span>
+  <span style="color: #2838b0">virtual</span> UVA_STATUS <span style="color: #785840">createMasterConfiguration</span><span style="color: #888888">(</span>std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVAMasterConfiguration<span style="color: #666666">&gt;&amp;</span> backend<span style="color: #888888">);</span>
+  <span style="color: #2838b0">virtual</span> UVA_STATUS <span style="color: #785840">createDownloadTrigger</span><span style="color: #888888">(</span>std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVADownloadTrigger<span style="color: #666666">&gt;&amp;</span> backend<span style="color: #888888">);</span>
+  <span style="color: #2838b0">virtual</span> UVA_STATUS <span style="color: #785840">createDownloadManager</span><span style="color: #888888">(</span>std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVADownloadManager<span style="color: #666666">&gt;&amp;</span> backend<span style="color: #888888">);</span>
+  <span style="color: #2838b0">virtual</span> UVA_STATUS <span style="color: #785840">createCorrelationTimestamp</span><span style="color: #888888">(</span>std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVACorrelationTimestamp<span style="color: #666666">&gt;&amp;</span> backend<span style="color: #888888">);</span>
+  <span style="color: #2838b0">virtual</span> UVA_STATUS <span style="color: #785840">createMediaSwitcher</span><span style="color: #888888">(</span>std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVAMediaSwitcher<span style="color: #666666">&gt;&amp;</span> backend<span style="color: #888888">);</span>
+  <span style="color: #2838b0">virtual</span> UVA_STATUS <span style="color: #785840">createMediaSynchroniser</span><span style="color: #888888">(</span>std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVAMediaSynchroniser<span style="color: #666666">&gt;&amp;</span> backend<span style="color: #888888">);</span>
+  <span style="color: #2838b0">virtual</span> UVA_STATUS <span style="color: #785840">createSearchManager</span><span style="color: #888888">(</span>std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVASearchManager<span style="color: #666666">&gt;&amp;</span> backend<span style="color: #888888">);</span>
+  <span style="color: #2838b0">virtual</span> UVA_STATUS <span style="color: #785840">createOipfObjectFactory</span><span style="color: #888888">(</span>std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVAOipfObjectFactory<span style="color: #666666">&gt;&amp;</span> backend<span style="color: #888888">);</span>
+  <span style="color: #2838b0">virtual</span> UVA_STATUS <span style="color: #785840">createParentalControlManager</span><span style="color: #888888">(</span>std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVAParentalControlManager<span style="color: #666666">&gt;&amp;</span> backend<span style="color: #888888">);</span>
+  <span style="color: #2838b0">virtual</span> UVA_STATUS <span style="color: #785840">createRecordingScheduler</span><span style="color: #888888">(</span>std<span style="color: #666666">::</span>shared_ptr<span style="color: #666666">&lt;</span>UVARecordingScheduler<span style="color: #666666">&gt;&amp;</span> backend<span style="color: #888888">);</span>
+<span style="color: #888888">};</span>
+</code></pre></div>
+
+<p>Integrators must implement the UVAOOIFBackendFactory interface. If the custom
+integration does not support some of the interfaces, then the
+<code>UVA_NOT_SUPPORTED</code> shall be returned. However, this means that some of OOIF
+features will not be available (an exception is thrown when they are used in
+JavaScript).</p>
+<p><strong>According to the rules stated above, the UVA backend must implement and expose
+the following function:</strong></p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>    <span style="color: #2838b0">extern</span> <span style="color: #b83838">&quot;C&quot;</span> UVAOOIFBackendFactory<span style="color: #666666">*</span> UVA_RequestOOIFBackendFactory<span style="color: #888888">();</span>
+</code></pre></div>
+
+<p>This function must return an instance of the implementation class. Vewd Core
+takes ownership of memory allocated by this class, which means user <strong>must not</strong>
+delete this object. Vewd Core will do this when needed.</p>
+<p>To assure that the correct UVA OOIF backend library will be loaded integration
+must set <code>$UVA_OOIF_BACKEND</code> environment variable. It can be an absolute path or
+just a name of the library which should be loaded. In case when only name is
+specifed browser will look for it in <code>$BROWSER_DIR/uva_ooif_backends</code> and
+<code>./lib</code> directories.</p>
+<h2 id="return-codes">Return codes</h2>
+<p>There are four possible return values available for UVA backend methods:</p>
+<ul>
+<li><code>UVA_ERROR</code></li>
+<li><code>UVA_OK</code></li>
+<li><code>UVA_NOT_SUPPORTED</code></li>
+<li><code>UVA_NOT_INITIALIZED</code></li>
+</ul>
+<p>If some UVA backend's method is implemented and execution was successful, then
+the <code>UVA_OK</code> status shall be returned; otherwise, it is up to the user to decide
+which status code matches most closely. Currently, every status code different
+from <code>UVA_OK</code> will result in an exception being thrown within the corresponding
+JavaScript code (literally: "DomException").</p>
+<h2 id="events">Events</h2>
+<p>Integration is allowed to raise OIPF events. The OOIF-UVA backends supporting
+that feature provide special event sub-classes, which are serialized inside Vewd
+Core and changed into JavaScript events (if the corresponding listeners are
+already registered in JavaScript). If the OOIF-UVA backend gives the ability to
+throw events, there is a method to be implemented in the integration:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>    <span style="color: #2838b0">virtual</span> <span style="color: #2838b0; font-style: italic">void</span> <span style="color: #785840">setClient</span><span style="color: #888888">(</span>UVAOOIFClient<span style="color: #666666">*</span> client<span style="color: #888888">)</span> <span style="color: #888888">{}</span>
+</code></pre></div>
+
+<p>The <code>UVAOOIFClient</code> interface passed in the mentioned function is valid during
+the lifetime of the UVA-OOIF backend. It is good practice to copy and keep it as
+a member of UVA-OOIF backend instance. The memory allocated within it will be
+automatically deleted upon backend destruction, so no manual call to free or
+delete is required. The client exposes the <code>handleEvent</code> function. Its parameter
+will be a heap-allocated instance of a mentioned event sub-class available in
+the UVA-OOIF backend. The client delivered in the setClient method is allowed to
+cast events bound to the certain UVA backend. For instance, it is not possible
+to throw a DownloadStateChange event from the client delivered in the
+VideoBroadcast UVA backend; the only client that can handle such event is the
+one from the DownloadManager UVA backend.</p>
+<h2 id="security-model">Security model</h2>
+<p>Some UVA-OOIF backend functions might not be called by Vewd due to security
+exceptions. In such cases, a "SecurityException" is thrown in the JavaScript.
+The HbbTV specification (table A.2) describes the situations when this happens
+&mdash; for example, if an HbbTV application that is broadcast independent tries
+to call some broadcast-related OIPF API. Vewd makes decisions about the
+restrictions set on HbbTV applications automatically.</p>
+<h2 id="backends-lifetime">Backends lifetime</h2>
+<p>Memory once passed to the backend's shared pointer shall never be freed
+manually. Vewd Core will do the deallocation when last copy of the backend's
+shared pointer is removed. Therefore, it is strongly advised that the objects
+are always accessed through the shared pointers. Passing and keeping raw
+pointers is discouraged
+as it may lead to crashes.</p>
+<p>Each OOIF JavaScript object is represented on the integration side by the
+UVA-OOIF backend opaqued in the shared pointer. There might be a case, that
+integration holds some copies of such shared pointer, but the JavaScript engine
+does not need it anymore (due to e.g. garbage collection), then the</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>    <span style="color: #2838b0">virtual</span> <span style="color: #2838b0; font-style: italic">void</span> <span style="color: #785840">invalidate</span><span style="color: #888888">()</span> <span style="color: #888888">{}</span>
+</code></pre></div>
+
+<p>method is called along with</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>    <span style="color: #2838b0">virtual</span> <span style="color: #2838b0; font-style: italic">void</span> <span style="color: #785840">setClient</span><span style="color: #888888">(</span><span style="color: #2838b0">nullptr</span><span style="color: #888888">)</span> <span style="color: #888888">{}</span>
+</code></pre></div>
+
+<p>If the <code>invalidate()</code> call is received on the last instance of the shared
+pointer, it will be followed by a call to its destructor.</p>
+<h2 id="threading">Threading</h2>
+<p>All UVA backends are created in the main browser process, but on the dedicated
+UVA thread. Therefore, integration shall assure the proper synchronization when
+data is exchanged between backends implementation and the platform's code.</p>
+<h2 id="performance">Performance</h2>
+<p>Due to the multi-process architecture of Vewd Core (and underlying Chromium),
+and the fact that the backend implementation of OIPF API requires platform
+access and thus resides in browser process, the execution of OIPF API calls
+involve the inter-process communication which contributes to its time-wise cost.</p>
+<p>While the cost is negligible for most API objects and their usual usages and
+does not affect the responsiveness or performance of applications, there exist
+scenarios where it would have introduced a noticeable penalty with most notable
+example of the collection of <code>Programme</code> objects returned from metadata
+searches.</p>
+<p>In order to mitigate the OIPF objects property access in such scenarios, Vewd
+Core bulk-sends and pre-caches the values of certain properties in advance for
+certain API objects. While, for the identified cases, the immutability of the
+values is implied from the OIPF specification, should the particular
+implementation require to update the values, the cached values can be
+invalidated using <code>CacheUpdateRequestAsyncEvent</code> UVA event.</p>
+<p><strong>List of properties being subject to precaching:</strong></p>
+<ul>
+<li><code>AVComponent</code> object</li>
+<li><code>Programme</code> object</li>
+<li><code>ParentalRating</code> object</li>
+<li>Following <code>MetadataSearch</code> properties:</li>
+<li><code>searchTarget</code></li>
+<li>Following <code>AVControl</code> properties:</li>
+<li><code>loop</code></li>
+</ul>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

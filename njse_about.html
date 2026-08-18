@@ -1,0 +1,76 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Introduction to Vewd's Native JavaScript Extensions</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Introduction to Vewd's Native JavaScript Extensions</h1>
+<p>Vewd has developed native JavaScript extensions (NJSE) as a technique for
+extending the JavaScript environment of regular HTML documents with
+customer-made objects implemented in a compiled language. NJSE extensions can
+be used to expose any functionality that is available on the platform and
+accessible from native code to the JavaScript environment. The objects exposed
+may be allow-listed selectively for domains and schemes which can facilitate
+the backing platform implementation for Web UIs of the devices.</p>
+<p>NJSE provides the ability to implement:</p>
+<ul>
+<li>JavaScript objects with properties and methods</li>
+<li>Custom mime-types for use with &lt;object&gt; elements</li>
+</ul>
+<p>By default, these objects have no visual representation.</p>
+<p>As Vewd Core is a multi-process application, with web pages running in a
+sandboxed renderer process, this requires some process jumps. The NJSE plugins
+will run inside of the browser process. The process jumps are handled by Vewd
+Cores NJSE framework, and is rarely something an integrator has to take into
+account. A NJSE plugin can be exposed to any number of renderer processes,
+depending on what the integrator wants to do with said plugin.</p>
+<h3 id="_1"><a name="figure_4"></a></h3>
+<p align="center"><img alt="NJSE Architecture" src="njse_process_overview.svg" /> <br>
+<strong>Figure 4:</strong> NJSE Architecture</p>
+<p>In the figure above, only the <a href="omi_introduction.html">OMI integration</a> and the
+custom plugin is code that is provided by the integrator. The custom JS object
+available to web pages is automatically inserted into the renderer process by
+the Vewd Core plugin framework based on what API the custom plugin exposes.</p>
+<p>While it is preferred that APIs exposed to JavaScript follow modern
+practices of request-response design based on promises and asynchronous
+functions, which is followed for Vewd-created NJSE extension APIs, the
+existing TV specific APIs governed by specification bodies frequently
+exhibit the synchronous nature assuming the response is instantly
+available. In a multi-process web browser, providing synchronous access
+to resources leads to high cost in form of waiting for inter-process
+communication (IPC). In order to provide better performance for such
+use-cases Vewd Core implements:</p>
+<ul>
+<li>Cache of immutable values render-side.</li>
+<li>Bulk pre-transfer of related values when one value is requested.</li>
+<li>Loop prediction for access to collections.</li>
+</ul>
+<h2 id="example-plugins">Example plugins</h2>
+<p>The Vewd Core SDK package contains a few example plugins. These
+plugins can be found in the <code>demo_jsplugins</code> directory. These plugins
+are not loaded automatically.
+To load these plugins, use the
+<a href="command_line_options.html#jsplugins-dir"><code>--jsplugins-dir=&lt;path&gt;</code></a>
+flag or
+copy plugin library files and <code>plugins.json</code> to <code>$BROWSER_DIR/jsplugins</code>.</p>
+<h2 id="resources">Resources</h2>
+<p>For further information about NJSE, please see the following documents:</p>
+<ul>
+<li><a href="njse_howto.html">Writing a native JavaScript extension</a></li>
+<li><a href="ooif_uva_njse_conversions.html">How to use OOIF UVA objects in NJSE plugins</a></li>
+</ul>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,542 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Vewd package contents</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+  <h1>Vewd package contents</h1>
+
+  <dl>
+    <dt><a href="../3rdpartylibs">3rdpartylibs</a></dt>
+                    <dd>
+                    Additional libraries for various backends, if used on the platform.<ul></ul></dd><dt><a href="../allow_coredumps.bash">allow_coredumps.bash</a></dt>
+                    <dd>
+                    A script that enables core dumps from child processes,
+                     for debugging purposes.</dd><dt><a href="../bin">bin</a></dt>
+                    <dd>
+                    Directory containing the reference integration
+                     executables.<ul>
+                        <li>
+                        <span class="code">browser_service_demo</span>:
+                               Executable for the demo of the new service based browser.
+                        </li>
+                        <li>
+                        <span class="code">browser_ui</span>:
+                               Executable for the Vewd Browser demo.
+                        </li>
+                        <li>
+                        <span class="code">oipf</span>:
+                               Executable for the Open IPTV Forum DAE application
+                         manager reference integration.
+                        </li>
+                        <li>
+                        <span class="code">simple</span>:
+                               Executable for the simple reference integration.
+                        </li>
+                        <li>
+                        <span class="code">smoketest</span>:
+                               Experimental smoketest reference integration binary.
+                        </li>
+                        <li>
+                        <span class="code">omi_player</span>:
+                               Executable for the simple media player reference integration.
+                        </li></ul></dd><dt><a href="../browser_dir">browser_dir</a></dt>
+                    <dd>
+                    Static resource directory that contains runtime resources
+                     for the target platform.<ul>
+                        <li>
+                        <span class="code">browser_ui.pak</span>:
+                               Packed resources for the Vewd Browser.
+                        </li>
+                        <li>
+                        <span class="code">chrome-sandbox</span>:
+                               The setuid root sandbox executable. For this to be
+                         used it must be owned by root, have the setuid bit
+                         set, and be located in the same directory as the main
+                         executable.
+                        </li>
+                        <li>
+                        <span class="code">chrome_crashpad_handler</span>:
+                               Crash handler used for creating minidumps. See
+                         generating_crash_reports.html for more information
+                        </li>
+                        <li>
+                        <span class="code">chromevox.pak</span>:
+                               Packed resources for ChromeVoxNext TTS/screen reader.
+                        </li>
+                        <li>
+                        <span class="code">notifications.pak</span>:
+                               Packed resources for Web Notifications.
+                        </li>
+                        <li>
+                        <span class="code">subtitle_renderer.pak</span>:
+                               Packed resources for OmiMediaPlayer Subtitle Renderer.
+                        </li>
+                        <li>
+                        <span class="code">Fontconfig</span>:
+                               Directory containing fontconfig resources, used by
+                         the setup_fontconfig.sh script.
+                        </li>
+                        <li>
+                        <span class="code">icudtl.dat</span>:
+                               Contains the International Components for Unicode (ICU) data.
+                        </li>
+                        <li>
+                        <span class="code">omi_worker</span>:
+                               An executable used internally by OMI.  It must be
+                     readable and executable.
+                        </li>
+                        <li>
+                        <span class="code">resources.pak</span>:
+                               An internal data resource file required by OMI.
+                         It must be readable.
+                        </li>
+                        <li>
+                        <span class="code">virtual_keyboard_v2.pak</span>:
+                               Packed resources for the virtual keyboard v2.
+                        </li>
+                        <li>
+                        <span class="code">snapshot_blob.bin</span>:
+                               Startup data needed for v8.
+                        </li>
+                        <li>
+                        <span class="code">trace_configuration.json</span>:
+                               Configuration file for the tracing functionality.
+                        </li></ul></dd><dt><a href="../browser_dir/Fontconfig">browser_dir/Fontconfig</a></dt>
+                    <dd>
+                    <ul>
+                         <li>
+                         <span class="code">fonts.conf.template</span>
+                         </li></ul></dd><dt><a href="../browser_dir/browser_ui">browser_dir/browser_ui</a></dt>
+                    <dd>
+                    Directory containing the Vewd Browser Demo resource
+                     files.<ul>
+                         <li>
+                         <span class="code">imeui.html</span>
+                         </li>
+                         <li>
+                         <span class="code">settings.json</span>
+                         </li></ul></dd><ul></ul><ul></ul><dt><a href="../browser_dir/jsplugins">browser_dir/jsplugins</a></dt>
+                    <dd>
+                    Directory containing production jsplugins
+                     <a href="njse_about.html">NJSE plug-ins</a>.</dd><dt><a href="../browser_dir/locale">browser_dir/locale</a></dt>
+                    <dd>
+                    Directory containing the locale files, contains a set of reference
+                     languages by default.</dd><ul></ul><ul></ul><dt><a href="../browser_dir/tv_store">browser_dir/tv_store</a></dt>
+                    <dd>
+                    Directory containing the JSON configuration for the
+                      TV Store window.<ul>
+                         <li>
+                         <span class="code">tv_store.json</span>
+                         </li></ul></dd><dt><a href="../browser_dir/userjs">browser_dir/userjs</a></dt>
+                    <dd>
+                    Directory containing user javascript files.</dd><dt><a href="../browser_dir/uva_audioinput_backends">browser_dir/uva_audioinput_backends</a></dt>
+                    <dd>
+                    <ul>
+                         <li>
+                         <span class="code">libuvaaudioinputbackend-dummy.so</span>
+                         </li></ul></dd><dt><a href="../browser_dir/uva_backends">browser_dir/uva_backends</a></dt>
+                    <dd>
+                    Directory containing UVA backend(s) available for the
+                     target platform.<ul>
+                         <li>
+                         <span class="code">libuvabackend-dummy.so</span>
+                         </li></ul></dd><dt><a href="../browser_dir/uva_drm_backends">browser_dir/uva_drm_backends</a></dt>
+                    <dd>
+                    Directory containing UVA DRM backend(s) available for the
+                     target platform.<ul>
+                        <li>
+                        <span class="code">libuvadrmbackend-clearkey.so</span>:
+                               Clearkey DRM shared library.
+                        </li>
+                        <li>
+                        <span class="code">libuvadrmbackend-dummy.so</span>:
+                               Dummy DRM shared library.
+                        </li>
+                        <li>
+                        <span class="code">libuvadrmbackend-playready.so</span>:
+                               Playready DRM shared library.
+                        </li>
+                        <li>
+                        <span class="code">libuvadrmbackend-widevine.so</span>:
+                               Widevine DRM shared library.
+                        </li>
+                        <li>
+                        <span class="code">libuvadrmbackend-marlin.so</span>:
+                               Marlin DRM shared library.
+                        </li></ul></dd><dt><a href="../browser_dir/uva_ooif_backends">browser_dir/uva_ooif_backends</a></dt>
+                    <dd>
+                    Directory containing UVA OOIF backends.<ul></ul></dd><dt><a href="../browser_dir/uva_tts_backends">browser_dir/uva_tts_backends</a></dt>
+                    <dd>
+                    <ul>
+                         <li>
+                         <span class="code">libuvattsbackend-dummy.so</span>
+                         </li>
+                         <li>
+                         <span class="code">libuvattsbackend-pico.so</span>
+                         </li></ul></dd><dt><a href="../browser_dir/uva_tts_backends/pico_lang">browser_dir/uva_tts_backends/pico_lang</a></dt>
+                    <dd>
+                    Language and speaker files used by Pico.</dd><ul></ul><ul></ul><ul></ul><dt><a href="../browser_env.sh">browser_env.sh</a></dt>
+                    <dd>
+                    A script with environment variables needed to run
+                     the reference integrations included in the Vewd Core SDK
+                     package. It can be used when starting reference
+                     integration executables directly without the use of
+                     the <span class="code">run_browser.sh</span> script.</dd><dt><a href="../browser_home">browser_home</a></dt>
+                    <dd>
+                    Settings and runtime output directory. Currently only
+                     holds the cache and logs generated by the reference
+                     examples.<ul>
+                        <li>
+                        <span class="code">config.json</span>:
+                               A JSON file containing the preferences.
+                        </li></ul></dd><ul></ul><dt><a href="../demo_jsplugins">demo_jsplugins</a></dt>
+                    <dd>
+                    Directory containing pre-compiled examples of
+                     <a href="njse_about.html">NJSE plug-ins</a>.</dd><dt><a href=".">doc</a></dt>
+                    <dd>
+                    Directory containing the SDK documentation.<ul>
+                        <li>
+                        <span class="code">third_party_code.csv</span>:
+                               Third party licenses table.
+                        </li></ul></dd><dt><a href="components/index.html">doc/components</a></dt>
+                    <dd>
+                    Directory containing the Vewd Components doxygen
+                     documentation.</dd><dt><a href="omi/index.html">doc/omi</a></dt>
+                    <dd>
+                    Directory containing the OMI Message Interface (OMI)
+                     doxygen documentation.</dd><dt><a href="uva/index.html">doc/uva</a></dt>
+                    <dd>
+                    Directory containing the Unified Video Architecture
+                     API (UVA) doxygen documentation.</dd><dt><a href="../fonts">fonts</a></dt>
+                    <dd>
+                    Directory with fonts provided for evaluation purposes.</dd><dt><a href="../include">include</a></dt>
+                    <dd>
+                    Directory containing header files.</dd><dt><a href="../include/omi">include/omi</a></dt>
+                    <dd>
+                    Directory containing the OMI Message Interface (OMI)
+                     header files. See the
+                     <a href="omi_introduction.html#files">OMI introduction
+                     </a> for further details.</dd><dt><a href="../lib">lib</a></dt>
+                    <dd>
+                    Directory containing shared library files specific for
+                     the target platform.<ul>
+                        <li>
+                        <span class="code">libcap.so*</span>:
+                               The Linux Capabilities library, required for
+                         the unprivileged namespace sandbox.
+                        </li>
+                        <li>
+                        <span class="code">libfreebl3.so</span>:
+                               Symbolic link to a Network Security Services
+                         library that implements FIPS-compliant hashing
+                         functionality.
+                        </li>
+                        <li>
+                        <span class="code">libfreeblpriv3.so</span>:
+                               Symbolic link to a Network Security Services
+                         library that implements FIPS-compliant hashing
+                         functionality.
+                        </li>
+                        <li>
+                        <span class="code">libmxml.so*</span>:
+                               Tiny XML Library.
+                        </li>
+                        <li>
+                        <span class="code">libnative_egl.so</span>:
+                               Shared library for the integration between EGL
+                         and the native display/windowing system
+                         on the platform.
+                        </li>
+                        <li>
+                        <span class="code">libnspr4.so</span>:
+                               Symbolic link to a copy of the NetScape Portable
+                         Runtime Library, used by Network Security Service
+                         libraries.
+                        </li>
+                        <li>
+                        <span class="code">libnss3.so</span>:
+                               Symbolic link to the Network Security Service
+                         library.
+                        </li>
+                        <li>
+                        <span class="code">libnssckbi.so</span>:
+                               Symbolic link to a library that stores some root
+                         certificates, used by Network Security Service
+                         libraries.
+                        </li>
+                        <li>
+                        <span class="code">libnssdbm3.so</span>:
+                               Symbolic link to a database driver used by Network
+                         Security Service libraries.
+                        </li>
+                        <li>
+                        <span class="code">libnsspem.so</span>:
+                               Symbolic link to an optional library which adds
+                         support for OpenSSL .pem format files, to Network
+                         Security Service libraries.
+                        </li>
+                        <li>
+                        <span class="code">libnssutil3.so</span>:
+                               Symbolic link to a utility library used by the Network
+                         Security Services library.
+                        </li>
+                        <li>
+                        <span class="code">libplc4.so</span>:
+                               Symbolic link to a component of the NetScape
+                         Portable Runtime Library, containing portable
+                         C library function helpers.
+                        </li>
+                        <li>
+                        <span class="code">libplds4.so</span>:
+                               Symbolic link to a component of the NetScape
+                         Portable Runtime Library, containing data
+                         structure utilities.
+                        </li>
+                        <li>
+                        <span class="code">libsmime3.so</span>:
+                               Symbolic link to a NetScape Security Service S/MIME
+                         helper library, required for using some NSS utility
+                         binaries.
+                        </li>
+                        <li>
+                        <span class="code">libsoftokn3.so</span>:
+                               Symbolic link to a NetScape Security Service helper
+                         library.
+                        </li>
+                        <li>
+                        <span class="code">libsqlite3.so</span>:
+                               Symbolic link to the SQLite runtime library, which
+                         is used by NetScape Security Service code for its
+                         certificate database.
+                        </li>
+                        <li>
+                        <span class="code">libssl3.so</span>:
+                               Symbolic link to a NetScape Security Service helper
+                         library, which provides support for SSL/TLS
+                         connections.
+                        </li>
+                        <li>
+                        <span class="code">libomi.so</span>:
+                               Shared library for communicating with the
+                         Chromium-based Vewd Core.
+                        </li>
+                        <li>
+                        <span class="code">libomi_components.a</span>:
+                               The <a href="component_library.html">component
+                         library</a>, which provides helper utilities used by
+                         the example integrations.
+                        </li>
+                        <li>
+                        <span class="code">libuva.so</span>:
+                               Shared library for the Unified Video Architecture
+                         (UVA).
+                        </li>
+                        <li>
+                        <span class="code">libffmpeg.so</span>:
+                               FFmpeg shared library
+                        </li>
+                        <li>
+                        <span class="code">libmpc_api.so</span>:
+                               Media Pipeline Controller API library
+                        </li>
+                        <li>
+                        <span class="code">libuva2_hld.so</span>:
+                               UVA2 backend implementation library,
+                         using HighLevelDecoder architecture
+                        </li></ul></dd><ul></ul><dt><a href="../patches">patches</a></dt>
+                    <dd>
+                    Directory containing the patches applied to libraries.</dd><dt><a href="../pkg-info.json">pkg-info.json</a></dt>
+                    <dd>
+                    A json file containing information about the current
+                     package, such as included features, from where it was
+                     built etc.</dd><dt><a href="../qa">qa</a></dt>
+                    <dd>
+                    Tools and resources for testing<ul>
+                        <li>
+                        <span class="code">bin/uva2_hld_lua_test</span>:
+                               UVA2 HLD low-level testing utility
+                        </li>
+                        <li>
+                        <span class="code">hld_lua/*</span>:
+                               UVA2 HLD low-level test scripts
+                        </li></ul></dd><dt><a href="../readme.txt">readme.txt</a></dt>
+                    <dd>
+                    A file listing what compiler and flags were used
+                     to build the Vewd Core SDK package.</dd><dt><a href="../remove_optional_files.sh">remove_optional_files.sh</a></dt>
+                    <dd>
+                    Removes files listed in footprint reduction documentation.</dd><dt><a href="../run_browser.sh">run_browser.sh</a></dt>
+                    <dd>
+                    A script for running the pre-built reference integrations
+                     included in the Vewd Core SDK package.</dd><dt><a href="../setup_fontconfig.sh">setup_fontconfig.sh</a></dt>
+                    <dd>
+                    A script that generates a fonts.conf file to be picked
+                     up by fontconfig. It also makes sure that the cache used
+                     by fontconfig is up to date.</dd><dt><a href="../setup_sandbox.sh">setup_sandbox.sh</a></dt>
+                    <dd>
+                    Run this script as root to make the chrome-sandbox binary
+                     setuid root (otherwise the setuid sandbox won't be used).
+                     Note that this script itself is not required on production
+                     installs.</dd><dt><a href="../src">src</a></dt>
+                    <dd>
+                    Directory containing the OMI reference integration
+                     examples.</dd><dt><a href="../src/browser_service_demo">src/browser_service_demo</a></dt>
+                    <dd>
+                    Directory containing the source code for the demo of the new service
+                     based browser architecture.</dd><dt><a href="../src/browser_ui">src/browser_ui</a></dt>
+                    <dd>
+                    Directory containing the source code for the
+                     Vewd Browser demo.</dd><dt><a href="../src/components">src/components</a></dt>
+                    <dd>
+                    Directory containing the
+                     <a href="component_library.html">component library</a>
+                     source code. The component library provides helper
+                     utilities that are not part of the API per se, but are
+                     available to help the integrator with different features.</dd><dt><a href="../src/components/directfb">src/components/directfb</a></dt>
+                    <dd>
+                    Directory containing source code for components that are
+                     useful together with DirectFB. Such as the DirectFB display
+                     component that provides a simplified interface for
+                     displaying things on the screen.</dd><dt><a href="../src/components/input">src/components/input</a></dt>
+                    <dd>
+                    Directory containing the input component source code.
+                     The input component provides a platform-independent
+                     interface for handling input.</dd><dt><a href="../src/jsplugins/examples">src/jsplugins/examples</a></dt>
+                    <dd>
+                    Directory containing examples of Native JavaScript
+                     Extensions (JSPlugins) and HTML pages to show their
+                     functionality.</dd><dt><a href="../src/jsplugins/include">src/jsplugins/include</a></dt>
+                    <dd>
+                    Directory containing a header file with the Native
+                     JavaScript Extensions (JSPlugins) API.</dd><dt><a href="../src/native_egl">src/native_egl</a></dt>
+                    <dd>
+                    Directory containing native_egl public sources</dd><dt><a href="../src/simple">src/simple</a></dt>
+                    <dd>
+                    Directory containing the source code for a very simple
+                     reference integration.</dd><dt><a href="../src/uva">src/uva</a></dt>
+                    <dd>
+                    Directory containing the Unified Video Architecture (UVA)
+                     header files and example backend implementations.</dd><dt><a href="../src/uva/README">src/uva/README</a></dt>
+                    <dd>
+                    A file listing environment variables used by UVA.</dd><dt><a href="../src/uva/backends">src/uva/backends</a></dt>
+                    <dd>
+                    Directory containing source code for reference
+                     integration of UVA backends.</dd><dt><a href="../src/uva/backends/dummy">src/uva/backends/dummy</a></dt>
+                    <dd>
+                    A dummy backend for UVA, implementing mandatory UVA APIs
+                     without any functionality behind.</dd><dt><a href="../src/uva/changelogs">src/uva/changelogs</a></dt>
+                    <dd>
+                    A directory containing the UVA release notes.</dd><dt><a href="../src/uva/include">src/uva/include</a></dt>
+                    <dd>
+                    A directory containing the UVA API header files. See the
+                     <a href="uva/index.html">UVA doxygen documentation
+                     </a> for further details.</dd><ul></ul><dt><a href="../utils">utils</a></dt>
+                    <dd>
+                    Directory containing libraries and utilities required to
+                     run and configure Vewd Core that are unlikely to already
+                     exist on embedded platforms, such as NSS.  See the
+                     <a href='certificate_management.html'>certificate
+                     management </a> page for further details.<br />
+                     Note: these libraries are symlinked to from the lib
+                     directory.</dd><ul></ul><dt>utils/fontconfig*/bin</a></dt>
+                    <dd>
+                    <ul>
+                         <li>
+                         <span class="code">fc-cache</span>
+                         </li></ul></dd><dt><a href="../utils/memory">utils/memory</a></dt>
+                    <dd>
+                    Tool for external measurement of the browser's system memory usage.<ul>
+                         <li>
+                         <span class="code">browser_gpu_memory_parser.json</span>
+                         </li>
+                         <li>
+                         <span class="code">browser_memory_state_parser.json</span>
+                         </li>
+                         <li>
+                         <span class="code">browser_sysmem_log_parser.json</span>
+                         </li>
+                         <li>
+                         <span class="code">browser_peak_log_parser.json</span>
+                         </li>
+                         <li>
+                         <span class="code">browser_video_data_parser.json</span>
+                         </li>
+                         <li>
+                         <span class="code">sysmem_monitor</span>
+                         </li>
+                         <li>
+                         <span class="code">sysmem_log_to_html.py</span>
+                         </li></ul></dd><dt>utils/nss-*</a></dt>
+                    <dd>
+                    <ul>
+                         <li>
+                         <span class="code">lib/libnsssysinit.so</span>
+                         </li>
+                         <li>
+                         <span class="code">lib/libnss3.so</span>
+                         </li>
+                         <li>
+                         <span class="code">lib/libnsspem.so</span>
+                         </li>
+                         <li>
+                         <span class="code">lib/libnssutil3.so</span>
+                         </li>
+                         <li>
+                         <span class="code">lib/libplds4.so</span>
+                         </li>
+                         <li>
+                         <span class="code">lib/libnssckbi.so</span>
+                         </li>
+                         <li>
+                         <span class="code">lib/libfreebl3.so</span>
+                         </li>
+                         <li>
+                         <span class="code">lib/libfreeblpriv3.so</span>
+                         </li>
+                         <li>
+                         <span class="code">lib/libsqlite3.so</span>
+                         </li>
+                         <li>
+                         <span class="code">lib/libnssdbm3.so</span>
+                         </li>
+                         <li>
+                         <span class="code">lib/libnspr4.so</span>
+                         </li>
+                         <li>
+                         <span class="code">lib/libsoftokn3.so</span>
+                         </li>
+                         <li>
+                         <span class="code">lib/libsmime3.so</span>
+                         </li>
+                         <li>
+                         <span class="code">lib/libssl3.so</span>
+                         </li>
+                         <li>
+                         <span class="code">lib/libplc4.so</span>
+                         </li>
+                         <li>
+                         <span class="code">bin/crlutil</span>
+                         </li>
+                         <li>
+                         <span class="code">bin/pk12util</span>
+                         </li>
+                         <li>
+                         <span class="code">bin/certutil</span>
+                         </li></ul></dd><ul></ul>
+  </dl>
+
+  <p id="footer">
+    <a href="index.html">Return to the Documentation index</a>.<br/>
+    © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+  </p>
+</div>
+</body>
+</html>

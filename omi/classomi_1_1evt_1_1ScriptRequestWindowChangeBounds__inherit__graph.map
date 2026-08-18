@@ -1,0 +1,5 @@
+<map id="omi::evt::ScriptRequestWindowChangeBounds" name="omi::evt::ScriptRequestWindowChangeBounds">
+<area shape="rect" id="node1" title="Event fired when a script requests to move or resize the current window. This event fires when a scri..." alt="" coords="5,155,232,196"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="73,80,165,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="63,5,174,32"/>
+</map>

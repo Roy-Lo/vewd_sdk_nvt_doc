@@ -1,0 +1,2102 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Preferences</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Preferences</h1>
+<p>This document describes the Vewd Core implementation of preferences
+(prefs), which are used to store configuration parameters that can be modified
+at runtime rather than compile time</p>
+<h2 id="the-omi-api">The OMI API</h2>
+<p>To access prefs at runtime from the integration, use
+<a href="omi/classomi_1_1msg_1_1SetPref.html">SetPref</a> and <a href="omi/classomi_1_1msg_1_1GetPref.html">GetPref</a>.</p>
+<p>Setting pref values can fail, the message will return an error code in that
+case such as "invalid value", refer to the API documentation for details.
+Values are set and returned in JSON value format, see
+<a href="http://www.json.org">http://www.json.org</a> for more information.</p>
+<table>
+<thead>
+<tr>
+<th>Example input</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"en_US"</td>
+<td>string*</td>
+</tr>
+<tr>
+<td>1.5</td>
+<td>number</td>
+</tr>
+<tr>
+<td>true</td>
+<td>boolean</td>
+</tr>
+</tbody>
+</table>
+<p>Note: JSON strings normally should be enclosed in quotes, but, for string
+preferences, quotes can be skipped, since Vewd Core will recognize them, anyway.</p>
+<h2 id="available-prefs">Available prefs</h2>
+<p>Vewd Core doesn't expose all the prefs that Chrome for
+Windows and Mac have; it also has some additional prefs that don't exist in
+other products.</p>
+<table id="available_prefs">
+    <tr>
+      <th>Key</th>
+      <th>Scope</th>
+      <th>Persistent</th>
+      <th>Value type</th>
+      <th>Default</th>
+      <th>Description</th>
+    </tr>
+    <tr>
+        <td id="accepts_located_events">accepts_located_events</td>
+        <td>Window</td>
+        <td>false</td>
+        <td>Boolean</td>
+        <td>true</td>
+        <td>Controls whether located events (e.g. mouse and touch events), are accepted
+        and processed by a window. Otherwise events may be handled by windows behind it.
+        This setting should rarely need to be set.<br />
+        <font color="#f00"><b>Warning!</b> if this is set on a window that obscures
+        another window the user may unintentionally interact with that other window,
+        potentially leaking information or triggering actions with side-effects.
+        </td>
+    </tr>
+    <tr>
+      <td id="accessibility_focus_highlight_enabled">accessibility_focus_highlight_enabled</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>
+      Controls whether the element focus highlight is enabled for the screen
+      reader. This setting depends on <a
+    href="#chromevox_enabled.default">chromevox_enabled</a> being
+    enabled to have any impact.
+      </td>
+    </tr>
+    <tr>
+      <td>accessibility_cursor_highlight_enabled</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>
+      Controls whether the mouse cursor highlight is enabled for the screen
+      reader. This setting depends on <a
+    href="#chromevox_enabled.default">chromevox_enabled</a> being
+    enabled to have any impact.
+      </td>
+    </tr>
+    <tr>
+      <td>accessibility_caret_highlight_enabled</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>
+      Controls whether the text input caret highlight is enabled for the screen
+      reader. This setting depends on <a
+    href="#chromevox_enabled.default">chromevox_enabled</a> being
+    enabled to have any impact.
+      </td>
+    </tr>
+    <tr>
+      <td>allow_scripts_to_close_windows</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>
+        Sets a flag to override the security check that
+        JavaScript <code>window.close()</code> may only be called on
+        windows opened with <code>window.open()</code>.<br/>
+        Note that enabling this pref will break a de facto web security standard
+        (see: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/close">window.close() documentation in MDN</a>).
+        It should only be used on windows running portals
+        where there is a specific request for this functionality.
+        Note that this can be overridden by setting <em>notify_scripts_closing_windows</em> preference.
+      </td>
+    </tr>
+    <tr>
+      <td id="allow_third_party_cookies">allow_third_party_cookies</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Boolean</td>
+      <td>true</td>
+      <td>This enables or disables the use of <a href="https://tools.ietf.org/html/rfc6265#section-7.1">third-party cookies</a>. Third-party cookies are cookies that are set by a website other than the one you are currently visiting.
+      </td>
+    </tr>
+    <tr>
+      <td id="autofill.enabled">autofill.enabled</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Boolean</td>
+      <td>true</td>
+      <td>
+        Controls whether the Web Form Autocompletion functionality is
+        enabled.
+        If enabled, Vewd Core will store (<a href="caches.html">on disk</a>)
+        the values entered in form fields and provides the visual hints the next
+        time the user revisits the site to fill in a similar form.
+        Sensitive data (passwords, etc.) are not subject to this functionality.
+      </td>
+    </tr>
+    <tr>
+      <td id="autofill.limit">autofill.limit</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Integer</td>
+      <td>0</td>
+      <td>
+        A value greater than zero sets the upper limit of the total
+        number of form data entries stored for Web Form Autocompletion
+        suggestions.
+        The default value of zero disables the limit.
+      </td>
+    </tr>
+    <tr>
+      <td>bbc_tv_app_api.allow_list</td>
+      <td>Global</td>
+      <td>false</td>
+      <td>List</td>
+      <td>[ ]</td>
+      <td>A list of origins (scheme://host[:port]) for which the full API defined
+        by BBC TV Application Specification will be available. See
+        <a href="https://certification.bbctvapps.co.uk/docs/tv-specification/v2.0.0/">BBC TV Application Specification</a>
+        for details.
+      </td>
+    </tr>
+    <tr>
+      <td>bbc_tv_app_api.video_capabilities</td>
+      <td>Global</td>
+      <td>false</td>
+      <td>Object</td>
+      <td></td>
+      <td>Video capabilities object as JSON string. Can be set using OMI
+       message SetVideoCapabilities, but can also be set statically in config
+       using this pref.
+      </td>
+    </tr>
+    <tr>
+      <td>block_error_pages</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>
+        This turns off loading of default error pages. After setting this, no default error
+        pages will be rendered. It doesn't affect regular page load notifications - they will
+        still be sent to the integration.
+      </td>
+    </tr>
+    <tr>
+      <td>block_mixed_xhr_content</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>true</td>
+      <td>
+        Controls whether the mixed-content XHR requests are blocked by the browser.
+        This is enabled by default as an important security measure. It is strongly
+        discouraged, if not absolutely required, to disable this preference.
+        Disabling it may result in opening for potential man-in-the-middle attacks.
+      </td>
+    </tr>
+    <tr>
+      <td id="chromevox_enabled.default">chromevox_enabled.default</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>
+        Enables accessibility features (screen reader, text-to-speech, extra visual highlights).
+        This pref will apply to all newly-created windows.
+        The <code>chromevox_enabled.override</code> pref may override this pref in a specified window.<br/>
+        Note: accessibility support is experimental, and may not be enabled in all builds. <br/>
+        Accessibility features are intended to use in basic windows or BrowserUI windows
+    (Vewd Browser). They may not work as expected in other window types.
+      </td>
+    </tr>
+    <tr>
+      <td id="chromevox_enabled.override">chromevox_enabled.override</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>
+        Enables accessibility features (screen reader, text-to-speech, extra visual highlights).
+        This pref overrides <code>chromevox_enabled.default</code> global pref for the given window,
+        but will not affect any other windows. Toggling this will enable the generation
+        of the accessibility trees for the given windows which are used by ChromeVoxNext
+        screen reader.<br/>
+        Accessibility features are intended to use in basic windows or BrowserUI windows
+    (Vewd Browser). They may not work as expected in other window types.
+      </td>
+    </tr>
+    <tr>
+      <td id="chromevox.sticky_mode_toggle_key">chromevox.sticky_mode_toggle_key</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Integer</td>
+      <td>115 (keycode of F4)</td>
+      <td>
+        Specifies the keycode of the key to function as a toggle between regular
+        and the sticky mode of the accessibility screen reader.
+        When sticky mode is enabled, all the subsequently inputted keys are passed to
+        and handled by the screen reader.
+      </td>
+    </tr>
+    <tr>
+      <td id="cookies_grace_period_enabled">cookies_grace_period_enabled</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>
+        If this preference is set to true, then cookies accessed within the last
+        30 days are not removed regardless of the <a href="#max_cookies">max_cookies</a> preference value.</br>
+        <b>Note:</b> The oldest cookies are removed first, until the limit
+        set by the <a href="#max_cookies">max_cookies</a> preference is reached.
+      </td>
+    </tr>
+    <tr>
+      <td id="content_resolution">content_resolution</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>string</td>
+      <td>"0x0"</td>
+      <td>Allows overriding the content resolution of a window. I.e. the
+        resolution in which the content will be laid out. The content will still
+        be rendered to fill the full window size but layed out as if the window
+        had the size specied by this preference.<br/>
+        This is intended for showing content that has been designed for a
+        specific resolution. The content resolution should have the same aspect
+        ratio as the window.<br/><br/>
+        The setting should follow the "&lt;width&gt;x&lt;height&gt;" format
+        where &lt;width&gt; and &lt;height&gt; is replaced with the width and
+        height in pixels. Setting the content resolution to 0x0 disables this
+        functionality.
+          <br><b>Note</b>: This preference is not respected for BrowserUI windows.
+      </td>
+    </tr>
+    <tr id="cors_exempt_headers">
+      <td>cors_exempt_headers</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>List</td>
+      <td>[]</td>
+      <td>
+          List of extra http headers that should be excluded from cors checks before making a
+      request. This list only affects the extra headers set in the OMI API CreateWindow message.
+      </td>
+    </tr> 
+    <tr>
+    <tr id="corb_enabled">
+      <td>corb_enabled</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>true</td>
+      <td>
+        Controls whether <a
+        href="https://www.chromestatus.com/feature/5629709824032768">Cross-Origin
+        Read Blocking (CORB)</a> is enabled.<br/><br/>
+        CORB is an algorithm that can identify and block dubious cross-origin
+        resource loads in web browsers before they reach the web page. CORB
+        reduces the risk of leaking sensitive data by keeping it further from
+        cross-origin web pages.
+      </td>
+    </tr>
+    <tr>
+      <td>dark_mode_enabled</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>
+        This toggles chromium's dark mode preference, which changes bright
+        backgrounds to dark and dark texts to bright, while images remain
+        unaffected.<br/><br/>
+        Cannot be applied to HBBTV, OPAPP or OIPF windows.
+      </td>
+    </tr>
+    <tr>
+      <td>default_background_color</td>
+      <td>Window</td>
+      <td>false</td>
+      <td><a href="#color-strings">Color string</a></td>
+      <td>#FFFFFF</td>
+      <td>
+        This overrides the default background color for unstyled HTML documents.
+        Input values use color strings, which are specified
+        in the <a href="#color-strings">Color Strings</a> section below.
+        It is recommended to only customize this for specific applications
+        with explicit background color styles, as many web
+        applications assume that the background color is white.
+
+        This preference can optionally be set to the "transparent" string value.
+      </td>
+    </tr>
+    <tr>
+      <td>default_cert_error_page_enabled</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>true</td>
+      <td>
+        This controls whether the built-in interstitial certificate error
+        page should be used. If set to "false",
+        a <code>CertificateError</code> event will be sent instead,
+        allowing the integration to handle the error condition.
+      </td>
+    </tr>
+    <tr>
+      <td>default_text_color</td>
+      <td>Window</td>
+      <td>false</td>
+      <td><a href="#color-strings">Color string</a></td>
+      <td>#000000</td>
+      <td>
+        This overrides the default text color for unstyled HTML documents.
+        Input values use color strings, which are specified
+        in the <a href="#color-strings">Color Strings</a> section below.
+        It is recommended to only customize this for
+        specific applications with explicit foreground color styles, as many web
+        applications assume that the foreground color is black.
+      </td>
+    </tr>
+    <tr id="devtools.enabled">
+      <td>devtools.enabled</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>
+        This allows the integration to enable devtools inspection on individual
+        web applications / windows without exposing all loaded web content to
+        the debugger.
+        See <a href="content_debug.html">Content debugging</a> for more
+        infomration.
+      </td>
+    </tr>
+    <tr>
+      <td>do_not_track</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>This enables or disables sending HTTP-request-header field
+        <a href="http://www.w3.org/TR/tracking-dnt/#dnt-header-field">DNT</a>
+        (do not track). Value of this settings corresponds with value of DNT HTTP header.
+        If enabled (value true), HTTP-request-header will include: DNT: 1.
+        If disabled (value false), nothing additional will be added to HTTP-request-header.
+        The <code>do_not_track.override</code> pref may override this pref in a specified window.
+      </td>
+    </tr>
+    <tr>
+      <td>do_not_track.override</td>
+      <td>Window</td>
+      <td>false</td>
+      <td><a href="#3-state-boolean">3-state boolean</a></td>
+      <td>null</td>
+      <td>This enables or disables sending HTTP-request-header field
+        <a href="http://www.w3.org/TR/tracking-dnt/#dnt-header-field">DNT</a>
+        (do not track). Value of this settings corresponds with value of DNT HTTP header.
+        If enabled (value true), HTTP-request-header will include: DNT: 1.
+        If disabled (value false), nothing additional will be added to HTTP-request-header.
+        If not set (value null or empty string) then <code>do_not_track</code> pref is used.
+      </td>
+    </tr>
+    <tr id="font_family_cursive">
+      <td>font_family.cursive</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>String</td>
+      <td>"Script"</td>
+      <td>Overrides the cursive fallback font family.</td>
+    </tr>
+    <tr>
+      <td>font_family.default</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>String</td>
+      <td>"Bitstream Vera Sans"</td>
+      <td>Overrides the default fallback font family.
+      </td>
+    </tr>
+    <tr>
+      <td>font_family.fantasy</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>String</td>
+      <td>"Impact"</td>
+      <td>Overrides the fantasy fallback font family.</td>
+    </tr>
+    <tr>
+      <td>font_family.fixed</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>String</td>
+      <td>"Bitstream Vera Sans Mono"</td>
+      <td>Overrides the fixed fallback font family.
+      </td>
+    </tr>
+    <tr>
+      <td>font_family.sans</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>String</td>
+      <td>"Bitstream Vera Sans"</td>
+      <td>Overrides the sans serif fallback font family.
+      </td>
+    </tr>
+    <tr>
+      <td>font_family.serif</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>String</td>
+      <td>"Bitstream Vera Serif"</td>
+      <td>
+        Overrides the serif fallback font family.</td>
+    </tr> 
+    <tr>
+      <td>hide_scrollbars</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>This hide scrollbars on web pages.
+      </td>
+    </tr>
+    <tr>
+      <td>history_on_back</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>Controls the default action of the BACK key. If enabled, history
+        navigation backwards is triggered when pressing the BACK key.
+        If the history has no further pages, the window will be closed.
+        Web apps' JavaScript can still override this pref's functionality by
+          catching and cancel the BACK key's event with <code>event.preventDefault()</code>.
+
+        Meaningful for generic windows only.
+      </td>
+    </tr>
+    <tr id="intl.accept_languages">
+      <td>intl.accept_languages</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>string</td>
+      <td style="white-space: nowrap;">"en-US, en"</td>
+      <td>An ordered, comma-separated list of BCP 47 languages. <code>"fr, es,
+        en-US, en"</code> will assign <code>"fr, es;q=0.8, en-US;q=0.6, en;q=0.4"</code> to
+        the HTTP-request-header field
+        <a href="http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.4">Accept-Language</a>
+        for all subsequent requests. This setting may affect which version of a
+        document the server will send back to the browser. Changing this will update
+        <code>window.navigator.languages</code> in all windows. The first value from the list
+        will be used as <code>window.navigator.language</code></td>
+    </tr> 
+    <tr>
+      <td>input_method</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>string</td>
+      <td style="white-space: nowrap;">"omi_events"</td>
+      <td>Chose input method for a window. The allowed values are one
+        of the following strings: "omi_events" will send IME events to the
+        integration, "virtual_keyboard" will make use of Vewd's virtual
+        keyboard implementation, "multitap" will trigger a multi-tap
+        input method optimized for number pads.
+      </td>
+    </tr>
+    <tr id="intl.app_locale">
+      <td>intl.app_locale</td>
+      <td>Global</td>
+      <td>false</td>
+      <td>string</td>
+      <td>en-US</td>
+      <td>
+        Overrides the default locale. Changing this will update the default
+        translations of various browser built-in pages, for example HTTP error pages.
+        Settings this has no impact on web page visible properties like
+        <code>window.navigator.language</code> or <code>window.navigator.languages</code>.
+        Note that this preference will not affect Windows that are already open.
+      </td>
+    </tr>
+    <tr id="key_remapping">
+      <td>key_remapping</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>dictionary</td>
+      <td>{ }</td>
+      <td>
+        Redefinies the key code (as visible in JavaScript) mapping for the
+        specified input keys. Useful when opening the web application that
+        depends on non-standard mapping of keys.
+        Meaningful for generic windows only.
+      </td>
+    </tr>
+    <tr id="local_storage_limit">
+      <td>local_storage_limit</td>
+      <td>Global</td>
+      <td>true</td>
+      <td><a href="#64-bit-integers">Int64</a></td>
+      <td>16 * 1024</td>
+      <td>Sets a total limit in KB of the local storage pool, used for
+        <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage">Local Storage</a>.<br/>
+        When using multiple browser contexts, each context will be able to use up to the limit individually.<br/>
+        This storage pool is shared by all web applications running in the browser, but each
+        application can use at most 5MB of the shared pool. When the limit is
+        reached the local storage of the unused application will be deleted, starting with the least recently used.
+        If no memory can be freed, an QUOTA_EXCEEDED_ERR is thrown as described in
+        the <a href="http://www.w3.org/TR/webstorage/#dom-storage-setitem">
+        Web Storage Documentation</a></td>
+    </tr>
+    <tr>
+      <td>managed_popups_allowed_for_urls</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>list</td>
+      <td>[ ]</td>
+      <td>
+        This sets a whitelist for looking up if window.open calls are
+        allowed from the specified domains. The blacklist set by
+        the <code>managed_popups_blocked_for_urls</code> preference
+        takes precedence over the whitelist if they affect the same
+        domain. Using an asterisk (<code>'*'</code>) as pattern will allow
+        everything including other URI schemes.
+        See <a href="omi/classomi_1_1evt_1_1NewWindowBlocked.html">NewWindowBlocked</a> OMI event for usage.
+      </td>
+    </tr>
+    <tr>
+      <td>managed_popups_blocked_for_urls</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>list</td>
+      <td>[ ]</td>
+      <td>
+        This sets a blacklist for looking up if window.open calls are
+        allowed from the specified domains. config.json
+        example: <code>{ "managed_popups_blocked_for_urls": [
+        "evil.com", "spam.com" ] }</code>. Using an asterisk (<code>'*'</code>) as pattern will block
+        everything including other URI schemes.
+        See <a href="omi/classomi_1_1evt_1_1NewWindowBlocked.html">NewWindowBlocked</a> OMI event for usage.
+      </td>
+    </tr>
+    <tr>
+      <td id="max_cookies">max_cookies</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Integer</td>
+      <td>3300</td>
+      <td>
+        Sets the upper limit of cookies stored in cookie database.
+        When using multiple browser contexts, each context will be able to use up to
+        the limit individually.
+        To meet the limit, cookies are removed (oldest first).
+        Cleanup procedure is fired on next cookie insert or update,
+        or eventually on Vewd Core startup. The value must be larger than or equal to 0.
+        If you try to set a negative value, the operation will fail an "invalid value" error,
+        and the current value will remain unchanged.</br>
+        <b>Note:</b> Cookies accessed within the last 30 days are not removed regardless
+        of the max_cookies value if the <a href="#cookies_grace_period_enabled">cookies_grace_period_enabled</a>
+        preference is changed to true.
+      </td>
+    </tr>
+    <tr id="max_disk_cache_size">
+      <td>max_disk_cache_size</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Integer</td>
+      <td>16 * 1024</td>
+      <td>
+        This sets the maximum limit in KB of the HTTP data that will be
+        cached on disk. When using multiple browser contexts, each context will be able
+        to use up to the limit individually. Note that the amount of cached data is not
+        the same as the amount of disk space it will use.
+        Setting this to "0" disables the disk cache.
+        If a negative value is specified, then the default value (16 MB) is used.
+      </td>
+    </tr>
+    <tr id="code-cache-max-size">
+      <td>code_cache.max_size</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Integer</td>
+      <td>16 * 1024</td>
+      <td>
+        This sets the maximum limit in KB of the compiled Javascript
+        and WebAssmebly code that will be cached on disk. The cache
+        will be split between Javascript and WebAssembly and each partition
+        can individually use disk space up to this limit.
+        When using multiple browser contexts, each context will be able
+        to use up to the limit individually.
+        Setting this to "0" disables the code cache.
+        If a negative value is specified, then the default value (16 MB) is used.
+        This pref can only be set in the config.json file and is read
+        only in the pref API.
+      </td>
+    </tr>
+    <tr id="code-cache-pinned-max-size">
+      <td>code_cache.pinned_max_size</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Integer</td>
+      <td>16 * 1024</td>
+      <td>
+        This sets the maximum limit in KB of the compiled Javascript
+        and WebAssmebly code that will be put in the pinned code cache
+        on disk. The pinned code cache is used to cache code for the
+        urls specified in <a href="#code-cache-pinned-urls">code_cache.pinned_urls</a>.
+        The cache will be split between Javascript and WebAssembly and each partition
+        can individually use disk space up to this limit.
+        When using multiple browser contexts, each context will be able
+        to use up to the limit individually.
+        Setting this to "0" disables the pinned code cache.
+        If a negative value is specified, then the default value (16 MB) is used.
+        This pref can only be set in the config.json file and is read
+        only in the pref API.
+      </td>
+    </tr>
+    <tr id="code-cache-pinned-urls">
+      <td>code_cache.pinned_urls</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>List</td>
+      <td>[]</td>
+      <td>
+        This defines a list of URL patterns which will be pinned in
+        the code cache. Pinned URL:s will not be thrown out of the
+        cache by non pinned URL:s. It is however possible for a pinned
+        URL to be thrown out by another pinned URL unless the
+        <a href="#code-cache-pinned-max-size">code_cache.pinned_max_size</a>
+        is big enough to hold both. Cache entries for pinned URL:s will be
+        cleared as part of clearing disk cache.
+        More on how url patterns should look like can be found here:
+        <a href="https://developer.chrome.com/docs/extensions/mv3/match_patterns/">Chrome's developer guide</a>.
+      </td>
+    </tr>
+    <tr id="max_megapixels_decoded_image">
+      <td>max_megapixels_decoded_image</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Integer</td>
+      <td>17</td>
+      <td>
+        This sets the maximum limit in megapixels of each decoded image. Images
+        larger than this limit might not be decoded at all or might be
+        scaled down to a smaller size.
+        The default limit is 17 megapixels (i.e. 68 MB).
+    </td>
+    </tr>
+    <tr id="media_backend_prefs">
+      <td>media_backend_prefs</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>dictionary</td>
+      <td>{ }</td>
+      <td>
+        Sets a per window dictionary of options that are passed to media
+        backends for generic parametrization purpose. Each media backend
+        created for a given window will have this window media backend
+        prefs passed.
+      </td>
+    </tr>
+    <tr id="media_caps_max_stream_bitrate">
+      <td>media_caps_max_stream_bitrate</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Integer</td>
+      <td>0</td>
+      <td>
+        Sets the bitrate limit for a media stream. This limit is applied to
+        <code>MediaSource.isTypeSupported()</code> query when <code>bitrate</code>
+        parameter is set. If reported bitrate exceeds limit, function returns
+        <code>false</code>. Use value 0 for unlimited.
+      </td>
+    </tr>
+      <tr id="media_caps_smooth_streaming_allowed">
+      <td>media_caps_smooth_streaming_allowed</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Boolean</td>
+      <td>true</td>
+      <td>
+        If enabled, this allows Microsoft Smooth Streaming playback through the
+        Media Player Module. If disabled, the browser will not treat it as a
+        natively supported protocol. This setting does not affect Microsoft
+        Smooth Streaming playback via the MSE API, where protocol‑specific
+        handling may be performed by the JavaScript player.
+      </td>
+    </tr>
+    <tr id="media_source_buffer_memory_limit.default_audio_limit">
+      <td>media_source_buffer_memory_limit.default_audio_limit</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Integer</td>
+      <td>10 * 1024 * 1024</td>
+      <td>
+        Sets the maximum default limit in bytes for each audio source buffer
+        used in Media Source Extensions (MSE).  This limit will apply for all
+        new windows until it has been overridden by the window specific version
+        <code>override_audio_limit</code>.  Setting a zero value will disable
+        caching, while any negative number will return an "invalid value" error.
+      </td>
+    </tr>
+   <tr id="media_source_buffer_memory_limit.default_video_limit">
+      <td>media_source_buffer_memory_limit.default_video_limit</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Integer</td>
+      <td>96 * 1024 * 1024</td>
+      <td>
+        Sets the maximum default limit in bytes for each video source buffer
+        used in Media Source Extensions (MSE).  This limit will apply for all
+        new windows until it has been overridden by the window specific version
+        <code>override_video_limit</code>.  Setting a zero value will disable
+        caching, while any negative number will return an "invalid value" error.
+      </td>
+    </tr>
+    <tr>
+      <td>media_source_buffer_memory_limit.override_audio_limit</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Integer</td>
+      <td>N/A (default used)</td>
+      <td>
+        Sets the maximum limit in bytes for each audio source buffer
+        created in a specific window.  This limit will override the default
+        limit set in <code>default_audio_limit</code> for the given window,
+        but will not affect any other windows. Setting a zero value will
+        disable caching, while any negative number will return an
+        "invalid value" error.
+      </td>
+    </tr>
+    <tr>
+      <td>media_source_buffer_memory_limit.override_video_limit</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Integer</td>
+      <td>N/A (default used)</td>
+      <td>
+        Sets the maximum limit in bytes for each video source buffer
+        created in a specific window.  This limit will override the default
+        limit set in <code>default_video_limit</code> for the given window,
+        but will not affect any other windows. Setting a zero value will
+        disable caching, while any negative number will return an
+        "invalid value" error.
+      </td>
+    </tr>
+    <tr>
+      <td>adaptive_streaming.audio_buffer_size_limit</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Integer</td>
+      <td>0</td>
+      <td>
+        Sets the maximum limit in bytes for each video buffer
+        created for adaptive bitrate streaming media element. Setting a zero
+        value will disable buffer size limiting and use only duration limiting.
+      </td>
+    </tr>
+    <tr>
+      <td>adaptive_streaming.video_buffer_size_limit</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Integer</td>
+      <td>0</td>
+      <td>
+        Sets the maximum limit in bytes for each audio buffer
+        created for adaptive bitrate streaming media element. Setting a zero
+        value will disable buffer size limiting and use only duration limiting.
+      </td>
+    </tr>
+    <tr id="adaptive_streaming.buffer_duration_limit">
+      <td>adaptive_streaming.buffer_duration_limit</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Integer</td>
+      <td>30</td>
+      <td>
+        Sets the maximum limit in seconds for each audio and video buffer
+        created for adaptive bitrate streaming media element. When buffer size
+        and duration limit is set then size limits is first checked and then
+        duration limit.
+      </td>
+    </tr>
+    <tr>
+      <td>adaptive_streaming.initial_bandwidth.default_initial_bandwidth</td>
+      <td>Global</td>
+      <td>true</td>
+      <td><a href="#64-bit-integers">Int64</a></td>
+      <td>0</td>
+      <td>
+        The quality adaptation algorithm will assume that the device has this
+        much bandwidth initially available. The value expresses bits per second.
+        <b>Note:</b> Does not affect the whole playback, only the quality chosen
+        initially.
+      </td>
+    </tr>
+    <tr>
+      <td>adaptive_streaming.initial_bandwidth.use_bandwidth_history</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>
+        If set to true, the quality adaptation algorithm will assume the device
+        has as much bandwidth as was available at the end of previous session
+        (on the same instance of the browser - the value will not be remembered
+        after restart). Overrides default_initial_bandwidth, except in case when
+        no history is yet available (no videos have been played yet). In that
+        case, default_initial_bandwidth will be used. <b>Note:</b> Does not
+        affect the whole playback, only the quality chosen initially.
+      </td>
+    </tr>
+    <tr>
+      <td>adaptive_streaming.initial_bandwidth.initial_bandwidth_limit</td>
+      <td>Global</td>
+      <td>true</td>
+      <td><a href="#64-bit-integers">Int64</a></td>
+      <td>0</td>
+      <td>
+        Limits initial bandwidth. Applies to both default_initial_bandwidth and
+        bandwidth set by use_bandwidth_history. The value expresses bits per
+        second. 0 means no limit. <b>Note:</b> Does not affect the whole
+        playback, only the quality chosen initially.
+      </td>
+    </tr>
+    <tr>
+      <td>adaptive_streaming.initial_bandwidth.safety_factor</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Double</td>
+      <td>1</td>
+      <td>
+        Assumed initial bandwidth will be multipled by this
+        value. Applies only to historically recorded bandwidth, not to
+        default_initial_bandwidth.
+        E.g. setting this to 0.8 will set next initial bandwidth
+        to 80% of the bandwidth from previous session.
+        Allowed range of values is [0-1]. Setting this preference with a value
+        outside of this range will result in an "invalid value" error.
+        <b>Note:</b> Does not affect the whole playback, only the quality chosen
+        initially.
+      </td>
+    </tr>
+   <tr id="webnotifications-use_internal_ui">
+      <td>webnotifications.use_internal_ui</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Boolean</td>
+      <td>true</td>
+      <td>
+      If true, enables Web Notifications via Vewd Core internal
+      UI. Otherwise, notification events will be sent through the OMI API.
+      </td>
+   </tr>
+   <tr id="webnotifications-whitelist">
+      <td>webnotifications.whitelist</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>List</td>
+      <td>[]</td>
+      <td>
+        List of <a href="https://developer.mozilla.org/en-US/docs/Web/API/URL/origin">URL origins</a>
+        that should be allowed to show notifications and use the push API.
+        <b>Note:</b> Only trusted URLs (HTTPS) can be whitelisted.
+      </td>
+    </tr>
+   <tr>
+      <td>notify_scripts_closing_windows</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>This sets a renderer internal flag that notifies the integration when a script
+        attempts to close a window. When this preference is enabled, the
+        renderer's default handling for window.close() will be completely disabled,
+        and a notification with the context of the window.close() call will be sent
+        to the integration in the form of a
+        <code>ScriptRequestCloseWindow</code> event.
+        This preference overrides the behavior of the <em>allow_scripts_to_close_windows</em> preference.</td>
+    </tr>
+    <tr id="proxy">
+      <td>proxy.config</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>string</td>
+      <td>An empty string</td>
+      <td>A proxy string can be supplied to this pref to set up a simple proxy
+        configuration. However, it doesn't allow using proxies that require
+        authentication. The syntax of the proxy string is described
+        <a href="#proxy-string">here</a>. Setting an empty string will clear any
+        previous proxy preference setting. Local servers are excluded and will
+        not be loaded through any proxy.
+        For backwards compatibility it's possible to use the deprecated key
+        'proxy' instead of 'proxy.config' as long as URL filtering is not needed.
+        This may be removed in a future update.
+      </td>
+    </tr>
+    <tr id="proxy-filter">
+      <td>proxy.filter_urls</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>string</td>
+      <td>An empty string</td>
+      <td>This setting filter the requests that goes through the proxy server
+        from those that are made directly, bypassing the proxy
+        server(s). The syntax of this is described <a href="#proxy-filtering">here</a>.
+        Depending on the value of the <a href="#proxy-filter-reverse-bypass">proxy.filter_reverse_bypass</a> setting the
+        filter can either specify what requests that are made through the
+        proxy or the requests that is excluded from the proxy. This is
+        only applied if <a href="#proxy">proxy.config</a> is non
+        empty. An empty string means no filtering is applied and all
+        requests are made through the proxy.
+      </td>
+    </tr>
+    <tr id="proxy-filter-reverse-bypass">
+      <td>proxy.filter_reverse_bypass</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>boolean</td>
+      <td>false</td>
+      <td>This setting changes the meaning of <a href="#proxy-filter">proxy.filter_urls</a>. If
+        this is false the filter setting specifies the requests that will
+        make direct calls, bypassing the proxy setup. If this is
+        true, the filter setting specifies the requests that are made
+        through the proxy while making direct calls for everything else.
+      </td>
+    </tr>
+    <tr id="spatial_navigation_enabled.default">
+      <td>spatial_navigation_enabled.default</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>This controls whether <a href="spatial_navigation.html">spatial navigation</a> is globally
+        enabled or not. Can be overridden per window with <a href="#spatial_navigation_enabled.override">
+        spatial_navigation.override</a> setting.
+      </td>
+    </tr>
+    <tr id="spatial_navigation_enabled.override">
+      <td>spatial_navigation_enabled.override</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>This controls whether <a href=spatial_navigation.html>spatial navigation</a> is  enabled
+        for a specific window or not. This overrides the value of
+        <a href="#spatial_navigation_enabled.default">spatial_navigation.default</a> setting.
+      </td>
+    </tr>
+    <tr id = "statistics_service.enabled">
+      <td>statistics_service.enabled</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Boolean</td>
+      <td>true</td>
+      <td>
+        This pref can be used to disable or enable the usage of the statistics service. This can be
+        set to 'false' or 'true' in runtime with immediate effect.
+        See the <a href="statistics.html">Usage statistics documentation</a>.
+      </td>
+    </tr>
+    <tr id = "statistics_service.usage_metrics_enabled">
+      <td>statistics_service.usage_metrics_enabled</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Boolean</td>
+      <td>true</td>
+      <td>
+        This pref can be used to turn off usage statistics collection in Vewd Core.
+        Turning this pref off will disable collection of most usage-related metrics,
+        while keeping the collection of stability metrics such as crash and OOM data.
+        (See also statistics_service.enabled above.) Changing the value of
+        usage_metrics_enabled at runtime requires a restart of the browser to take effect.
+        The change will not apply to recorded data from previous sessions.
+      </td>
+    </tr>
+    <tr id = "subtitle_offset_ms">
+      <td>subtitle_offset_ms</td>
+      <td>Global</td>
+      <td>false</td>
+      <td>Integer</td>
+      <td>
+          0
+      </td>
+      <td>
+        This pref applies an offset in milliseconds to the subtitle timeline.<br/>
+        Use this in case the subtitles are always delayed (or ahead) by a fixed
+        time to improve the synchronization. The reason this may be needed is that
+        video frames are scheduled by the video backend while subtitles are rendered
+        by OpenGL. It is not uncommon that OpenGL rendering is triple buffered which
+        may cause the subtitles to be delayed several frames.<br/>
+        Positive values makes the subtitles appear earlier and negative values
+        delays the subtitles.
+        The <code>subtitle_offset_ms.override</code> pref may override this pref in a specified window.
+      </td>
+    </tr>
+      <tr id = "subtitle_offset_ms.override">
+      <td>subtitle_offset_ms.override</td>
+      <td>Window</td>
+      <td>false</td>
+      <td><a href="#optional-integer">Optional integer</a></td>
+      <td>null</td>
+      <td>
+        This pref overrides <a href="#subtitle_offset_ms">subtitle_offset_ms</a> global pref.<br/>
+        If it is unset then <code>subtitle_offset_ms</code> pref is used.
+      </td>
+    </tr>
+    <tr id="temporary_storage_limit">
+      <td>temporary_storage_limit</td>
+      <td>Global</td>
+      <td>true</td>
+      <td><a href="#64-bit-integers">Int64</a></td>
+      <td>16 * 1024</td>
+      <td>This sets a total limit in KB of the temporary storage pool, used for web application storage via the
+        <a href="https://developer.mozilla.org/en-US/docs/Web/API/CacheStorage">Cache Storage API</a>
+        and <a href="https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API">IndexedDB</a>.<br/>
+        When the limit is reached, old data for inactive applications will first be ejected. When no more
+        data exist to eject further allocations by the web application will fail with a 'QuotaExceededError'.<br/>
+        When using multiple browser contexts, each context will be able to use up to the limit individually.<br/>
+        If trying to set this preference to a negative value, the
+        operation will fail with an "invalid value" error and the old storage limit will be kept.<br/>
+        Related:
+        <ul class="nobullets">
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate">StorageManager.estimate()</a></li>
+        <li><a href="https://developer.chrome.com/docs/apps/offline_storage/">Managing HTML5 Offline Storage</a></li>
+        </ul>
+        </td>
+    </tr>
+    <tr id="transparent">
+      <td>transparent</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>This sets the transparency of a window to either on or off. This means
+        that any window that loads a document that has its 'background-color' property
+        set to 'transparent' like so: <code>&lt;body style="background-color: transparent"&gt;</code>
+        will need to set the transparent pref to true for the background to appear transparent.
+        <p>You will need to load a new URL or reload the window if the transparent pref is
+            set after window creation.
+        </p>
+      </td>
+    </tr>
+    <tr id="urlfilter.dynamic_enabled">
+      <td>urlfilter.dynamic_enabled</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>
+        This enables <a href="omi/group__urlfilter.html#dyn_urlfilter">Dynamic
+        URL filtering</a>. When enabled the OMI <code>BeforeURLRequest</code> event will
+        be sent to the integration and it needs to be responded with <code>Allow</code>; otherwise,
+        the default response <code>Deny</code> will block loading of
+        URLs. See <a href="url_filter.html">URL filter</a>.
+        This is a legacy setting. It is overridden by the window-scoped
+        <code>urlfilter.dynamic_enabled_for_window</code> preference whenever
+        present. New integrators should use the window-scoped preference
+        instead.
+        </td>
+    </tr>
+    <tr id="urlfilter.dynamic_enabled_for_window">
+      <td>urlfilter.dynamic_enabled_for_window</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>null</td>
+      <td>
+        This enables <a href="omi/group__urlfilter.html#dyn_urlfilter">Dynamic
+        URL filtering</a>. When enabled the OMI <code>BeforeURLRequest</code> event will
+        be sent to integration and it needs to be responded with <code>Allow</code>; otherwise,
+        the default response <code>Deny</code> will block loading of
+        URLs. See <a href="url_filter.html">URL filter</a>.
+        When null, empty string, or unset the value of
+        <code>urlfilter.dynamic_enabled</code> is used.
+      <td>
+    </tr>
+    <tr>
+      <td>use_partial_decryption_for_hls</td>
+      <td>Global</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>true</td>
+      <td>
+        This chooses the decryption process of encrypted HLS segments.
+        Two ways are possible: whole segment decrypted at once or
+        segment decrypted in chunks.
+        It is only valid for HLS content handled by Vewd Core internally. See the
+        <a href="abr_streaming_support_hls.html">Vewd's HLS client</a>.
+      </td>
+    </tr>
+    <tr>
+      <td>uva_media_backend_choosing_rules</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>List</td>
+      <td>[]</td>
+      <td>
+        List of rules that decide which UVA media backend will be used for playback.
+        For details see <a href="#media-backend-choosing-rules">media backend choosing rules</a> section below.
+      </td>
+    </tr>
+    <tr>
+      <td>uva_drm_backend_choosing_rules</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>List</td>
+      <td>[]</td>
+      <td>
+        List of rules that decide which UVA DRM backend will be used for handling keys.
+        For details see <a href="#drm-backend-choosing-rules">DRM backend choosing rules</a> section below.
+      </td>
+    </tr>
+    <tr>
+      <td>adaptive_streaming_client_choosing_rules</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>List</td>
+      <td>[]</td>
+      <td>
+        List of rules that decide which adaptive streaming client will be used for streaming and demuxing adaptive content.
+        For details see <a href="#streaming-client-choosing-rules">Streaming client choosing rules</a> section below.
+      </td>
+    </tr>
+    <tr>
+      <td>progressive_streaming_client_choosing_rules</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>List</td>
+      <td>[]</td>
+      <td>
+        List of rules that decide which progressive streaming client will be used for streaming and demuxing progressive content.
+        This preference can change which media backend mode will be used - MSE_STREAMING mode or BACKEND_STREAMING mode.
+        For details see <a href="#streaming-client-choosing-rules">Streaming client choosing rules</a> section below.
+      </td>
+    </tr>
+    <tr id="user_agent">
+      <td>user_agent</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>string</td>
+      <td>Default UA string, depends on Vewd Core version.</td>
+      <td>This sets the value of the HTTP-request-header field
+        <a href="http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.43">User-Agent</a>
+        for all subsequent requests. This setting may affect the contents that
+        the server will send back to the browser.
+        Setting this preference to a
+        empty string will revert the user-agent header back to the factory default
+        suffixed with string provided in user_agent_suffix argument of
+        <code>CreateWindow</code> (
+        <code>CreateBrowserUIWindow</code>)
+        OMI message.
+      </td>
+    </tr>
+    <tr id="user_agent_client_hints_brands">
+      <td>user_agent_client_hints_brands</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>List</td>
+      <td>[ ]</td>
+      <td>Additional User Agent Client Hints brands that are appended to the
+      default list of <code>brands</code> and
+      <code>fullVersionList</code>. See reference on <a href="https://developer.mozilla.org/en-US/docs/Web/API/NavigatorUAData">MDN</a>
+      and related specifications for more information.
+      Each entry in the list is a dictionary with three fields,
+      <em>name</em>, <em>short_version</em> and <em>full_version</em>.
+      For example: <code>{ "name": "HappyBrowser", "short_version":
+      "2", "full_version": "2.1.3" }</code>.
+      </td>
+    </tr>
+    <tr id="userjs.path">
+      <td>userjs.path</td>
+      <td>Global</td>
+      <td>false</td>
+      <td>string</td>
+      <td><code>$BROWSER_DIR/userjs</code></td>
+      <td>This sets the path to the directory where the User JavaScript (UserJS)
+        files that should be parsed and injected into Vewd are contained.
+        The path can be absolute or relative to the location of the main executable.
+        No UserJS files are loaded if the path points to a file or a
+        non-existing directory. Note the config.json syntax
+        <a href="#config.json_example">example</a> for this key.</td>
+    </tr>
+    <tr id="user_input_idle_timeout_seconds">
+      <td>user_input_idle_timeout_seconds</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Integer</td>
+      <td>0</td>
+      <td>This defines how long time (seconds) after the last received user input the UserInputIdleTimeout
+        event should be sent. If negative or 0 no event will be sent.</td>
+    </tr>
+    <tr id="webgl_enabled">
+      <td>webgl_enabled</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>true</td>
+      <td>This enables or disables the ability for pages to create WebGL
+        contexts in the window.</td>
+    </tr>
+    <tr>
+      <td>xhr_origin_check_enabled</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>true</td>
+      <td>This enables or disables the
+        <a href="https://code.google.com/archive/p/browsersec/wikis/Part2.wiki">same-origin policy for XMLHttpRequests</a>.
+        If disabled cross domain XHRs will be allowed in the view/window.<br />
+        <font color="#f00"><b>Warning!</b> It is recommended to disable this only when testing since doing so has security implications.</font></td>
+    </tr>
+    <tr>
+      <td>ooif.capabilities.display_size</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Dictionary</td>
+      <td>{}</td>
+      <td>Device display size.
+        Details can be found in the HbbTV Targeted Advertisement specification.
+      <br/>
+        Example:
+        <code>
+        "ooif": {
+          "capabilities": {
+            "display_size" : {
+              "width" : 160,
+              "height" : 90,
+              "measurement_type" : "built-in"
+            }
+          }
+        }</code><br/>
+      </td>
+    </tr>
+    <tr>
+      <td>ooif.capabilities.display_format</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>List</td>
+      <td>[]</td>
+      <td>List of supported display formats which should be paces in XML capabilities.
+        Details can be found in the HbbTV 2.0 specification.
+      <br/>
+        Example:
+        <code>
+        "ooif": {
+          "capabilities": {
+            "display_format" : [
+              {
+                "width" : 1920,
+                "height" : 1080,
+                "frame_rate" : 50,
+                "bit_depth" : 10,
+                "colorimetry" : ["bt2020", "bt807"]
+              },
+              {
+                "width" : 1920,
+                "height" : 1080,
+                "frame_rate" : 60,
+                "bit_depth" : 10,
+                "colorimetry" : ["bt2020"]
+              }
+            ],
+          }
+        }</code><br/>
+      </td>
+    </tr>
+    <tr>
+      <td>ooif.capabilities.audio_system_info</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Dictionary</td>
+      <td>{}</td>
+      <td>Device audio system capabilities.
+        Details can be found in the HbbTV Targeted Advertisement specification.
+      <br/>
+        Example:
+        <code>
+        "ooif": {
+          "capabilities": {
+            "audio_system_info" : {
+              "output_format" : "stereo",
+              "pass_through" : "false"
+            }
+          }
+        }</code><br/>
+      </td>
+    </tr>
+    <tr>
+      <td>ooif.capabilities.targeted_advertising</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Dictionary</td>
+      <td>{}</td>
+      <td>Targeted advertising capabilities.
+        Details can be found in the HbbTV Targeted Advertisement specification.
+      <br/>
+        Example:
+        <code>
+        "ooif": {
+          "capabilities": {
+            "targeted_advertising": {
+              "gop_independent_switch_to_broadcast" : true,
+              "profiles": [
+                "urn:hbbtv:ta:profile:2019:1",
+                "urn:hbbtv:ta:profile:2019:2"
+              ]
+            }
+          }
+        }</code><br/>
+      </td>
+    </tr>
+    <tr>
+      <td>ooif.configuration.country_id</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>String</td>
+      <td>""</td>
+      <td>3-character country code as specified by the Configuration.countryId property in Open IPTV Forum Release 2 specification.</td>
+    </tr>
+    <tr>
+      <td>ooif.configuration.preferred_ui_language</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>String</td>
+      <td>""</td>
+      <td>3-character ISO 639-2 language codes separated by commas as specified by the Configuration.preferredUILanguage
+        property in Open IPTV Forum Release 2 specification.
+        Also accepts BCP47 language codes that can be mapped to ISO 639-2.</td>
+    </tr>
+    <tr>
+      <td>ooif.configuration.extra_capabilities</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>String</td>
+      <td>Value from OMI StaticConfiguration</td>
+      <td>Zero or more concatenated Hybrid Broadcast Broadband TV option
+        strings as defined in HbbTV spec section 10.2.4.
+      </td>
+    </tr>
+    <tr>
+      <td>ooif.configuration.model_name</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>String</td>
+      <td>Value from OMI StaticConfiguration</td>
+      <td>String identifying the model name of the device as specified in
+        Open IPTV Forum Release 2 specification.</td>
+    </tr>
+    <tr>
+      <td>ooif.configuration.vendor_name</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>String</td>
+      <td>Value from OMI StaticConfiguration</td>
+      <td>String identifying the vendor name of the device as specified in
+        Open IPTV Forum Release 2 specification.</td>
+    </tr>
+    <tr>
+      <td>ooif.configuration.family_name</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>String</td>
+      <td>Value from OMI StaticConfiguration</td>
+      <td>String identifying the name of the family that the device belongs to
+        as specified in Open IPTV Forum Release 2 specification.</td>
+    </tr>
+    <tr>
+      <td>ooif.configuration.software_version</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>String</td>
+      <td>Value from OMI StaticConfiguration</td>
+      <td>String identifying the version number of the platform firmware as
+        specified in Open IPTV Forum Release 2 specification.</td>
+    </tr>
+    <tr>
+      <td>ooif.configuration.hardware_version</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>String</td>
+      <td>Value from OMI StaticConfiguration</td>
+      <td>String identifying the version number of the platform hardware as
+        specified in Open IPTV Forum Release 2 specification.</td>
+    </tr>
+    <tr>
+      <td>ooif.configuration.serial_number</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>String</td>
+      <td>""</td>
+      <td>String identifying the serial number of the platform hardware as
+        specified in Open IPTV Forum Release 2 specification.</td>
+    </tr>
+    <tr>
+      <td id="ooif.configuration.parental_rating">ooif.configuration.parental_rating</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>List</td>
+      <td>[]</td>
+      <td>List of parental rating schemas. By default only "dvb-si" schema
+        with unconfigured value will be reported by the browser as specified
+        in the HbbTV 2.0 specification.
+        <br/>
+        Example schemas configuration:
+        <code>
+        "ooif": {
+          "configuration": {
+            "parental_rating": [
+              {
+                "scheme" : "dvb-si",
+                "name"   : "13",
+                "region" : "GBR"
+              },
+              {
+                "scheme" : "other_scheme_1",
+                "value"  : 9
+              },
+              {
+                "scheme" : "other_scheme_2",
+                "name"   : "SCHEME_LEVEL_9",
+                "labels" : 0
+              }
+            ]
+          }
+        }</code><br/>
+        Supported fields are defined in Open IPTV Forum Release 2 specification:
+        "scheme", "name", "value", "labels", "region".
+        For "dvb-si" scheme, according to ETSI EN 300 468 section 6.2.28,
+        "value" and "name" shall contain minimum recommended age.
+      </td>
+    </tr>
+    <tr>
+      <td>ooif.configuration.capabilities_path</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>string</td>
+      <td>""</td>
+      <td>Absolute path to file containing capabilities for specific platform. The file
+        pointed to by this preference is used as a fallback whenever the SDK can't get
+        the capabilities from UVACapabilities. If left empty the SDK will use the path
+        provided by the UVACapabilities backend.
+      </td>
+    </tr>
+    <tr>
+      <td>ooif.configuration.device_id</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>String</td>
+      <td>"#1"</td>
+      <td>String representing a distinctive identifier that is unique for the combination
+        of the terminal and the HTML document's origin or a status code. For more detailed
+        information about the status codes check section A.2.20.5 of the HbbTV 2.0.2 specification.
+      </td>
+    </tr>
+    <tr>
+      <td>ooif.mds_url_override</td>
+      <td>Global</td>
+      <td>false</td>
+      <td>String</td>
+      <td>""</td>
+      <td>String representing a URL used for overriding the MDS authentication
+      end-point used by the device as per the requirements of the Freeview Play
+      specification.
+      </td>
+    </tr>
+    <tr id="microphone.whitelist">
+      <td>microphone.whitelist</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>List</td>
+      <td>[]</td>
+      <td>
+        List of URLs that should be allowed to use the microphone.
+        <b>Note:</b> Only trusted domains (HTTPS) can be whitelisted.
+      </td>
+    </tr>
+    <tr id="speech_recognition.engine">
+      <td>speech_recognition.engine</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>string</td>
+      <td>google_cloud_rest</td>
+      <td>
+        Sets the engine that should be used for speech recognition.
+        The engine should be either "google_cloud_rest" or "nuance". Default is "google_cloud_rest".
+        "google_cloud_rest" will use the Google Cloud REST API and requires a Google Cloud account
+        and the speech_recognition.api_key needs to be set.
+        "nuance" will use the Nuance Web Socket v2.0 API and requires a Nuance account and the speech_recognition.nuance
+        preferences need to be set.
+        If engine is left empty then the speech recognition will be disabled and attempting to start it with SpeechRecognition.start
+        will cause it to be aborted.
+      </td>
+    </tr>
+    <tr id="speech_recognition.api_key">
+      <td>speech_recognition.api_key</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+        Sets the api key that should be used with the speech recognition engine (server).
+        The api key will be stored on disk encrypted.
+        If the api key is not set then speech recognition will be aborted when attempting to start it with SpeechRecognition.start.
+        This preference is ignored when speech_recognition.engine is "nuance".
+        <b>Note:</b> Reading the preference will return the encrypted api key.
+      </td>
+    </tr>
+    <tr id="speech_recognition.nuance.app_id">
+      <td>speech_recognition.nuance.app_id</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+        Sets the app id that should be used with the speech recognition engine (server).
+        The app id will be stored on disk encrypted.
+        If app id is not set then speech recognition will be aborted when attempting to start it with SpeechRecognition.start.
+        <b>Note:</b> Reading the preference will return the encrypted app id.
+      </td>
+    </tr>
+    <tr id="speech_recognition.nuance.app_key">
+      <td>speech_recognition.app_key</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+        Sets the app key that should be used with the speech recognition engine (server).
+        The app key will be stored on disk encrypted.
+        If app key is not set then speech recognition will be aborted when attempting to start it with SpeechRecognition.start.
+        <b>Note:</b> Reading the preference will return the encrypted app key.
+      </td>
+    </tr>
+    <tr id="hbbtv_adob_enabled.default">
+      <td>hbbtv_adob_enabled.default</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>
+        Enables Application Discovery Over Broadband. This global preference is
+        overriden via window preference "hbbtv_adob_enabled.override".
+        Per specification ETSI TS 103 464 V1.1.1,
+        When Discovery Over Broadband is enabled, Vewd Core will send a DNS query per each channel found,
+        causing a small overhead at startup.
+        Per paragraph 5.3 in the specification: if an application corresponding to selected service is not found
+        in broadcast but discovery over broadband found a valid AIT, the application will be loaded.
+      </td>
+    </tr>
+    <tr id="hbbtv_adob_enabled.override">
+      <td>hbbtv_adob_enabled.override</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>null</td>
+      <td>
+        Enable/disable Application Discovery Over Broadband for a related HbbTV Window.
+        This overrides the global preference "hbbtv_adob_enabled.default". If this preference is not set
+        the "hbbtv_adob_enabled.default" global preference is used.
+      </td>
+    </tr>
+    <tr id="hbbtv_targeted_advertising_allowed_urls">
+      <td>hbbtv_targeted_advertising_allowed_urls</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>List</td>
+      <td>[ "*" ]</td>
+      <td>
+        Specify a list of domains from which applications can use targeted advertising.
+        Empty list will block usage of this feature for all domains.
+        Special value <b>[ "*" ]</b> enables targeted advertising for every domain.
+      </td>
+    </tr>
+    <tr>
+      <td id="hbbtv_json_rpc_server_url">hbbtv_json_rpc_server_url</td>
+      <td>Window</td>
+      <td>false</td>
+      <td>string</td>
+      <td>""</td>
+      <td>Specify a URL of the local JSON RPC server for a related HbbTV/
+        Operator Application/Operator Application Video Window. Details can be
+        found in the HbbTV 2.0.4 specification and the Operator Application
+        1.2.1 specification. When preference is set, connections to the URL made
+        from applications loaded in the related Windows are not automatically
+        blocked.
+    </tr>
+    <tr id="wake_lock_screen_enabled">
+      <td>wake_lock_screen_enabled</td>
+      <td>Global</td>
+      <td>true</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>
+        This grants access to the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API">screen Wake Lock API</a>.
+        The API is exposed to the platform via the
+        <code>omi::evt::PreventDisplaySleep</code> and
+      <code>omi::evt::PreventDisplaySleepCancel</code>. When this
+      pref is enabled it's expected that the platform handles these
+      events properly.
+        events.
+      </td>
+    </tr>
+    <tr id="websocket.connection_to_localhost_allowed">
+      <td>Window</td>
+      <td>false</td>
+      <td>Boolean</td>
+      <td>false</td>
+      <td>
+        For the security reasons, Vewd Core by default blocks WebSocket connections
+        to localhost from remote origins.
+        In regular browser, it's possible to initiate connection to any WebSocket server
+        without application of any cross-origin or cross-site policies.
+        It is a obligation of the server to verify the legitimity of connection.
+
+        However, in TV and embedded scenarios, the platform services are usually
+        exposed as localhost WebSocket servers for use from device Web UIs.
+        While, it is highly recommended that Vewd Core embedders make sure such
+        services are properly fenced and authenticated, this feature allows
+        to add an extra control at browser level on which windows can innitate
+        connection to localhost.
+
+        Unless this preference is set to <code>true</code>, any connection to
+        localhost, unless initiated from the document itself loaded from localhost,
+        fails with Access Denied error.
+      </td>
+    </tr>
+  </table>
+
+<h3 id="media-backend-choosing-rules">Media backend choosing rules</h3>
+<p>"uva_media_backend_choosing_rules" preference defines which media backend
+should be used for media playback within a particular media context.
+It allows to play different media using different media backends.</p>
+<p>Rules are in the form of JSON array where each element
+represents one single rule. Single rule is a JSON dictionary that may
+contain "backend", "conditions", "params" and "debug_name" items.</p>
+<p>"backend" (string type) is the only obligatory key that the rule MUST contain.
+If the backend is a dynamic (*.so) library located inside the <browser_dir>/uva_backends directory,
+then only the filename is necessary (full path is also accepted). If the library is outside
+this directory then the full path should be provided.</p>
+<p>The rest of the rule attributes are optional, especially "debug_name"
+which is used only for debugging.</p>
+<p>If no "conditions" are provided in a rule then it is treated as default
+and will always be applied if no previous rule matches (default rule matches every media contexts).
+There may only be one default rule. If the JSON contains more than one, then the first one will be used.</p>
+<p>"params" is used to pass the custom parameters to the chosen backend.
+Such parameters might be used e.g. to choose the proper platform player profile for
+some well known applications. This key is optional.</p>
+<p>Rules ORDER DOES MATTER in the JSON list. First matching rule
+will be chosen.</p>
+<p>If the rule matches current media context then the backend associated with this rule
+will be used.</p>
+<p>NOTE: Some calls (e.g. HTMLMediaElement.canPlayType, MediaSource.isTypeSupported)
+might not have full context and will be matched based only on partially available
+parameters (i.e. if the rule provides such value and the context does not have
+it, the rule won't match). Fields that might be empty in such scenarios are
+"media_url", "mime_type" and "cicam".</p>
+<p>Example:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code><span style="color: #888888">{</span>
+  <span style="color: #2838b0">&quot;uva_media_backend_choosing_rules&quot;</span><span style="color: #888888">:</span> <span style="color: #888888">[</span>
+     <span style="color: #888888">{</span> <span style="color: #888888; font-style: italic">//first rule</span>
+      <span style="color: #2838b0">&quot;backend&quot;</span><span style="color: #888888">:</span> <span style="color: #b83838">&quot;libuvabackend-xyz.so&quot;</span><span style="color: #888888">,</span>
+      <span style="color: #2838b0">&quot;conditions&quot;</span><span style="color: #888888">:</span> <span style="color: #888888">{</span> <span style="color: #888888; font-style: italic">// list of conditions. Every condition must match for the rule to be used. Not listed are ignored</span>
+        <span style="color: #2838b0">&quot;origin_url&quot;</span><span style="color: #888888">:</span> <span style="color: #b83838">&quot;*youtube*&quot;</span><span style="color: #888888">,</span>
+        <span style="color: #2838b0">&quot;window_type&quot;</span><span style="color: #888888">:</span> <span style="color: #b83838">&quot;hbbtv&quot;</span>
+      <span style="color: #888888">}</span>
+    <span style="color: #888888">},</span>
+    <span style="color: #888888">{</span> <span style="color: #888888; font-style: italic">//second rule</span>
+      <span style="color: #2838b0">&quot;backend&quot;</span><span style="color: #888888">:</span> <span style="color: #b83838">&quot;someotherbackend.so&quot;</span><span style="color: #888888">,</span>
+      <span style="color: #2838b0">&quot;conditions&quot;</span><span style="color: #888888">:</span> <span style="color: #888888">{</span>
+        <span style="color: #2838b0">&quot;media_url&quot;</span><span style="color: #888888">:</span> <span style="color: #b83838">&quot;http://example.com/*&quot;</span><span style="color: #888888">,</span>
+        <span style="color: #2838b0">&quot;cicam&quot;</span><span style="color: #888888">:</span> <span style="color: #444444; font-style: italic">true</span>
+      <span style="color: #888888">},</span>
+      <span style="color: #2838b0">&quot;params&quot;</span> <span style="color: #888888">:</span> <span style="color: #888888">{</span>
+        <span style="color: #2838b0">&quot;example_param_name&quot;</span><span style="color: #888888">:</span> <span style="color: #b83838">&quot;example_param_value&quot;</span>
+      <span style="color: #888888">},</span>
+      <span style="color: #2838b0">&quot;debug_name&quot;</span><span style="color: #888888">:</span> <span style="color: #b83838">&quot;Rule name for debugging&quot;</span>
+    <span style="color: #888888">},</span>
+    <span style="color: #888888">{</span> <span style="color: #888888; font-style: italic">//third rule; no conditions match all -&gt; default backend</span>
+      <span style="color: #2838b0">&quot;backend&quot;</span><span style="color: #888888">:</span> <span style="color: #b83838">&quot;third_backend_name&quot;</span>
+    <span style="color: #888888">}</span>
+  <span style="color: #888888">]</span>
+<span style="color: #888888">}</span>
+</code></pre></div>
+
+<p>Valid "conditions" keys:</p>
+<ul>
+<li>"origin_url" [string]</li>
+<li>"media_url" [string]</li>
+<li>"window_type" [string]</li>
+<li>"mime_type" [string]</li>
+<li>"cicam" [bool]</li>
+</ul>
+<p>All [string] conditions are matched by simple pattern that supports
+'*' (zero or more chars) and '?' (zero or one char) wildcards.
+Escape character for wildcards is '\'.</p>
+<p>"window_type" should contain one of these valid window types:</p>
+<ul>
+<li>"generic"</li>
+<li>"tv_store"</li>
+<li>"hbbtv"</li>
+<li>"opapp"</li>
+<li>"oipf"</li>
+<li>"browser_ui"</li>
+<li>"smart_tv"</li>
+<li>"external_app"</li>
+</ul>
+<p>"media_url" must have value of an URL before any HTTP redirections.</p>
+<p>[bool] conditions must have 'true' or 'false' values.</p>
+<p>Rules with no "backend" key are ignored.
+If the "conditions" dictionary contains an entry with an invalid key, the entry will be ignored.
+(This means that if the "conditions" only have one key entry and it is invalid, the rule will be treated as a default choice!)</p>
+<p>When rules are provided but none of them match, a default internal backend is used.</p>
+<h3 id="drm-backend-choosing-rules">DRM backend choosing rules</h3>
+<p>"uva_drm_backend_choosing_rules" preference defines which DRM backend
+should be used for keys handling within a particular media context.
+It allows to handle keys on different context using different DRM backends.</p>
+<p>Rules are in the form of JSON array where each element
+represents one single rule. Single rule is a JSON dictionary that may
+contain "backend", "conditions" and "debug_name" items.</p>
+<p>"backend" (string type) is the only obligatory key that the rule MUST contain.
+If the DRM backend is a dynamic (*.so) library located inside the <browser_dir>/uva_drm_backends directory
+then only the filename is necessary (full path is also accepted). If the library is outside
+this directory then full path should be provided.</p>
+<p>The rest of rule attributes are optional, especially "debug_name"
+which is used only for debugging.</p>
+<p>If no "conditions" are provided in a rule, the rule is treated as default
+and will always be applied if no previous rule matches (default rule matches every media contexts).
+Still, supported DRM key systems would be taken into account.
+There may be many default rules, one per DRM key system.</p>
+<p>Rules ORDER DOES MATTER in the JSON list. First matching rule
+will be chosen.</p>
+<p>If the rule matches current media context, the DRM backend associated with this rule
+will be used. If none of the rules are matched, then the internal backend will be selected.</p>
+<p>Example:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>{
+  <span style="color: #008000; font-weight: bold">&quot;uva_drm_backend_choosing_rules&quot;</span>: [
+    { <span style="color: #408080; font-style: italic">//first rule</span>
+      <span style="color: #008000; font-weight: bold">&quot;backend&quot;</span>: <span style="color: #BA2121">&quot;libuvadrmbackend-playready.so&quot;</span>,
+      <span style="color: #008000; font-weight: bold">&quot;conditions&quot;</span>: { <span style="color: #408080; font-style: italic">// list of conditions. Every condition must match for the rule to be used. Not listed are ignored</span>
+        <span style="color: #008000; font-weight: bold">&quot;origin_url&quot;</span>: <span style="color: #BA2121">&quot;*youtube*&quot;</span>,
+        <span style="color: #008000; font-weight: bold">&quot;window_type&quot;</span>: <span style="color: #BA2121">&quot;hbbtv&quot;</span>
+      }
+    },
+    { <span style="color: #408080; font-style: italic">//second rule</span>
+      <span style="color: #008000; font-weight: bold">&quot;backend&quot;</span>: <span style="color: #BA2121">&quot;someotherbackend-playready.so&quot;</span>,
+      <span style="color: #008000; font-weight: bold">&quot;conditions&quot;</span>: {
+        <span style="color: #008000; font-weight: bold">&quot;window_type&quot;</span>: <span style="color: #BA2121">&quot;tv_store&quot;</span>
+      },
+      <span style="color: #008000; font-weight: bold">&quot;debug_name&quot;</span>: <span style="color: #BA2121">&quot;Rule name for debugging&quot;</span>
+    },
+    { <span style="color: #408080; font-style: italic">//third rule; no conditions match all -&gt; default backend (should return playready key system in UVADRM_GetSupportedKeySystems)</span>
+      <span style="color: #008000; font-weight: bold">&quot;backend&quot;</span>: <span style="color: #BA2121">&quot;default_backend_for_playready&quot;</span>
+    },
+    { <span style="color: #408080; font-style: italic">//fourth rule; no conditions match all -&gt; default backend (should return widevine key system in UVADRM_GetSupportedKeySystems)</span>
+      <span style="color: #008000; font-weight: bold">&quot;backend&quot;</span>: <span style="color: #BA2121">&quot;default_backend_for_widevine&quot;</span>
+    }
+  ]
+}
+</code></pre></div>
+
+<p>Valid "conditions" keys:</p>
+<ul>
+<li>"origin_url" [string]</li>
+<li>"window_type" [string]</li>
+</ul>
+<p>All [string] conditions are matched by simple pattern that supports
+'*' (zero or more chars) and '?' (zero or one char) wildcards.
+Escape character for wildcards is '\'.</p>
+<p>"window_type" should contain one of these valid window types:</p>
+<ul>
+<li>"generic"</li>
+<li>"tv_store"</li>
+<li>"hbbtv"</li>
+<li>"opapp"</li>
+<li>"oipf"</li>
+<li>"browser_ui"</li>
+<li>"smart_tv"</li>
+<li>"external_app"</li>
+</ul>
+<p>Rules with no "backend" key are ignored.
+If "conditions" dictionary contains an entry with invalid key, the entry will be ignored.
+(This means that if the "conditions" only have one key entry and it is invalid, the rule will be treated as a default choice!)</p>
+<h3 id="streaming-client-choosing-rules">Streaming client choosing rules</h3>
+<p>"adaptive_streaming_client_choosing_rules" and "progressive_streaming_client_choosing_rules"
+preferences define which streaming client should be used for playback of adaptive and progressive
+stream within a particular media context respectively. It allows playing different streams
+using different streaming clients; the one form Vewd Media Player Module or the one from
+the clients UVABackend implementation.</p>
+<p>Rules are in the form of JSON array where each element
+represents one single rule. Single rule is a JSON dictionary that may
+contain "use_media_player_module", "conditions" and "debug_name" items.</p>
+<p>"use_media_player_module" (boolean type) is the only obligatory key that the rule MUST contain.</p>
+<p>The rest of rule attributes is optional, especially "debug_name"
+which is used only for debugging.</p>
+<p>If no "conditions" provided in a rule, the rule is treated as default
+and will always be applied if no previous rule matches (default rule matches every media contexts).
+There may be only one default rule. If JSON contains more the first one will be used.</p>
+<p>Rules ORDER DOES MATTER in the JSON list. First matching rule
+will be chosen.</p>
+<p>If the rule matches current media context the adaptive streaming client associated with this rule
+will be used.</p>
+<p>If there are no rules provided or no rule matches the current media context
+then Vewd Media Player Module is used as an adaptive streaming clinet.</p>
+<p>Example:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>{
+  <span style="color: #008000; font-weight: bold">&quot;adaptive_streaming_client_choosing_rules&quot;</span>: [
+    { <span style="color: #408080; font-style: italic">//first rule</span>
+      <span style="color: #008000; font-weight: bold">&quot;use_media_player_module&quot;</span>: <span style="color: #008000; font-weight: bold">false</span>,
+      <span style="color: #008000; font-weight: bold">&quot;conditions&quot;</span>: { <span style="color: #408080; font-style: italic">// list of conditions. Every condition must match for the rule to be used. Not listed are ignored</span>
+        <span style="color: #008000; font-weight: bold">&quot;origin_url&quot;</span>: <span style="color: #BA2121">&quot;*bbc*&quot;</span>,
+        <span style="color: #008000; font-weight: bold">&quot;window_type&quot;</span>: <span style="color: #BA2121">&quot;hbbtv&quot;</span>
+      }
+    },
+    { <span style="color: #408080; font-style: italic">//second rule</span>
+      <span style="color: #008000; font-weight: bold">&quot;use_media_player_module&quot;</span>: <span style="color: #008000; font-weight: bold">false</span>,
+      <span style="color: #008000; font-weight: bold">&quot;conditions&quot;</span>: {
+        <span style="color: #008000; font-weight: bold">&quot;media_url&quot;</span>: <span style="color: #BA2121">&quot;http://example.com/*&quot;</span>
+      },
+      <span style="color: #008000; font-weight: bold">&quot;debug_name&quot;</span>: <span style="color: #BA2121">&quot;Rule name for debugging&quot;</span>
+    },
+    { <span style="color: #408080; font-style: italic">//third rule; no conditions match all -&gt; default adaptive streaming client</span>
+      <span style="color: #008000; font-weight: bold">&quot;use_media_player_module&quot;</span>: <span style="color: #008000; font-weight: bold">true</span>
+    }
+  ]
+}
+</code></pre></div>
+
+<p>Valid "conditions" keys:</p>
+<ul>
+<li>"origin_url" [string]</li>
+<li>"media_url" [string]</li>
+<li>"window_type" [string]</li>
+<li>"mime_type" [string]</li>
+<li>"cicam" [bool]</li>
+</ul>
+<p>All [string] conditions are matched by simple pattern that supports
+'*' (zero or more chars) and '?' (zero or one char) wildcards.
+Escape character for wildcards is '\'.</p>
+<p>"window_type" should contain one of these valid window types:</p>
+<ul>
+<li>"generic"</li>
+<li>"tv_store"</li>
+<li>"hbbtv"</li>
+<li>"opapp"</li>
+<li>"oipf"</li>
+<li>"browser_ui"</li>
+<li>"smart_tv"</li>
+<li>"external_app"</li>
+</ul>
+<p>"media_url" must have a value of an URL before any HTTP redirections.</p>
+<p>[bool] conditions must have 'true' or 'false' values.</p>
+<p>Rules with no "use_media_player_module" key are ignored.
+If "conditions" dictionary contains an entry with invalid key, the entry will be ignored.
+(This means that if the "conditions" only have one key entry and it is invalid, the rule will be treated as a default choice!)</p>
+<h3 id="color-strings">Color strings</h3>
+<p>The preferences implementation uses color strings for preferences that allow
+configuration of colors. Color strings accept colors in <code>#RGB</code> and <code>#RRGGBB</code>
+format.</p>
+<p>Valid color values will be internally parsed and translated into a <code>0xAARRGGBB</code>
+format that is used by Vewd. The translation is
+explained below.</p>
+<ul>
+<li>
+<p><code>#rgb</code> becomes <code>0xFFrrggbb</code>. When only a single digit value for each channel
+  is provided, the digit is repeated. The alpha is implicitly considered to be
+  <code>0xFF</code>. You cannot mix and match single digit and double digit values.</p>
+</li>
+<li>
+<p><code>#rrggbb</code> becomes <code>0xFFrrggbb</code>. When a double digit value for each channel is
+  provided, the final color is a direct translation of the input. The alpha is
+  implicitly considered to be <code>0xFF</code>. You cannot mix and match single digit
+  and double digit values.</p>
+</li>
+</ul>
+<p>Any value that does not translate to a valid color will return an "invalid
+value" error as a result.</p>
+<h3 id="3-state-boolean">3-state boolean</h3>
+<p>The preferences implementation uses 3-state boolean for preferences that allow
+configuration of 3 values:</p>
+<ul>
+<li>'true'</li>
+<li>'false'</li>
+<li>'null' or empty string</li>
+</ul>
+<h3 id="optional-integer">Optional integer</h3>
+<p>The preferences implementation uses optional integer for preferences that allow
+configuration of values:</p>
+<ul>
+<li>'&lt;number&gt;' positive/negative number, eg.: 1, -100</li>
+<li>'null' or not a number</li>
+</ul>
+<h3 id="64-bit-integers">64 bit integers</h3>
+<p>According to the <a href="https://www.ecma-international.org/publications-and-standards/standards/ecma-262/">Ecma standard for
+JavaScript</a>
+&mdash; upon which JSON is based &mdash; numbers are stored using a 64 bit
+floating point format and as such cannot store all the possible values of a
+64 bit integer. So 64 bit integer prefs are represented as JSON strings
+containing the integer values, e.g. <code>"735326037493"</code>.</p>
+<h3 id="proxy-string">Proxy string</h3>
+<p>You can set one or several global proxy server(s) to be used for, possibly different,
+types of URIs. Local servers are excluded from any proxy settings and will not be
+loaded through any proxy.</p>
+<h4 id="global-proxy">Global proxy</h4>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>[&lt;proxy-scheme&gt;://]&lt;uri&gt;[:&lt;port&gt;]
+</code></pre></div>
+
+<p>If you do not specify a proxy-scheme, http will be used by default.</p>
+<p>If you simply set the preference to contain one URI, then that URI will be used
+as a proxy for all URI schemes. The following example will connect to
+my.proxy.net at port 91000 over HTTP and use that to proxy all connections:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>&quot;my.proxy.net:91000&quot;
+</code></pre></div>
+
+<p>You can specify multiple fallback proxies by using a comma separated list
+of proxies. The following example will try to use three different proxies
+for all protocol schemes, if none of them are available it will connect
+directly using no proxies:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>&quot;my.primary-proxy.net:91000,my.firs-fallback-proxy.net:80,my.second-fallback.net,direct://&quot;
+</code></pre></div>
+
+<h4 id="multiple-proxies">Multiple proxies</h4>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>&lt;URI-scheme&gt;=[&lt;proxy-scheme&gt;://]&lt;uri&gt;[:&lt;port&gt;][,...][;...]
+</code></pre></div>
+
+<p>You can specify different proxy lists per URI scheme by setting the preference
+to a semicolon-separated list of &lt;URI-scheme&gt;=&lt;proxy-list&gt; pairs.
+The recognized URI schemes are:</p>
+<ul>
+<li>http</li>
+<li>https</li>
+<li>ftp</li>
+<li>socks</li>
+</ul>
+<p>The socks scheme doesn't signify an actual type of URI, but rather acts as
+a fallback for any URI scheme for which you haven't specified a proxy. The
+following example sets up two proxies for HTTP and a third proxy for
+everything else:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>&quot;http=http1.proxy.net,http2.proxy.net;socks=fallback.proxy.net&quot;
+</code></pre></div>
+
+<p>If you specify a socks URI scheme proxy, but do not specify a proxy-scheme
+for that proxy &mdash; as in the example above &mdash; the proxy-scheme is
+understood to be socks4://, rather than the default http:// for any other
+URI scheme.</p>
+<p><strong>Note:</strong> If the URI scheme is omitted from the first proxy list, that list
+will apply for all URI schemes and any other lists will be ignored. If the URI
+scheme is omitted from any list other than the first, that list will be
+ignored.</p>
+<p>When omitting a port in the proxy setting Vewd Core uses port 80.</p>
+<p>If your URI points to a regular (i.e. not a proxy-) HTTP-server,
+Vewd Core will will not register that as an error since there is no way for
+the Core SDK to tell them apart.</p>
+<h4 id="proxy-filtering">Proxy filtering</h4>
+<p>The <a href="#proxy-filter">proxy.filter_urls</a> setting syntax
+determines whether a given URL should be included or excluded from
+proxy usage according to the proxy server configuration. Inclusion or
+exclusion is controlled by the <a
+href="#proxy-filter-reverse-bypass">proxy.filter_reverse_bypass</a> preference.</p>
+<h5 id="bypass-rule-hostname">Bypass rule: Hostname</h5>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>[ url_scheme &quot;://&quot; ] hostname_pattern [ &quot;:&quot; &lt;port&gt; ]
+</code></pre></div>
+
+<p>Matches a hostname using a wildcard pattern, and an optional scheme and port
+restriction.</p>
+<p>Examples:</p>
+<ul>
+<li><code>foobar.com</code> - Matches URL of any scheme and port, whose normalized host is
+  <code>foobar.com</code></li>
+<li><code>*foobar.com</code> - Matches URL of any scheme and port, whose normalized host
+  ends with <code>foobar.com</code> (for instance <code>blahfoobar.com</code> and <code>foo.foobar.com</code>).</li>
+<li><code>*.org:443</code> - Matches URLs of any scheme, using port 443 and whose top level
+  domain is <code>.org</code></li>
+<li><code>https://x.*.y.com:99</code> - Matches https:// URLs on port 99 whose normalized
+  hostname matches <code>x.*.y.com</code></li>
+</ul>
+<h5 id="bypass-rule-subdomain">Bypass rule: Subdomain</h5>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>[ url_scheme &quot;://&quot; ] &quot;.&quot; hostname_suffix_pattern [ &quot;:&quot; port ]
+</code></pre></div>
+
+<p>Hostname patterns that start with a dot are special cased to mean a subdomain
+matches. <code>.foo.com</code> is effectively another way of writing <code>*.foo.com</code>.</p>
+<p>Examples:</p>
+<ul>
+<li><code>.google.com</code> - Matches <code>calendar.google.com</code> and <code>foo.bar.google.com</code>, but
+  not <code>google.com</code>.</li>
+<li><code>http://.google.com</code> - Matches only http:// URLs that are a subdomain of <code>google.com</code>.</li>
+</ul>
+<h2 id="persistent-storage-configjson"><a name="config.json"></a> Persistent storage (config.json)</h2>
+<p>Some preferences have persistent values that are stored between browser restarts
+in the <code>$BROWSER_HOME/config.json</code> file; see the "persistent" flag in the
+<a href="#available-prefs">available prefs table</a>.
+<strong>Only persistent preferences are stored</strong>; in general only global
+preferences are persistent. Window/view preferences are in general not declared
+persistent and should be handled by the integration code.</p>
+<p>In some cases a global preference may be non-persistent. For such preferences
+the value from <code>$BROWSER_HOME/config.json</code> will be loaded on startup and used,
+but run-time changes done through <code>SetPref</code> will not be saved back to the file.
+Any changes will only be effective until the browser is shut down.</p>
+<p><code>config.json</code> is flushed to disk at shutdown but only if <code>SetPref</code> changed one
+of the file's values. Vewd Core does not require a config.json-file at startup
+and will not write one until <code>SetPref</code> changes a persistent value from its
+default.</p>
+<h3 id="error-handling">Error handling</h3>
+<p>Vewd Core will print error console messages for a few common errors:</p>
+<ul>
+<li><code>PREFERENCES_NO_FILE</code>: The config.json file is missing in the <code>$BROWSER_HOME</code>
+  folder. A warning will be logged at the <a href="run.html#logging">INFO-log level</a>
+  the preference system will use the default built-in settings.</li>
+<li><code>PREFERENCES_CORRUPT_ERROR</code>: The config.json file is corrupt; parsing failed
+  due either to broken JSON or the fact that it didn't start with a JSON
+  dictionary. Vewd saves the broken <code>config.json</code> as <code>"browser.bad"</code> for further
+  analysis. <font color="#f00">Vewd Core will start with default built-in settings
+  and will thus lose all user settings.</font></li>
+<li><code>PREFERENCES_UNREADABLE_ERROR</code>: Access problems to the config.json will lead
+  to an error message, and Vewd will put the preference system into read-only
+  mode where nothing will be saved to disk. This can occur if file permissions
+  are wrong. <strong>It's not advisable to run with the preferences system in read-only
+  mode.</strong></li>
+</ul>
+<h3 id="configjson-example-file"><a name="config.json_example"></a>config.json example file</h3>
+<p>A valid file consists of nested JSON-dictionaries that contain
+JSON values and arrays. JSON/JavaScript comments are allowed in the file but
+will be lost when the Core SDK flushes file updates.
+Note that any preferences using the dot notation (e.g. <code>userjs.path</code>) need to
+be configured as nested JSON dictionaries, as shown in the example below.</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>{
+  <span style="color: #008000; font-weight: bold">&quot;intl.accept_languages&quot;</span>: <span style="color: #BA2121">&quot;en-US, en&quot;</span>,
+  <span style="color: #008000; font-weight: bold">&quot;userjs&quot;</span>: { <span style="color: #008000; font-weight: bold">&quot;path&quot;</span>: <span style="color: #BA2121">&quot;/home/omi/alternative/userjs/dir/&quot;</span>}
+}
+</code></pre></div>
+
+<h3 id="external-references">External references</h3>
+<ol>
+<li><a href="http://www.json.org">JSON format</a></li>
+<li><a href="https://www.ecma-international.org/publications-and-standards/standards/ecma-262/">Ecma JavaScript standard</a></li>
+</ol>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

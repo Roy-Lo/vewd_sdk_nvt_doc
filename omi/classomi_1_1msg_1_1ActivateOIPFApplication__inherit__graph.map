@@ -1,0 +1,5 @@
+<map id="omi::msg::ActivateOIPFApplication" name="omi::msg::ActivateOIPFApplication">
+<area shape="rect" id="node1" title="Activates given OOIF application. Activates an OIPF application, so it can receive key and mouse inpu..." alt="" coords="5,155,252,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="72,80,185,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="44,5,213,32"/>
+</map>

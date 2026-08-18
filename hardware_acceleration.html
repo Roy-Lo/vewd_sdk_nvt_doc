@@ -1,0 +1,223 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Hardware Acceleration in Vewd Core</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Hardware Acceleration in Vewd Core</h1>
+<h2 id="overview">Overview</h2>
+<p>When you write HTML code and the browser renders it, the process by which
+the HTML elements end up as a rendered web page on the screen can
+roughly be summarized as follows:</p>
+<ul>
+<li><strong>Style:</strong> Apply the CSS style to the element to be rendered.</li>
+<li><strong>Layout:</strong> Generate the geometry and position of the element.</li>
+<li><strong>Paint:</strong> Generate paint commands for the element.</li>
+<li><strong>Raster:</strong> Fill out the pixels for the element into layers.</li>
+<li><strong>Composite:</strong> Draw the layers onto the screen.</li>
+</ul>
+<p>Although the first 3 stages (styling, layout and paint) are done
+entirely on the CPU, the last 2 stages (raster and compositing) will
+leverage the GPU as much as possible via the OpenGL ES graphics
+backend.</p>
+<hr />
+<h2 id="profiling-your-graphics-code">Profiling your graphics code</h2>
+<h3 id="overview_1">Overview</h3>
+<p>Vewd Core allows profiling of HTML code rendering by
+leveraging Chromium Tracing feature. There are two types of tracing:</p>
+<ul>
+<li><strong>Startup tracing:</strong> useful during analysis of Vewd Core initialization
+  process; can be started only when Vewd is not running; it remains
+  active for a specified period of time.</li>
+<li><strong>Runtime tracing:</strong> useful during analysis of a particular use case
+  when Vewd is already running; can be started/stopped at any time when
+  Vewd is running.</li>
+</ul>
+<p>Startup tracing is configurable by the following command line parameters:</p>
+<ul>
+<li><code>--trace-startup</code>: The categories that you would like to profile. Pass
+  in '*' for all.</li>
+<li><code>--trace-startup-duration</code>: The duration of the profiling in seconds. Default
+  is 5 seconds.</li>
+<li><code>--trace-startup-file</code>: The output file for the profiling. The default is
+  chrometrace.log.</li>
+<li><code>--trace-startup-format=[proto|json]</code>: The file format of the profiling. The
+  default is <code>proto</code> since SDK 4.23.0. <code>json</code> files can be opened by
+  <code>chrome:tracing</code> while both <code>json</code> and <code>proto</code> files can be opened by the new
+  perfetto UI <a href="https://ui.perfetto.dev">https://ui.perfetto.dev</a>.</li>
+</ul>
+<p>Runtime tracing can be started/stopped at any time by leveraging remote target
+tracing using <a href="content_debug.html">DevTools</a>:</p>
+<ul>
+<li>First of all make sure the integration is configured to use <a href="content_debug.html">DevTools</a>.</li>
+<li>Next launch a Chromium-based desktop browser and type the following url:
+  <code>chrome://inspect</code></li>
+<li>Now you should see a list of attached devices with your device in
+  <code>Remote Target</code> section. If this is not the case then toggle checkbox near to
+  <code>Discover network targets</code>. Also make sure that the forwarded <a href="content_debug.html">DevTools</a> port
+  is present on the list after clicking <code>Configure</code>.</li>
+<li>Click <code>Trace</code> placed on the right of the target you want to trace to open
+  the tracing window. This should display a normal-looking tracing UI with a
+  <code>This about:tracing is connected to a remote device...</code> bar at the top. You
+  can use it as if tracing locally.</li>
+<li>Click <code>Record</code> to show <code>Record a new trace...</code> dialog and configure parameters
+  you want to trace. To trace a specific category (e.g. only <code>tvsdk.mpc</code>) click
+  <code>Edit categories</code> and check/uncheck corresponding checkboxes.</li>
+<li>Click <code>Record</code> to start the actual trace.</li>
+<li>Click <code>Stop</code> to stop tracing and browse the results.</li>
+</ul>
+<p>Note: If you are getting strange errors after clicking <code>Stop</code>, make sure you are
+not using startup tracing at the same time.</p>
+<p>Runtime tracing can also be started/stopped by the following OMI messages:</p>
+<ul>
+<li><code>StartTracing</code>: Starts runtime tracing. Accepts <code>configuration_file</code> as
+  argument which specifies what configuration to use for the tracing.
+  Note that the path is relative to <code>$BROWSER_DIR.</code>
+  A sample configuration file is included in the package, but for further
+  documentation about the configuration file, see the following source
+  file for more options:
+  <a href="https://chromium.googlesource.com/chromium/src/+/82baa9afc6620c68cb2168f20bb65e77e3e57f0a/base/trace_event/trace_config.h#50">https://chromium.googlesource.com/chromium/src/+/82baa9afc6620c68cb2168f20bb65e77e3e57f0a/base/trace_event/trace_config.h#50</a></li>
+<li><code>StopTracing</code>: Stops runtime tracing. Accepts <code>output_file</code> as argument
+  which specifies the output file for the profiling results.</li>
+</ul>
+<p>The profiled output can be opened for viewing by a Chromium-based browser
+(for example Chrome). You have to
+make sure the version of the Chromium browser is the same or newer than the
+Chromium version of your Vewd Core.</p>
+<ul>
+<li>To get the Chromium version of Vewd Core, start your Vewd Core
+  integration and navigate to <code>about:</code>. The Chromium version is
+  found under 'Browser Identification' and should look something like
+  <em>Chrome/38.0.2121.3</em>. The first number after <em>Chrome/</em> gives the Chromium
+  version number. In this case it is 38.</li>
+<li>To get the Chromium version of your Chromium based desktop browser, open it up
+  and navigate to <code>about:</code> again. The chromium version is again found
+  under <em>Browser Identification</em> like before. Note: In other Chromium-based
+  browsers, you can get the same information by going to <code>about://version</code>.</li>
+</ul>
+<p>To open the profiled file, navigate your Chromium-based browser to
+<code>about://tracing</code>. Click on the <em>Load</em> button at the top and select the
+chrometrace.log (or the name of the custom file you specified). It should
+open it up and show a screen like the one below:</p>
+<p><a href="profiling_overview.png"><img alt="" src="profiling_overview.png" style="width:100%" /></a></p>
+<h3 id="useful-links">Useful Links</h3>
+<p>Refer to the following links for a greater understanding of the Chromium
+tracing tools:</p>
+<ul>
+<li><a href="https://www.chromium.org/developers/how-tos/trace-event-profiling-tool/using-frameviewer/">Using the Chromium Frameviewer</a></li>
+<li><a href="https://www.chromium.org/developers/how-tos/trace-event-profiling-tool/trace-event-reading/">Understanding about:tracing results</a></li>
+<li><a href="https://ui.perfetto.dev">Perfetto UI</a></li>
+</ul>
+<h2 id="memory-control">Memory Control</h2>
+<p>The amount of graphics memory available to the compositor can be controlled via
+the commandline:</p>
+<ul>
+<li><code>--force-gpu-mem-available-mb</code>: Sets the hard graphics memory limit for the
+  OpenGL compositor. Values are in megabytes.</li>
+<li><code>--force-gpu-mem-soft-limit-mb</code>: Sets the soft graphics memory limit for the
+  OpenGL compositor. Values are in megabytes.</li>
+</ul>
+<p>The graphics memory usage is tracked in Vewd Core and low memory situations are
+handled according to some predefined rules.</p>
+<p>Running out of graphics memory in the OpenGL ES driver is a serious event since
+the OpenGL ES specification leaves such situations undefined. With this behavior
+it is important to avoid running out of graphics memory by applying strict rules
+when allocating memory. The memory limit set by the
+<code>--force-gpu_mem-available-mb</code> flag is a hard limit, meaning that Vewd Core will
+not use more memory than that limit. If an allocation is attempted above that
+limit a graphics OOM state is triggered which basically triggers a internal
+context lost that forces most allocated resources to be freed and reallocated.
+Hitting graphics OOM will likely cause visual artifacts to appear.</p>
+<p>In addition to the hard limit there is also a configurable soft limit which by
+default is 80% of the hard limit. The soft limit can be configured by the
+<code>--force-gpu-mem-soft-limit-mb</code> command line flag. The soft graphics memory
+limit is a limit that Vewd Core strives to stay below at all times. When
+the graphics memory usage gets close to or above the set soft limit, Vewd Core
+will start dropping image caches and aggressively free graphics memory that is
+not currently in use. Hitting the soft graphics memory limit will not trigger
+an internal context lost and all content will be allowed to be shown but with
+performance implications.</p>
+<p>It is recommended to use the hard graphics limit to prevent Vewd Core from
+causing device instability and the soft graphics limit for telling Vewd Core
+about how much graphics memory Vewd Core is allowed to use.</p>
+<p>There are also OMI events that indicate the current memory state and allow for
+the integration to handle situations when memory is low. The following table
+gives an overview of those states:</p>
+<table style="width:100%">
+  <tr>
+    <th>Event state</th>
+    <th>Description</th>
+    <th>Vewd Core internal actions</th>
+    <th>Integration recommended actions</th>
+    <th>Rendering quality</th>
+  </tr>
+  <tr>
+    <td><code>OK</code></td>
+    <td>
+      There is enough memory available for the current task. This
+      event is only sent when coming back from a more critical state.
+    </td>
+    <td>
+      No action needed.
+    </td>
+    <td>
+      No action needed.
+    </td>
+    <td>
+      <b>High</b> - no flickering or artifacts.
+    </td>
+  </tr>
+  <tr>
+    <td><code>LOW</code></td>
+    <td>
+      Video memory availability is getting low.
+    </td>
+    <td>
+      Decrease the size of internal memory pools.
+    </td>
+    <td>
+      Free memory used by non critical services. Close hidden windows.
+    </td>
+    <td>
+      <b>Slightly decreased</b> - Some small flickering may occur. Occasional
+      checkerboard on screen.
+    </td>
+  </tr>
+  <tr>
+    <td><code>OOM</code></td>
+    <td>
+      The command line memory limit has been hit for the second time.
+    </td>
+    <td>
+      The first time the limit is hit, context recreation is
+      triggered and no event is sent. After that, both context
+      recreation happens and OMI event is sent.
+    </td>
+    <td>
+      Cut down rendering to a bare minimum. If all possible measures
+      have been taken and these events keep coming, show an error
+      message to the user describing the situation.
+    </td>
+    <td>
+      <b>Low</b> - Heavy flickering can be expected unless resolved.
+    </td>
+  </tr>
+</table>
+
+<p>More information on the OMI API related to video memory events can
+be found in the <a href="omi/index.html">OMI API documentation</a>.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

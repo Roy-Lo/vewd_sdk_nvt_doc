@@ -1,0 +1,5 @@
+<map id="omi::evt::ParentalControlQueryEvent" name="omi::evt::ParentalControlQueryEvent">
+<area shape="rect" id="node1" title="Notifies about parental control query. This event is sent when application encounters parental rating..." alt="" coords="5,155,189,196"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="51,80,143,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="42,5,153,32"/>
+</map>

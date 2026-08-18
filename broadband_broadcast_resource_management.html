@@ -1,0 +1,67 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Broadband and Broadcast Resource Management</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1 id="broadband-and-broadcast-resource-management">Broadband and Broadcast Resource Management</h1>
+<h2 id="access-to-broadcast-resources-while-presenting-broadband-delivered-av">Access to broadcast resources while presenting broadband-delivered A/V</h2>
+<p>This document is trying to explain how to access broadcast resource when
+broadcast related application is presenting broadband-delivered A/V.</p>
+<p>It is based on:</p>
+<ul>
+<li><a href="https://www.etsi.org/deliver/etsi_ts/102700_102799/102796/01.06.01_60/ts_102796v010601p.pdf">2.0.3 of the HbbTV specification</a>.</li>
+</ul>
+<p>The HbbTV 2.0.2 - 6.2.2.7 states:</p>
+<blockquote>
+<p>Broadcast related applications that wish to access information from the
+video/broadcast object, e.g. channelchange succeeded events or stream events,
+while playing broadband content, should put the video/broadcast object into the
+stopped state. When an application survives a channel change, e.g. caused by
+P+/P-, the video/broadcast object transitions from the stopped state into the
+connecting state and into the presenting state if available resources permit
+(e.g. if additional video and audio decoders are available beyond those used
+for presenting the broadband content). The application is responsible to put
+it back into the stopped state.</p>
+</blockquote>
+<p>Thus, when an application that presenting VoD/HTML5 playback <strong>survives</strong> a
+channel change which is caused by P+/P- or number keys, the following shall be
+applied:</p>
+<ul>
+<li>Terminal shall tune to requested channel</li>
+<li>Terminal shall check whether any other resource (other than the one is used to
+  presenting broadband) to play broadcast A/V is available or not<ul>
+<li>If that resource is available, terminal can play the broadcast but then,
+it's application's responsibility to put it back into the stopped state.</li>
+<li>If no resource is available, terminal shall not attempt to take over the
+resource that is used by broadband, thus broadcast related application shall
+stay presenting the playback</li>
+</ul>
+</li>
+<li>In case application <strong>doesn't survive</strong> channel change, this application will
+be closed and subsequently broadband playback will be stopped and terminal has
+resource to start broadcast playback</li>
+</ul>
+<p>Above is the compliant way according to the spec, but there is still
+a discussion ongoing related to this topic:</p>
+<ul>
+<li><a href="https://redmine.hbbtv.org/issues/6559">HbbTv Redmine - issue #6559</a>.</li>
+</ul>
+<p>To conclude, application that <strong>survives</strong> channel change shall stay presenting
+broadband delivered A/V and broadcast resource shall not be taken from broadband
+playback.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

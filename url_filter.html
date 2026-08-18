@@ -1,0 +1,223 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>URL filter</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>URL filter</h1>
+<p>Vewd supports two kinds of URL filters:</p>
+<ul>
+<li><a href="#static-url-filter">Static URL filter</a></li>
+<li><a href="#dynamic-url-filter">Dynamic URL filter</a></li>
+</ul>
+<p>The static URL filter is applied before the dynamic URL filter.</p>
+<h2 id="static-url-filter">Static URL filter</h2>
+<p>Vewd supports configuring a URL filter that contains a list of pattern
+rules that either allow or deny the loading of any URLs that match.</p>
+<p>When Vewd Core starts up, it reads the file
+<code>$BROWSER_HOME/url-filter.json</code>, if it exists, and parses a series
+of URL filtering rules from it. If the file does not exist, or if it is not
+correctly formatted, the URL filter will not be activated. When no URL filter
+is active, all URLs are allowed to load, and a message like this will be
+logged to the info level of the regular log:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>[&lt;...&gt;;:INFO:url_filter.cc(103)] &lt;sdk-path&gt;/browser_home/url-filter.json doesn&#39;t exist. All URLs will be allowed.
+</code></pre></div>
+
+<p>For details about how to enable logging in the Vewd packages, see the
+user documentation on <a href="run.html#logging">logging</a>.</p>
+<p>If <code>url-filter.json</code> is successfully parsed, the URL filter is considered
+active, and all URLs that the browser tries to load are checked against the
+filter rules. The rules are processed in the order they are
+specified in the <code>url-filter.json</code> file. The first rule that matches
+the URL decides whether the URL will be allowed to load. The
+default action for a URL that does not match any rule of an
+active filter is to deny loading it. Vewd will only read <code>url-filter.json</code>
+at startup and will never write to it.</p>
+<p>In the Vewd packages, no URL filter file is set up, so all URLs will be
+allowed to load by default.</p>
+<h3 id="notes">Notes</h3>
+<p>Be very careful when constructing a URL filter and make sure that
+you do not block pages that you do not intend to block. It is very
+important that you do not block <strong>about:</strong> or
+<strong>about:credits</strong>, as these pages contain license
+information for third-party software components used in Vewd,
+which must be accessible.</p>
+<h3 id="url-filter-format">URL filter format</h3>
+<p>The URL filter file is a JSON array of JSON objects. Each object is a
+"filter rule object" that has only one key; <code>"allow_urls"</code> or <code>"deny_urls"</code> whose
+value is a list of allowed or denied URLs.</p>
+<p>The URL filter file is a semi-strictly JSON-formatted file. Trailing commas
+in array and object declarations are <em>not</em> allowed,
+whereas both <code>//</code> and <code>/* */</code> style JavaScript comments
+are allowed.</p>
+<p>The syntax of the URL filter declared in the <code>url-filter.json</code> file can be
+described in
+<a href="https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_Form">EBNF</a>
+notation as:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>url filter = &quot;[&quot;, filter rule, { &quot;,&quot;, filter rule }, &quot;]&quot; ;
+filter rule = &quot;{&quot;, ( &quot;allow_urls&quot; | &quot;deny_urls&quot; ), &quot;:&quot;, url pattern list, &quot;}&quot; ;
+url pattern list = &quot;[&quot;, url pattern, { &quot;,&quot;, url pattern }, &quot;]&quot; ;
+</code></pre></div>
+
+<p>Each <code>url pattern</code> is a Match Pattern<sup>[<a href="#ext_ref_1">1</a>]</sup>.
+There are a few things to note about Match Patterns:</p>
+<ul>
+<li>The <code>*</code> wildcard only matches the <code>http</code> and <code>https</code> in URL schemes.</li>
+<li>The following URL schemes are not covered by the <code>*</code> wildcard,
+  but can be specified explicitly: <code>file</code>, <code>about</code> and <code>filesystem</code>.</li>
+<li>The pattern <code>&lt;all_urls&gt;</code> matches all valid URLs, regardless of scheme.</li>
+<li>URLs using the <code>file</code> scheme should not specify a host name.</li>
+</ul>
+<p>The following example filter will allow access to the <code>/proc</code>
+directory (along with any subdirectories) on the local file system
+and will deny access to all other parts of the file system. It will also deny
+access to all URLs on the domains <code>evil-co.com</code> and <code>malicious.net</code>,
+as well as any sub-domain of <code>malicious.net</code>
+but will allow access to all other URLs.</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>[
+  {
+    <span style="color: #008000; font-weight: bold">&quot;allow_urls&quot;</span>: [
+      <span style="color: #BA2121">&quot;file:///proc/*&quot;</span>
+    ]
+  },
+  {
+    <span style="color: #008000; font-weight: bold">&quot;deny_urls&quot;</span>: [
+      <span style="color: #BA2121">&quot;file:///*&quot;</span>,
+      <span style="color: #BA2121">&quot;*://*.malicious.net/*&quot;</span>,
+      <span style="color: #BA2121">&quot;*://evil-co.com/*&quot;</span>
+    ]
+  },
+  {
+    <span style="color: #008000; font-weight: bold">&quot;allow_urls&quot;</span>: [
+      <span style="color: #BA2121">&quot;&lt;all_urls&gt;&quot;</span>
+    ]
+  }
+]
+</code></pre></div>
+
+<p><strong>Note:</strong> Different URLs may point to the same resource, e.g. <code>http://127.0.0.1/</code>
+and <code>http://localhost/</code> are different URLs for URL filter.<br />
+Do not forget about query and fragment parts of URL, e.g.
+<code>http://www.example.com/index.html</code> and
+<code>http://www.example.com/index.html#</code>
+(mind <code>#</code> sign at the end) are different URLs.<br />
+Use <code>*</code> wildcard at the end of the pattern,
+e.g. <code>http://www.example.com/*</code> to block or allow all
+possible URL endings.</p>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<p>Once you have created a <code>url-filter.json</code> and placed it in the
+<code>$BROWSER_HOME</code> directory, you can verify that it works as intended
+and troubleshoot any unexpected behavior using regular and verbose
+logging.</p>
+<p>You can pinpoint errors in the JSON-file by looking at logged error prints.
+Filter errors are logged under the <code>error</code> log level.
+By default, Vewd Core only prints <code>fatal</code> logs so you need to enable verbose logging
+using the command-line option <code>--log-level=error</code>, to see URL filter errors.
+You can find more information in the <a href="run.html#logging">logging</a> section of the example
+integrations page.</p>
+<p>When the URL filter allows or denies the loading of a URL, it will log a
+message detailing which URL it allowed/denied loading to the verbose log at
+levels 0 and 2, respectively. You can use either the <code>--v</code> or <code>--vmodule</code> command-line
+options to see these messages, as described in the chromium logging
+header file<sup>[<a href="#ext_ref_2">2</a>]</sup>. To see all such messages
+but no other verbose logging, use the command-line option
+<code>--vmodule="url_filter=2"</code>.</p>
+<h3 id="example-log-messages">Example log messages</h3>
+<p>In the following examples, the per-line log preamble, containing PID/GID,
+source file name, etc., has been contracted to reduce clutter. For example, the log
+message</p>
+<p><code>[6331:6352:0816/095958:5601740660:INFO:url_filter.cc(38)] Log message</code><br />
+is shortened to:<br />
+<code>[...] Log message</code>.</p>
+<p>The file contains malformed JSON contents:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>[...] Error parsing URL filter file!
+</code></pre></div>
+
+<p>The first rule declaration in the file contains both an
+"allow_urls" and a "deny_urls" property:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>[...] Error parsing rule no. 1: Please define one (and only one) of &quot;allow_urls&quot; and &quot;deny_urls&quot;.
+</code></pre></div>
+
+<p>The first URL pattern of the second rule is not a valid Match Pattern
+because of a spelling mistake:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>[...] Error parsing URL pattern no. 1 (fil:///*) of rule no. 2: Wrong scheme type.
+</code></pre></div>
+
+<p>Loading a URL on evil-co.com is denied by the example filter above:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>[...] URL http://evil-co.com/some_page.html blocked by rule *://evil-co.com/*
+</code></pre></div>
+
+<h2 id="dynamic-url-filter">Dynamic URL filter</h2>
+<p>The dynamic URL filter is only applied when
+preference <a href="preferences.html#urlfilter.dynamic_enabled"><code>urlfilter.dynamic_enabled</code></a>
+is set to <code>true</code>. Default value
+is <code>false</code>. The filter can also be turned on or off per-window
+independently of the global preference using
+<a href="preferences.html#urlfilter.dynamic_enabled_for_window"><code>urlfilter.dynamic_enabled_for_window</code></a>,
+which takes precedence if it is set.</p>
+<p><a href="omi/group__urlfilter.html#dyn_urlfilter">The dynamic URL filtering</a>
+can be implemented in the integration by
+handling the <a href="omi/classomi_1_1evt_1_1BeforeURLRequest.html">BeforeURLRequest</a>
+OMI event. This event will not be sent
+when <a href="preferences.html#urlfilter.dynamic_enabled"><code>urlfilter.dynamic_enabled</code></a>
+is <code>false</code> (unless it is overridden by
+<a href="preferences.html#urlfilter.dynamic_enabled_for_window"><code>urlfilter.dynamic_enabled_for_window</code></a>
+to <code>true</code>) instead Vewd will load the resource as normal.</p>
+<p>The dynamic URL filter does not filter data URLs, that is any URL that starts
+with <code>data:</code>.</p>
+<p><a href="omi/classomi_1_1evt_1_1BeforeURLRequest.html">BeforeURLRequest</a>
+holds information on what URL that is requested
+and Vewd will wait on a response from the integration before
+proceeding with the resource load. Available responses are <code>Allow</code>,
+<code>Deny</code> and <code>Redirect</code>.</p>
+<h3 id="allow">Allow</h3>
+<p>This is the normal response when this feature is disabled, resources
+are loaded as normal.</p>
+<h3 id="deny">Deny</h3>
+<p>The request to load a resource will be denied and an error code will be
+sent to requester. If this was the main document a
+<a href="omi/classomi_1_1evt_1_1LoadingFinished.html">LoadingFinished</a>
+event will trigger with <code>error_code</code> set to <code>-20</code>
+(<code>net::ERR_BLOCKED_BY_CLIENT</code>). For inline elements the document will
+be notified with <a href="omi/classomi_1_1evt_1_1LoadingBlocked.html">LoadingBlocked</a>
+event. In both cases it's possible to enable logging to see that the resource is blocked.</p>
+<h3 id="redirect">Redirect</h3>
+<p>This will redirect the original URL to a new URL as if this was
+the URL requested by the requester, loading will continue as if
+<code>Allow</code> was called. But a new
+<a href="omi/classomi_1_1evt_1_1BeforeURLRequest.html">BeforeURLRequest</a>
+will be sent out for this redirect URL. Passing an empty new URL
+will deny the request without showing the error page.</p>
+<h2 id="loadingblocked-event"><code>LoadingBlocked</code> event</h2>
+<p><a href="omi/classomi_1_1evt_1_1LoadingBlocked.html">LoadingBlocked</a>
+event will be fired for every resource being blocked by URL filter.
+Note that the event triggers not only for the main document but for
+all inline resources including external Scripts and CSS, as well as resources
+loaded by CSS <code>url()</code> function and <code>XMLHttpRequest</code>s
+sent by JavaScript.</p>
+<h2 id="external-references">External references</h2>
+<table>
+  <tr id="ext_ref_1">
+    <td>1</td>
+    <td><a href="https://developer.chrome.com/docs/extensions/mv3/match_patterns/">Match Patterns</a></td>
+  </tr>
+  <tr id="ext_ref_2">
+    <td>2</td>
+    <td><a href="https://cs.chromium.org/chromium/src/base/logging.h">Chromium source: logging.h</a></td>
+  </tr>
+</table>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

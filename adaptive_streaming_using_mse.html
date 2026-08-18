@@ -1,0 +1,114 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Adaptive streaming using MSE_STREAMING source type</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Adaptive streaming using MSE_STREAMING source type</h1>
+<h2 id="overview">Overview</h2>
+<p>Support for Adaptive Streaming only requires the UVA backend with fully
+implemented support for Media Source Extensions (<code>SourceType::MSE_STREAMING</code>).</p>
+<p>The UVA client reports each selected AV component to the UVA backend as a
+separate source, which is demultiplexed but not decoded. The UVA backend is
+responsible for decoding and synchronizing the sources.</p>
+<h2 id="how-adaptive-streaming-interacts-with-the-uva-backend-using-mse_streaming-source-type">How adaptive streaming interacts with the UVA backend using <code>MSE_STREAMING</code> source type</h2>
+<h3 id="starting-the-video-playback">Starting the video playback</h3>
+<p>While loading media, the UVA client will call
+<code>UVABackend::initBackend</code> with no sources.
+Subsequently, it will call
+<code>UVABackend::attachSource</code> for each automatically
+selected AV component. Typically, this means one component for video and one
+for audio, but other combinations are also possible, such as video only,
+audio only or one video and two audio sources (e.g. audio description case).</p>
+<p>When playback is triggered, the client will call
+<code>UVABackend::play</code> after each source attachment.
+In order to obtain stream data, the UVA backend must call
+<code>UVAClient::handleEvent()</code> with
+<code>UVAEvent::NeedMSEData</code> for each attached source
+separately.
+The UVA client will provide the data asynchronously, by calling
+<code>UVABackend::writeData</code> for each for each
+<code>UVAEvent::NeedMSEData</code> request.
+As for MSE, the backend should start requesting data following a call to
+<code>UVABackend::pause()</code> or
+<code>UVABackend::play()</code>.</p>
+<p>Stream data samples will have PTS and DTS values, with zero (<code>0</code>)
+corresponding to the starting time of playback. For each source, the samples
+will be provided in a monotonically increasing order of DTS values.
+Please note that the PTS values may occur out of sequence.
+There are special cases when it is not possible for Vewd Core to compute correct
+PTS values for some samples, in which case Vewd Core will provide close
+approximation for them and will set <code>is_pts_approximated</code> flag to true.</p>
+<h3 id="av-component-selection">AV component selection</h3>
+<p>Following the selection of an AV component, the UVA client will call
+<code>UVABackend::attachSource</code> with the new source id
+and the codec description. The UVA backend is expected to synchronize the
+new source with any sources that may be already playing. It should start
+decoding the new stream starting with the first provided sample.</p>
+<h3 id="av-component-deselection">AV component deselection</h3>
+<p>Following deselection of an AV component, the UVA client will call
+<code>UVABackend::removeSource</code>, specifying the source
+by its id value. The UVA backend is expected to stop presenting data from
+the source immediately and without disrupting the presentation of data from
+the remaining sources.</p>
+<h3 id="ca-certificate-management">CA certificate management</h3>
+<p>The adaptive streaming module does not share certificates with Vewd Core. To properly
+pass CA certificates to the adaptive streaming module the integrators need
+to set one of the below environment variables:</p>
+<ul>
+<li><code>NETVIEW_CAINFO</code> - path to Certificate Authority (CA) bundle</li>
+<li><code>NETVIEW_CAPATH</code> - specify directory holding Certificate Authority (CA) certificates</li>
+</ul>
+<h2 id="requirements-for-uva-backend">Requirements for UVA backend</h2>
+<ul>
+<li><code>UVABackend::attachSource</code> must be handled
+  during playback. The UVA backend must synchronize newly attached
+  source with already played sources.</li>
+<li><code>UVABackend::removeSource</code> must be handled
+  during playback.</li>
+<li>The UVA backend must be able to decode streams encoded with commonly used
+  codecs in adaptive streaming world, including:
+  <strong>H.264</strong>, <strong>AAC</strong>, <strong>AC-3</strong>, <strong>E-AC-3</strong>.</li>
+<li>The UVA backend must be able to decode and present streams where samples
+  have unknown duration. DTS and PTS will always be properly set by the UVA
+  client and their values will be zero-based.</li>
+<li>The UVA backend must not require the video resolution to be known in
+  advance.  With some media formats, the only way to know the resolution is
+  to parse the video elementary stream.  This means that the resolution of a
+  video picture first becomes known when it is decoded.</li>
+<li><code>UVABackend::getBufferedTimeRanges</code> must be implemented by the UVA backend
+  in order to support adaptive streaming correctly. Please see the
+  <a href="uva/index.html">API documentation</a> for more information.</li>
+</ul>
+<h2 id="recommendations-for-the-uva-backend-implementation">Recommendations for the UVA backend implementation</h2>
+<ul>
+<li>The UVA backend should avoid sending
+  <code>UVAEvent::CancelDataRequestsAsync</code> during
+  <code>UVABackend::attachSource</code> to make the
+  playback as smooth as possible.</li>
+<li>The UVA backend should avoid sending
+  <code>UVAEvent::CancelDataRequestsAsync</code> during
+  <code>UVABackend::removeSource</code> calls to make the
+  playback as smooth as possible.</li>
+<li>If the UVA client attempts to attach more audio sources than the backend
+  is able to handle, then the backend should store the newly attached source
+  in its internal stack.
+  Then, when an already attached source is removed by the client, the source
+  that was pushed most recently should be popped off the internal stack and
+  actually attached.</li>
+</ul>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

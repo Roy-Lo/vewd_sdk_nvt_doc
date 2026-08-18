@@ -1,0 +1,64 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>User data handling</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>User data handling</h1>
+<h2 id="user-privacy">User privacy</h2>
+<p>Detailed description about private data gathered by Vewd is located on Vewd
+website in
+<a href="https://www.vewd.com/contract/vewd-privacy-policy/">Vewd Privacy Statement</a>.</p>
+<h2 id="clearing-user-private-data">Clearing user private data</h2>
+<h3 id="caches-and-cookies">Caches and cookies</h3>
+<p>A Vewd Core browser will store user data on persistent storage in the form of
+cookies and caches that may be used to track the web navigation performed
+by a user in the integration. This data is usually written in the
+<code>$BROWSER_HOME</code> directory.</p>
+<p>To completely clear all persistent data collected by the Vewd Core browser,
+the integration may perform a <code>rm -rf</code> on the content in <code>$BROWSER_HOME</code>
+and replace it with a copy of the originally installed version. This will
+provide a full “factory reset” on the browser and should only be performed
+while the browser is not running.</p>
+<p>For specific user data, the <a href="omi/group__persistent__data.html">persistent data group</a>
+in the OMI API provides several messages that will clear private data.
+See also the documentation on <a href="caches.html">Caches and persistent storage</a>.</p>
+<h3 id="drm-license-store">DRM license store</h3>
+<p>For the PlayReady use case, downloaded DRM licenses will be stored
+outside of the <code>$BROWSER_HOME</code> in an integration-specific
+location. When used, this store needs to be removed manually to clear
+the private data. This should be done while the browser is shut down.</p>
+<h3 id="open-internet-module">Open Internet Module</h3>
+<p>The Open Internet Module stores private data such as history of visited pages,
+bookmarks, speed dials and user settings in subdirectory
+<code>$BROWSER_HOME/contexts/browser_ui</code>. There is a menu option named
+"Clear all private data" which clears all of these. Additionally, the
+option removes cookies, caches, autofill form data and Web
+Storage. More information can be found <a href="tv_browser.html#privacy">here</a>.</p>
+<h3 id="browser-logs">Browser logs</h3>
+<p>Depending on the <a href="run.html#levels-of-logging">log level</a>, the browser
+log output may contain potentially user sensitive information about
+the browsing session such as opened URLs. To clear all private data,
+such logs may need to be removed as well if they have been stored on
+device.</p>
+<h2 id="statistics">Statistics</h2>
+<p>Vewd Core gathers usage statistics data by default. More details may be found
+<a href="statistics.html">here</a>. Those are technical information, processed by Vewd, which helps
+with products improvment. No sensitive or private data is sent here, but
+customer can turn it off using the
+<a href="preferences.html#statistics_service.enabled">statistics_service.enabled</a> preference.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

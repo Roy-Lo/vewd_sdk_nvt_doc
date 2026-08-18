@@ -1,0 +1,5 @@
+<map id="omi::msg::LoadAndParseDvbIXMLAIT" name="omi::msg::LoadAndParseDvbIXMLAIT">
+<area shape="rect" id="node1" title="Notifies Vewd Core about new DVB&#45;I linked application XML AIT to parse. Vewd Core would launch the li..." alt="" coords="5,155,213,196"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="53,80,166,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="25,5,194,32"/>
+</map>

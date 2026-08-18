@@ -1,0 +1,252 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Writing High Performance Animations using Vewd Core</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Writing High Performance Animations using Vewd Core</h1>
+<h2 id="overview">Overview</h2>
+<p>When you write HTML code and the browser renders it, the process by which
+the HTML elements end up as a rendered web page on the screen can
+roughly be summarized as follows:</p>
+<ul>
+<li><strong>JavaScript Execution(V8):</strong> Run the javascript code in your webpage.
+  This is done before rendering is started.</li>
+<li><strong>Style &amp; Layout:</strong> Apply the CSS style to the elements being rendered
+  and generate the geometry and position of the elements.</li>
+<li><strong>Paint:</strong> Prepare paint commands for the element.</li>
+<li><strong>Raster:</strong> Fill out the pixels for the element into layers.</li>
+<li><strong>Composite:</strong> Draw the layers onto the screen.</li>
+</ul>
+<p>The first 3 stages (javascript, styling/layout and painting) are done
+entirely on the CPU, the fourth and fifth stages are done on the GPU
+by the OpenGL ES graphics backend. The goal of this document and your
+animations should be to move as much of your animations into the last
+stage as possible. Because even if raster is done on the GPU it puts
+a heavy load on the GPU. The fastest and smoothest animations occur
+when the browser can reuse style, layout, paint and pixels for an element
+from one frame to the next.</p>
+<h2 id="profiling-tools">Profiling Tools</h2>
+<p>The first thing you should do when you start investigating sub-optimal animation
+performance is to start your favorite profiling tool. Vewd Core comes with
+2 options: DevTools and the Chromium Tracing Tools.</p>
+<h3 id="devtools">DevTools</h3>
+<p>DevTools is a tool that comes with most Chromium based browsers. It enables the
+user to inspect the internal workings of their HTML
+page. This gives them information like where each HTML element is rendered, what
+CSS properties it has, and even more detailed information like javascript and
+rendering profiling in addition to other debug tools. To launch DevTools on
+your web page or portal, launch a Chromium based desktop browser (e.g., Chrome),
+right-click anywhere on the page and select <em>Inspect Element</em>.</p>
+<p>Find more information on how to use DevTools with Vewd Core SDK in the
+<a href="content_debug.html">DevTools</a> documentation.</p>
+<h3 id="chromium-tracing-tools">Chromium Tracing Tools</h3>
+<p>If you want a deeper understanding of the internals of Vewd Core/Chromium, the
+Chromium Tracing Tools is for you. It is an all-in-one profiling tool for
+Chromium-based browsers. The Chromium Tracing Tools and how to use it to profile
+your web page is covered in the
+<a href="hardware_acceleration.html">Hardware Acceleration</a> documentation.</p>
+<h3 id="compatibility">Compatibility</h3>
+<p>To accurately describe what happens on your web page when it is run on the
+Vewd Core, you should make sure the version of the Chromium based
+desktop browser you use for either DevTools or Tracing Tools is the same or
+higher version of Chromium as being used inside Vewd Core:</p>
+<ul>
+<li>To get the Chromium version of Vewd Core, start your Vewd Core
+  integration and navigate to <code>about:</code>. The Chromium version is
+  found under 'Browser Identification' and should look something like
+  'Chrome/84.0.4147.87'. The first number after 'Chrome/' gives the Chromium
+  version number. In this case it is 84.</li>
+<li>To get the Chromium version of the Chromium based desktop browser, open it up
+  and navigate to <code>about:</code> again. The chromium version is again found
+  under 'Browser Identification' like before. Note: In other Chromium-based
+  browsers, you can get the same information by going to 'about:version'.</li>
+</ul>
+<h2 id="tips-tricks">Tips &amp; Tricks</h2>
+<p>We skip the instructions on how to use the above-mentioned profiling tools to
+profile your webpage. The reader is asked to follow the links at the end of
+this page and the <a href="hardware_acceleration.html">Hardware Acceleration</a>
+documentation to find this for themselves, as it is beyond the scope of this
+document. Here however, we summarize a list of dos and don'ts that the reader
+is advised to follow when writing high performance animations.</p>
+<h3 id="1-hint-the-browser-about-what-will-change">1. Hint the browser about what will change</h3>
+<p>As mentioned at the beginning of this document, rendering in Chromium is done
+in 3 stages namely Style/Layout, Painting and Compositing. You should always
+strive to trigger as few of these operations as possible. This means you should
+try to avoid Layout, and Painting as much as you can. Historically you achieved
+this by setting a Z translate transform on a element forcing the browser to
+promote that element into its own layer (i.e. <code>translateZ(0)</code>.</p>
+<p>That approach is no longer guaranteed to work, instead there is a CSS rule
+called <code>will-change</code> by which you can inform the browser about future changes.
+So if you intend to animate a transform on an element you set
+<code>will-change: transform</code> on that element. That way the browser can decide what
+is the most reasonable preparation it can do, which is likely to put the element
+in its own layer.</p>
+<p>Although tempting, do not set this rule on all elements since having too many
+layers has its own overhead. Use it sparingly, only on attributes that will
+actually change and only on affected elements. Use it to fix existing
+performance problems and not to fix speculative performance issues.
+Also see this <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/will-change">MDN article about will-change</a></p>
+<p>Also remember that there are more ways to promote an element into its own layer,
+for more information on what causes layer creation, refer to the section below
+on <a href="#compositing_reasons">Compositing Reasons</a>.</p>
+<h3 id="2-avoid-animating-objectstyletop-and-objectstyleleft">2. Avoid animating <code>object.style.top</code> and <code>object.style.left</code></h3>
+<p>Instead, use <code>will-change: transform</code> together with <code>transform: translateX/Y</code>
+to move content smoothly. Since an element with a transform applied has its
+own stacking context it can be animated independently from its parent which
+allows it to run in a separate thread. Changing the left and top attributes
+can affect the geometry of the parent element so those changes needs to go
+through the style and layout engine which makes this approach slower.</p>
+<h3 id="3-use-css-animations">3. Use CSS Animations</h3>
+<p>The easiest way to achieve high performance animations using Vewd Core
+is to use CSS transitions/animations instead of javascript animation. This
+is because CSS animations run on their own thread and most of the time just
+trigger compositing (if only the CSS transform or opacity property animated).
+Due to their asynchronous nature, even if other animations are running poorly,
+the elements that are being animated via CSS transitions/animations will still
+animate smoothly. For more information, see this
+<a href="https://web.dev/animations-and-performance/">Animations and Performance</a>
+article.</p>
+<h3 id="4-avoid-realtime-dom-generation">4. Avoid realtime DOM generation</h3>
+<p>If using CSS animations is the easiest way to increase your animation
+performance, using realtime DOM generation is the easiest way to kill it. Adding
+or removing an HTML element (div, img, etc) on the fly via javascript forces the
+internal DOM tree to be regenerated, the CSS styles are reapplied and the layout
+is done again. All the elements then need to be repainted and recomposited. It
+is as good as refreshing your webpage/portal so don't do it!</p>
+<h3 id="5-avoid-over-nesting-dom-elements">5. Avoid over-nesting DOM elements</h3>
+<p>An image-in-a-div is a good idea but an
+image-in-a-div-in-a-div-in-a-div-in-a-div-in-a-div might be overkill. A simple
+change in an element deep inside the nest might trigger unnecessary checking
+throughout the nest to see if reflow is needed, even if it isn't! For more
+information, see this
+<a href="https://developers.google.com/speed/docs/insights/browser-reflow">Minimizing browser reflow</a>
+article.</p>
+<h2 id="debugging-on-device">Debugging on Device</h2>
+<p>DevTools comes with a number of rendering debug options which you use to add
+visual information to your web page. Information such as what is being painted,
+what layers are present and the fps count and gpu memory usage. To see the same
+information on device, you can pass in some commandline parameters. Both the
+Devtool options and commandline parameters are given in the list below:</p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Devtools Option</th>
+<th>Stage affected</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--show-composited-layer-borders</code></td>
+<td>Show composited layer borders</td>
+<td>Composite</td>
+<td>Render borders around layers. Default color is orange.</td>
+</tr>
+<tr>
+<td><code>--show-paint-rects</code></td>
+<td>Show paint rectangles</td>
+<td>Paint</td>
+<td>Renders rectangle regions that are painted. Shows up as green.</td>
+</tr>
+<tr>
+<td><code>--show-layer-animation-bounds</code></td>
+<td>N/A</td>
+<td>Paint/Composite</td>
+<td>Render bounding box around layer's animation.</td>
+</tr>
+<tr>
+<td><code>--show-fps-counter</code></td>
+<td>Show FPS meter</td>
+<td>N/A</td>
+<td>Show a running average of the fps along with the gpu memory usage.</td>
+</tr>
+</tbody>
+</table>
+<p>The idea is to use these debug flags to push as many operations (like
+transforms, etc) to the compositing stage, away from the layout and
+and painting stages, so as to make full use of the GPU.</p>
+<p>Often times, bugs in the graphics drivers for a platform will force us to
+look for a different way to achieve something, which might affect performance.
+To get a list of workarounds applied when running Vewd, navigate to
+<code>about:gpu</code>. You can disable these workarounds by passing in the flag
+<code>--disable-gpu-driver-bug-workarounds</code> via the commmandline. These
+workarounds only apply to the OpenGL backend.</p>
+<h2 id="vewd-app-store-example">Vewd App Store Example</h2>
+<p>We look at a simple example here with an older version of the the Vewd App Store
+user interface. To see if it is well-designed and high performance, we turn on
+paint rects and layer borders by passing in the <code>--show-paint-rects</code> and
+<code>--show-composited-layer-borders</code> commandline flags respectively. When the TV
+Store loads, this is the screen we see:</p>
+<p><img alt="" src="tv_store.png" style="width:100%" />
+<strong>Figure 1:</strong> Analysing the Vewd App Store.</p>
+<p>Looking at the resulting image of the App Store, you can observe the following:</p>
+<ul>
+<li>There is a blue grid diving the screen into squares. This represents the tiles
+  being rendered for each layer and the default size is 256x256 pixels. You do
+  not need to worry about this tiling when analysing and debugging your
+  animations.</li>
+<li>The page also has certain orange rectangles (4 in this case). Each rectangle
+  represents a layer in the page. You can see we have a layer for the Vewd App Store
+ logo, a layer for the main menu on top, a layer for the carousel of
+  apps in the middle and a final layer for the background covering the entire
+  screen.</li>
+<li>The number of layers is quite low and it is close to the optimal. Each layer
+  is a separate animatable entity, i.e. all the elements within a layer are
+  transformed together. This is because all the menu items are translated left
+  or right at the same time and speed, as well as all the carousel items in the
+  main body. The Vewd App Store logo does not animate or move, so we can live
+  without having it as a layer. The background is always its own layer so we
+  can't avoid that.</li>
+<li>We observe that the focus rectangle (blue above on the 'iG Arena' app) is not
+  its own layer and we can immediately see that it will be a problem when it
+  moves independently of the carousel items below it. In fact, we expect the
+  focus rectangle to be repainted every time is it moved, so lets put this to
+  the test. Below you have a screenshot of the focus rectangle animation. We
+  see indeed a green rectangle overlay on both the old carousel item and the
+  new one when the focus is moved.</li>
+<li>There is a good reason for this in the case of the Vewd App Store portal. It is
+  because the whole background color of the carousel item div changes when it
+  is selected so the thumbnail has to be repainted. And this brings us to an
+  important conclusion to this section: optimization is always a compromise
+  between performance and quality. You should save as much painting as you can
+  afford, but not more. It is simply a mattering of finding your comfort spot on
+  the performance/quality curve.</li>
+</ul>
+<p align="center"><img alt="" src="tv_store_paint.png" /><br />
+<strong>Figure 2:</strong> Repaint caused when the focus rectangle moves.</p>
+<p><a name="compositing_reasons"></a></p>
+<h2 id="compositing-reasons">Compositing Reasons</h2>
+<p>As promised, here is a (non-exhaustive) list of reasons why Chromium promotes an
+element to its own layer (taken directly from
+<a href="https://www.chromium.org/developers/design-documents/gpu-accelerated-compositing-in-chrome/">Gpu Accelerated Compositing in Chrome</a></p>
+<ul>
+<li>Layer has <code>will-change: transform</code> applied.</li>
+<li>Layer has 3D or perspective transform CSS properties.</li>
+<li>Layer is used by <code>&lt;video&gt;</code> element using accelerated video decoding.</li>
+<li>Layer is used by a <code>&lt;canvas&gt;</code> element with a 3D context or accelerated 2D
+  context.</li>
+<li>Layer is used for a composited plugin.</li>
+<li>Layer uses a CSS animation for its opacity or uses an animated CSS transform.</li>
+<li>Layer uses accelerated CSS filters.</li>
+<li>Layer has a descendant that is a compositing layer.</li>
+<li>Layer has a sibling with a lower z-index which has a compositing layer
+  (in other words the layer overlaps a composited layer and should be rendered
+  on top of it).</li>
+</ul>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

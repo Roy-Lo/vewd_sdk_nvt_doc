@@ -1,0 +1,5 @@
+<map id="omi::msg::SetMemoryLimit" name="omi::msg::SetMemoryLimit">
+<area shape="rect" id="node1" title="Set the memory limit used by the memory allowance system The API allows for the memory limit to be ch..." alt="" coords="5,155,204,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="48,80,161,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="20,5,189,32"/>
+</map>

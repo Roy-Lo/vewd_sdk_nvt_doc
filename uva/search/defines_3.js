@@ -1,0 +1,25 @@
+var searchData=
+[
+  ['uva_5fallow_5fdeprecated_5fend_4853',['UVA_ALLOW_DEPRECATED_END',['../uva__pi_8h.html#ad6ad3145fb97b8f9ac3ea31d9e57934d',1,'uva_pi.h']]],
+  ['uva_5fallow_5fdeprecated_5fstart_4854',['UVA_ALLOW_DEPRECATED_START',['../uva__pi_8h.html#ab1b1395bbb6888484704439e39970fb1',1,'uva_pi.h']]],
+  ['uva_5fdeprecated_4855',['UVA_DEPRECATED',['../uva__pi_8h.html#a55f69645ce9902429c6c40b54576c235',1,'uva_pi.h']]],
+  ['uva_5fdlog_4856',['UVA_DLOG',['../uva__backend__log_8h.html#affc1ed1ec510b00512f96875c78cea48',1,'uva_backend_log.h']]],
+  ['uva_5fdlog_5fenabled_4857',['UVA_DLOG_ENABLED',['../uva__backend__log_8h.html#af6a6ea2d1b1cac92d728dd7ea8674e40',1,'uva_backend_log.h']]],
+  ['uva_5fdvlog_4858',['UVA_DVLOG',['../uva__backend__log_8h.html#ae7f67d8d108de1a1f01fe4323667bafd',1,'uva_backend_log.h']]],
+  ['uva_5fdvlog_5fis_5fon_4859',['UVA_DVLOG_IS_ON',['../uva__backend__log_8h.html#a8d1f2100f8d44116c43cc5cc5465b51f',1,'uva_backend_log.h']]],
+  ['uva_5fexport_4860',['UVA_EXPORT',['../uva__pi_8h.html#a08b95f1e2880770d829c776f44777bb5',1,'uva_pi.h']]],
+  ['uva_5ffallthrough_4861',['UVA_FALLTHROUGH',['../uva__pi_8h.html#a0ff94632f59dfa5352d2a36b81fe1f01',1,'uva_pi.h']]],
+  ['uva_5ffinal_4862',['UVA_FINAL',['../uva__pi_8h.html#a0d8f879a8edc4b5dc6364aaf47b5dd73',1,'uva_pi.h']]],
+  ['uva_5flog_4863',['UVA_LOG',['../uva__backend__log_8h.html#ad07ae195f00d1295cce1495fef34b155',1,'uva_backend_log.h']]],
+  ['uva_5flog_5fassert_4864',['UVA_LOG_ASSERT',['../uva__backend__log_8h.html#ad0f2e38fcf76de9f7ee5754fffec7ead',1,'uva_backend_log.h']]],
+  ['uva_5flog_5fcategory_5fthis_5ffile_4865',['UVA_LOG_CATEGORY_THIS_FILE',['../uva__backend__log_8h.html#aa622b0082778e2c1a3072fed65974dce',1,'uva_backend_log.h']]],
+  ['uva_5flog_5fis_5fon_4866',['UVA_LOG_IS_ON',['../uva__backend__log_8h.html#aad3ca8a69c9f85d2ef4270f5d21f37ad',1,'uva_backend_log.h']]],
+  ['uva_5flog_5fno_5fcheck_5f_4867',['UVA_LOG_NO_CHECK_',['../uva__backend__log_8h.html#a05de8aa47063df419c8ffb5f3b39569b',1,'uva_backend_log.h']]],
+  ['uva_5foverride_4868',['UVA_OVERRIDE',['../uva__pi_8h.html#a8a619cceb0ef6e1a04742dcace31835c',1,'uva_pi.h']]],
+  ['uva_5fprint_5fdeprecation_5fwarning_5fonce_4869',['UVA_PRINT_DEPRECATION_WARNING_ONCE',['../uva__pi_8h.html#a58c92e41ecd8c0805b2816782bc4a555',1,'uva_pi.h']]],
+  ['uva_5fshared_5fptr_5ffrom_5fboost_4870',['UVA_SHARED_PTR_FROM_BOOST',['../uva__pi_8h.html#a00c150582fc7cf96de6b50330e53e2f1',1,'uva_pi.h']]],
+  ['uva_5fshared_5fptr_5ffrom_5fcpp11_4871',['UVA_SHARED_PTR_FROM_CPP11',['../uva__pi_8h.html#a35886234905eb9b2303710f0cad7f0f2',1,'uva_pi.h']]],
+  ['uva_5fshared_5fptr_5ffrom_5ftr1_4872',['UVA_SHARED_PTR_FROM_TR1',['../uva__pi_8h.html#a10efd858b80fc93ae2daf4240023dc26',1,'uva_pi.h']]],
+  ['uva_5fvlog_4873',['UVA_VLOG',['../uva__backend__log_8h.html#a70d27f4863e907fec7f22ece3d52950e',1,'uva_backend_log.h']]],
+  ['uva_5fvlog_5fis_5fon_4874',['UVA_VLOG_IS_ON',['../uva__backend__log_8h.html#a87b43e53954b38bb1b77f88a5df838e1',1,'uva_backend_log.h']]]
+];

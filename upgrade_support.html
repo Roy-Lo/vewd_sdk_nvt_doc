@@ -1,0 +1,87 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Upgrade Support</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Upgrade Support</h1>
+<p>Vewd Core supports automatic migration of selective user data,
+targeting configuration and state data that will directly affect the
+end user experience. The goal is to make a version update as
+unobtrusive as possible to the end user. Cached data that can be
+downloaded again is generally not migrated.</p>
+<p>At startup Vewd Core will attempt to detect a previous installation
+and migrate relevant data as needed. From Vewd Core version 4.21 and
+forward, a version file is written in <code>$browser_home</code> to support
+this. This file must not be altered:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>$browser_home/vewd_coresdk_version
+</code></pre></div>
+
+<p>To disable the upgrade feature, use the following command line switch:</p>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>--disable-upgrade-handling
+</code></pre></div>
+
+<h1 id="upgrading-to-vewd-core-421">Upgrading to Vewd Core 4.21</h1>
+<p>Vewd Core 4.21 is the first version to support automatic migration of
+user data.</p>
+<p>In this version of the Vewd Core the browser context data was
+moved. This means that all application data stored in the “browser
+context” needs to be migrated to be preserved. Typically this is web
+application data and state stored through a “web storage API” but
+there may also be configuration and state of Vewd internal components
+like in the case o the Open Internet Module (TV Browser).</p>
+<p><em>Note that prior to 4.20, The Open Internet Module shared the
+“generic” browser context for web storage and autofill. When
+installing 4.21 over 4.13 or older this application data will not be
+migrated into the Open Internet Module but instead preserved in the
+generic context. The configuration and state files will be migrated.</em></p>
+<p>More information about web storage and contexts can be found in the
+<a href="caches.html">Caches and persistent storage</a> documentation.</p>
+<h2 id="4210-4211">4.21.0, 4.21.1</h2>
+<p>The initial versions of 4.21 only support migrating the Open Internet
+Module context.</p>
+<p>For Open Internet Module (TV Browser):</p>
+<ul>
+<li>Web storage data of types: cookies, Local Storage</li>
+<li>Configuration, history, bookmarks, and speeddial</li>
+</ul>
+<h2 id="4212-and-higher">4.21.2 and higher</h2>
+<p>In 4.21.2 the support was extended to support all browser contexts,
+both Vewd Core internal contexts and external contexts named by the
+integration.</p>
+<ul>
+<li>Web storage data of types: cookies, Local Storage, Indexed DB, Service worker’s Cache API</li>
+<li>Autofill form data</li>
+<li>For Open Internet Module: configuration, history, bookmarks, and speeddial</li>
+<li>For OpApp: Private Storage data</li>
+</ul>
+<p>In addition to the migrated data, the following data will also be
+explicitly removed to avoid unnecessary usage of disk space:</p>
+<ul>
+<li>$browser_home/Cache (generic context)</li>
+<li>$browser_home/GPUCache (generic context)</li>
+<li>$browser_home/Session Storage (generic context)</li>
+<li>The old directories for non-generic internal and external context
+  data, including all non-migrated data.</li>
+</ul>
+<h2 id="4240-and-higher">4.24.0 and higher</h2>
+<p>In 4.24.0 the support for migrating service worker data from version
+4.20.0 and earlier was dropped. To keep service worker based
+applications working after upgrading from 4.20.0 or earlier, the
+<code>browser_home/contexts/{context_name}/Service Worker</code> directory need
+to be wiped and service workers need to be reinstalled.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

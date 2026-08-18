@@ -1,0 +1,31 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>SRMP (Single Representation, Multiple Preselections)</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>SRMP (Single Representation, Multiple Preselections)</h1>
+<p>Vewd Core handles each preselection as a separate component. Every <a href="uva/class_u_v_a_decoder_buffer.html">UVADecoderBuffer</a> (precisely every <a href="uva/class_u_v_a_stream_config.html">UVAStreamConfig</a>, which is a part of UVADecoderBuffer) belonging to such component contains a field <a href="uva/group__vewduva__api.html#gaa801c0b57f5fa21edd59a60b61d74246">UVAStreamConfig::preselection_group_id</a>, which corresponds to <code>presentation_group_index</code> in case of AC-4 or to <code>mae_groupPresetID</code> in case of MPEG-H.</p>
+<p>In SRMP only one preselection from the set of preselections in a single representation can be active at a time. To reproduce this behavior selection of one component deselects all other components from the same set of preselections.</p>
+<h2 id="uva-backend-requirements">UVA backend requirements</h2>
+<p>If preselection_group_id is set (its value is different then -1) only audio from the required preselection group should be presented.</p>
+<h2 id="more-information">More information</h2>
+<p>See DVB DASH specification, where section <code>6.7 Signaling of MPEG-H Audio and AC-4 Preselections</code> contains more information about the feature and how it can be used.</p>
+<ul>
+<li><a href="https://dvb.org/?standard=dvb-mpeg-dash-profile-for-transport-of-iso-bmff-based-dvb-services-over-ip-based-networks">Digital Video Broadcasting (DVB); MPEG-DASH Profile for Transport of ISO BMFF Based DVB Services over IP Based Networks</a></li>
+</ul>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

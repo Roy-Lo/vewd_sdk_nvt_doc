@@ -1,0 +1,169 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+<title>Search Vewd Core 4.24.3 documentation</title>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+<link rel="stylesheet" href="doc.css" type="text/css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+<link rel="contents" href="index.html" />
+
+<script type="text/javascript" src="search_index_main.js"></script>
+
+<script type="text/javascript">
+// Show given text in status div
+function status(text)
+{
+   document.getElementById("status").innerHTML = text;
+}
+
+// Do the actual search, look through search index and present results
+function index_search(key, search_partial, prefix )
+{
+   var hit_count = 0;
+   var hit_set = Object();
+   var file_index = window[prefix + '_file_index'];
+   var word_index = window[prefix + '_word_index'];
+
+   for (var i=0; i < word_index.length; i++)
+   {
+      if ( search_partial )
+      {
+         if (key.length <= word_index[i][0].length && word_index[i][0].indexOf(key) >= 0)
+         {
+            for ( var hit in word_index[i][1] )
+               if ( ! hit_set[ word_index[i][1][hit] ] )
+                  hit_set[ word_index[i][1][hit] ] = 1;
+
+            hit_count = hit_count + word_index[i][1].length;
+         }
+      }
+      else
+      {
+         if (key.length == word_index[i][0].length && key == word_index[i][0])
+         {
+            for ( var hit in word_index[i][1] )
+                 hit_set[ word_index[i][1][hit] ] = 1;
+
+            hit_count = hit_count + word_index[i][1].length;
+            break;
+         }
+      }
+   }
+
+   // Present result
+   var result_list = [];
+
+   for ( var hit in hit_set )
+   {
+      result_list.push([file_index[hit][1], file_index[hit][0]]);
+   }
+   result_list.sort();
+
+   // Update status info
+   if ( hit_count == 0 )
+      status( "No hits" );
+   else
+      status( hit_count + " hits in " + result_list.length + " files.");
+
+   var select_list = document.getElementById("searchresults");
+   select_list.options.length = 0;
+   for ( var index in result_list )
+   {
+      var op = document.createElement("option");
+      op.text = result_list[index][0];
+      op.value = result_list[index][1];
+      op.title = result_list[index][1];
+      if ( op.text == "" )
+         op.text = op.value;
+      select_list.appendChild(op);
+   }
+}
+
+
+// Trigger search, called by events form search form
+function search()
+{
+   key = document.getElementById('searchvalue').value.toLowerCase();
+   partial = document.getElementById('searchpartial').checked;
+
+   status("");
+   if (key.length < 3)
+   {
+      status("Search keys much be at least three characters long.");
+      return;
+   }
+
+   index_search(key, partial, "main");
+}
+
+
+// Key handler to respond to enter key in search field
+function searchKeyDown(event)
+{
+   if (event.which && event.which == 13 || event.keyCode && event.keyCode == 13)
+   {
+      search();
+      return(false);
+   }
+   else
+      return(true);
+}
+
+var getDocWindow = function ()
+{
+   var doc_window = null;
+   return function()
+   {
+      if (!doc_window || doc_window.closed)
+         doc_window = window.opener || window.open();
+
+      return doc_window;
+   };
+}();
+
+// Display a window with selected result. Called when clicking a hit.
+function showResult(event)
+{
+   var select_list = document.getElementById("searchresults");
+   getDocWindow().location = select_list.options[select_list.selectedIndex].value;
+}
+
+
+// Check that index file data exists
+function checkLoadOK()
+{
+   if ( !window["main_file_index"] || !window["main_word_index"] )
+      status("Failed loading index file 'search_index_main.js'.");
+   else
+      status(main_file_index.length + ' pages and ' +
+             main_word_index.length + ' words in index');
+}
+
+</script>
+</head>
+
+<body onload="checkLoadOK();">
+<br/>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Search Vewd Core 4.24.3 documentation</h1>
+<form onsubmit="return(false);" action="">
+  <input type="text" size="40" id="searchvalue" onkeydown="return(searchKeyDown(event));"/>
+  <input type="button" value="Search" onclick="search();"/>
+  <br/>
+  &nbsp; &nbsp;
+  <input type="checkbox" id="searchpartial"/>partial hits
+</form>
+
+<div id="status"></div><br/>
+
+<select class="" id="searchresults" size="36" style="width: 100%;" onchange="showResult(event);"></select>
+
+
+</div>
+</body>
+</html>

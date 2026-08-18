@@ -1,0 +1,5 @@
+<map id="omi::msg::StackAtBottom" name="omi::msg::StackAtBottom">
+<area shape="rect" id="node1" title="Makes the specified window the lowermost window." alt="" coords="5,155,195,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="43,80,157,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="15,5,185,32"/>
+</map>

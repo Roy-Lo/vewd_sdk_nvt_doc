@@ -1,0 +1,5 @@
+<map id="omi::msg::ProcessAitApplicationList" name="omi::msg::ProcessAitApplicationList">
+<area shape="rect" id="node1" title="Sends AIT application list to be processed by Vewd Core. The result is launch of auto&#45;start applicati..." alt="" coords="5,155,260,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="76,80,189,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="48,5,217,32"/>
+</map>

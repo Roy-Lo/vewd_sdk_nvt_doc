@@ -1,0 +1,24 @@
+var searchData=
+[
+  ['m_5factive_5fdrm_5fbackends_4113',['m_active_drm_backends',['../class_u_v_a_1_1_fake_client.html#accbdc6c8c913922b1d5cf815c61e9055',1,'UVA::FakeClient']]],
+  ['m_5factive_5fdrm_5fbackends_5fmutex_4114',['m_active_drm_backends_mutex',['../class_u_v_a_1_1_fake_client.html#aeb0cf173daa566069ab21bc46b5a742d',1,'UVA::FakeClient']]],
+  ['m_5fbackend_4115',['m_backend',['../class_u_v_a_1_1_fake_client.html#a23c344b5ace796f19d6c0eaf85d3ce7b',1,'UVA::FakeClient']]],
+  ['m_5fptr_4116',['m_ptr',['../class_u_v_a_1_1_auto.html#a1443e69d7d3195593da56c250a103784',1,'UVA::Auto::m_ptr()'],['../class_u_v_a_1_1_scoped_lock.html#a146fa5a7f3f8a724458dc90c72e9efc7',1,'UVA::ScopedLock::m_ptr()']]],
+  ['mastering_5fmetadata_4117',['mastering_metadata',['../group__vewduva__api.html#ga37297b426ba0b50eccedfc8c5928f50d',1,'UVAColorFormat']]],
+  ['matrix_5fcoefficients_4118',['matrix_coefficients',['../group__vewduva__api.html#ga1d027241dce14b09f4c766ee2e8acdd7',1,'UVABackend::ContentDescription::matrix_coefficients()'],['../group__vewduva__api.html#gab33ee70808e59c0198feb63a7a53e0e9',1,'UVAColorFormat::matrix_coefficients()']]],
+  ['max_5fcll_4119',['max_cll',['../group__vewduva__api.html#ga6fc70c16affdc0093136a84326279c3b',1,'UVAColorFormat']]],
+  ['max_5ffall_4120',['max_fall',['../group__vewduva__api.html#ga8f2f5b68e43b81d280889d4bb43dfa9c',1,'UVAColorFormat']]],
+  ['max_5fheight_4121',['max_height',['../group__vewduva__api.html#ga67aa8e81a5ddba1f496264661b631155',1,'UVAStreamConfig::max_height()'],['../group__vewduva__api.html#ga869e72eb2dde4d8d83b86c5a115c5040',1,'UVAStreamConfig::@4::@5::max_height()']]],
+  ['max_5fpcm_5fchannel_5fcount_4122',['max_pcm_channel_count',['../group__vewduva__api.html#ga79b417139599aac8d4a8b770949ecce4',1,'UVABackendCapabilities']]],
+  ['max_5fwidth_4123',['max_width',['../group__vewduva__api.html#gaf6452085a1d8876d34f48a7fa7262230',1,'UVAStreamConfig::max_width()'],['../group__vewduva__api.html#ga8970c5cc11267eec56869a75020e5379',1,'UVAStreamConfig::@4::@5::max_width()']]],
+  ['mediaobject_5f_4124',['mediaObject_',['../class_u_v_a_media_synchroniser_1_1_u_v_a_media_object_added_event.html#aa4e7c2939c03b3fbd0445773e6fd8e1b',1,'UVAMediaSynchroniser::UVAMediaObjectAddedEvent::mediaObject_()'],['../class_u_v_a_media_synchroniser_1_1_u_v_a_sync_now_achievable_event.html#aec15bac30d5ff92b34c8f64f58ed8be2',1,'UVAMediaSynchroniser::UVASyncNowAchievableEvent::mediaObject_()'],['../class_u_v_a_media_synchroniser_1_1_u_v_a_media_object_playback_finished_event.html#a84c26f825a3b308c98bf583d4b94b963',1,'UVAMediaSynchroniser::UVAMediaObjectPlaybackFinishedEvent::mediaObject_()'],['../class_u_v_a_media_synchroniser_1_1_u_v_a_media_object_destroyed_event.html#ae3079bb7316862646140affe563d83be',1,'UVAMediaSynchroniser::UVAMediaObjectDestroyedEvent::mediaObject_()']]],
+  ['message_4125',['message',['../group__vewduva__api.html#gaf8794ce634e2eb887edf481e48624a4e',1,'SessionMessageDRMEvent::message()'],['../group__vewduva__api.html#ga6271ef1829a499e85f89456b21372bd6',1,'ErrorDRMEvent::message()'],['../group__vewduva__api.html#ga838e9b9d02d31ab947474c54f61254f3',1,'ProcessInitiatorDRMEvent::message()']]],
+  ['message_5f_5f_4126',['message__',['../class_u_v_a_remote_management_1_1_u_v_a_software_update_event.html#ad5e9f8dd1381de2c25b828a966be3479',1,'UVARemoteManagement::UVASoftwareUpdateEvent']]],
+  ['mime_5ftype_4127',['mime_type',['../group__vewduva__api.html#ga5d36cf4cca9c244077c4945b526a50fe',1,'UVABackend::DownloadableFont::mime_type()'],['../group__vewduva__api.html#ga2973fcd9e32061ccc2ed012792d40339',1,'UVABackend::SourceDescription::mime_type()'],['../group__vewduva__api.html#gacd62d8e19c11743e27a3d89f81d0ffec',1,'ProcessInitiatorDRMEvent::mime_type()']]],
+  ['mix_5ftype_4128',['mix_type',['../group__vewduva__api.html#ga05a022057a939ff4ecc4abb125cd9add',1,'UVABackend::AVComponent']]],
+  ['mixed_5fwith_5fsupplementary_5faudio_4129',['mixed_with_supplementary_audio',['../group__vewduva__api.html#gab7570ecf6487c19e3fd7e7df7fda0522',1,'UVABackend::AVComponent']]],
+  ['mode_4130',['mode',['../struct_u_v_a_cors_config.html#ada77098c112cb1b95f06726d3fadfec2',1,'UVACorsConfig::mode()'],['../group__vewduva__api.html#gad92ce2c0e04405256a4943753c52aa8b',1,'BackendResourceReleasedEvent::mode()']]],
+  ['module_5fprint_5fname_4131',['module_print_name',['../struct_u_v_a_1_1log_1_1_source_params.html#a65eeb37b7915f81995dcc261767ee45e',1,'UVA::log::SourceParams']]],
+  ['multidecoder_5fsupport_4132',['multidecoder_support',['../group__vewduva__api.html#gaa8e673109f9d0a38e7c70063add45f18',1,'UVABackendCapabilities']]],
+  ['mutex_4133',['mutex',['../group__vewduva__api.html#ga6bebab0b82b4565bde60e08270fbf08b',1,'UVABackend::AVComponent']]]
+];

@@ -1,0 +1,40 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>DVB Subtitles</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>DVB Subtitles</h1>
+<p>Vewd Core handles decoding and presentation (in case of <a href="uva/group__vewduva__api.html#gga7554ac22762f2168cf965062cad51177af67c3cabf1fc52f3c27ab07bec8bf9e3">MSE_STREAMING</a> also demuxing) of DVB subtitles.</p>
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li>Interlaced and progressive coding of pixels formats of object data segments are supported.</li>
+<li>Media Streaming Module doesn't support DVB Subtitles.</li>
+<li>Works only for broadband (broadcast is unsupported).</li>
+</ul>
+<h2 id="uva-backend-requirements">UVA backend requirements</h2>
+<ul>
+<li>For <a href="uva/group__vewduva__api.html#gga7554ac22762f2168cf965062cad51177a0a423e96c79b94d5804e337cd723d9fb">BACKEND_STREAMING</a> <a href="uva/class_u_v_a_media_backend.html">UVAMediaBackend</a> should read PMT table and report <a href="uva/class_u_v_a_backend_1_1_a_v_component.html">AVComponent</a> for each language. Then after activation of particular component backend should send <a href="uva/class_in_band_d_v_b_sub_event.html">InBandDVBSubEvent</a> with PES_packet_data_byte payload and pts.</li>
+<li>For <a href="uva/group__vewduva__api.html#gga7554ac22762f2168cf965062cad51177af67c3cabf1fc52f3c27ab07bec8bf9e3">MSE_STREAMING</a> DVB Subtitles are handled internally by Vewd Core.</li>
+</ul>
+<p><em>Note</em>: Data for both composition and ancillary pages should be sent.</p>
+<h2 id="more-information">More information</h2>
+<p>See the separate specifications for DVB Subtitles for more information on the feature and how it can be used.</p>
+<ul>
+<li><a href="https://www.etsi.org/deliver/etsi_en/300700_300799/300743/01.03.01_60/en_300743v010301p.pdf">Digital Video Broadcasting (DVB); Subtitling systems</a></li>
+</ul>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

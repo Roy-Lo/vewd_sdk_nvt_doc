@@ -1,0 +1,21 @@
+var searchData=
+[
+  ['temporary_4779',['TEMPORARY',['../group__vewduva__api.html#gga62bb6f1e02af09c848964e629b277476a39e02cdeda38ebf7d4a898b900cf0776',1,'UVADRMBackend']]],
+  ['temporary_5frelease_4780',['TEMPORARY_RELEASE',['../group__vewduva__api.html#gga906a341e29cacbaaa50bff6ab95bbe28aa7df7d3f04f865816700829bdb318d33',1,'BackendResourceReleasedEvent']]],
+  ['text_5fstream_4781',['TEXT_STREAM',['../group__vewduva__api.html#gga9269ba34df73529c51ba4e483e19839fa22bf8097798b2573bb028e86be20384e',1,'UVAStreamConfig']]],
+  ['texttrackmode_5fdisabled_4782',['TEXTTRACKMODE_DISABLED',['../group__vewduva__api.html#ggaf90b9e3432ac30aa033b0d5e5d608480a2328a778c76eb28e25b3e736da84f52f',1,'UVABackend::AVComponent']]],
+  ['texttrackmode_5fhidden_4783',['TEXTTRACKMODE_HIDDEN',['../group__vewduva__api.html#ggaf90b9e3432ac30aa033b0d5e5d608480a8db28fd44f83382c84098821be994c53',1,'UVABackend::AVComponent']]],
+  ['texttrackmode_5fshowing_4784',['TEXTTRACKMODE_SHOWING',['../group__vewduva__api.html#ggaf90b9e3432ac30aa033b0d5e5d608480a336c2ac234a05d589f4984093beb826a',1,'UVABackend::AVComponent']]],
+  ['theora_4785',['THEORA',['../group__vewduva__api.html#ggab4b7861088984acc709f66afb0978543a51eef0242f06e96296be916a71eb6ed4',1,'UVAStreamConfig']]],
+  ['top_5fbottom_5fleft_4786',['TOP_BOTTOM_LEFT',['../group__vewduva__api.html#ggabe92b029b4990e49738d917b2cbb972ba1a8bd6ab629e18ae803d78ffe01985b1',1,'UVAStreamConfig']]],
+  ['top_5fbottom_5fright_4787',['TOP_BOTTOM_RIGHT',['../group__vewduva__api.html#ggabe92b029b4990e49738d917b2cbb972baf9e67efad82f60008a345bd8e4dad302',1,'UVAStreamConfig']]],
+  ['top_5fcollocated_4788',['TOP_COLLOCATED',['../group__vewduva__api.html#ggacf3ee0f339def587c4ec634235ccd789afcbd99607de093ff34eb396303cb45ec',1,'uva_color_format.h']]],
+  ['transitioning_4789',['TRANSITIONING',['../group__vewduva__api.html#ggada8df300d5d31fd36f0958a7ab00e858a5e174e130ee1847f37541ba5786207a3',1,'UVASynchronisableObject']]],
+  ['transitioning_5ftransient_4790',['TRANSITIONING_TRANSIENT',['../group__vewduva__api.html#ggada8df300d5d31fd36f0958a7ab00e858ac6d028981e7a86df54bc1524ad88d4a3',1,'UVASynchronisableObject']]],
+  ['translation_4791',['TRANSLATION',['../group__vewduva__api.html#gga4bb0b26fd6e75706bdb5888fdbb666c9a5d7c89013ca0356409fde85e925f5a54',1,'UVABackend::AVComponent']]],
+  ['ttml_4792',['TTML',['../group__vewduva__api.html#ggab4b7861088984acc709f66afb0978543ab943561fcf5f7c3a4c1d21dca19035f4',1,'UVAStreamConfig']]],
+  ['tuned_4793',['TUNED',['../group__vewduva__api.html#ggacb148093acd563a870f144155913a3c5a36bffe3696249f7bb64fccca77929446',1,'UVADvbBackend']]],
+  ['tuner_5fovercurrent_4794',['TUNER_OVERCURRENT',['../group__vewduva__api.html#ggac3e1377f5cd87736ae3ecb25d13adf74a9f98a6f3f6bafd368d97a4bcf40b4a14',1,'UVADvbBackend']]],
+  ['tunerstatechanged_4795',['TunerStateChanged',['../group__vewduva__api.html#gga28de2a03fbac2f6b516b9d4a59df51e8a768a254566eedd6ecf847d22d8a59e85',1,'UVAEvent']]],
+  ['type_5ferror_4796',['TYPE_ERROR',['../group__vewduva__api.html#ggaa6ba53e75011dee0f557ac6e3412a80fa1687fb5cc2e569df309153877bf2e21f',1,'ErrorDRMEvent']]]
+];

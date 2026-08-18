@@ -1,0 +1,61 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>The tivuon integration in Vewd Core</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>The tivuon integration in Vewd Core</h1>
+<h2 id="overview">Overview</h2>
+<p>The "tivùon! CPAS 2.0" specification defines additional security requirements
+for HbbTV applications. Staring from 4.11 release Vewd Core enhanced
+a set of provided features to meet these requirements.</p>
+<h2 id="the-tivuon-features-in-vewd-core">The tivuon features in Vewd Core</h2>
+<h3 id="the-tivuon-platform-profile">The tivuon platform profile</h3>
+<p>Vewd Core provides new tivuon platform profile in HbbTV window.
+Implementers shall use it to build integration for the tivuon market.</p>
+<p>The HbbTV window can be configured to work in tivuon platform profile mode
+by adding the <code>omi::msg::CreateHbbTVWindow::TIVUON</code> platform profile
+to the <code>omi::msg::CreateHbbTVWindow::platform_profiles</code> vector
+in the <code>omi::msg::CreateHbbTVWindow</code> message.
+The window configured this way will process all HbbTV applications,
+which require tivuon platform profile, according to rules defined
+in the "tivùon! CPAS 2.0" specification.</p>
+<p>In the tivuon platform profiles mode the integration gets the possibility
+to control access to privileged functionality by HbbTV application.
+This is utilized by the means of the <code>omi::evt::HbbTVAITAppLoadRequest</code> event.
+It is extended by the <code>base_url</code> field which contains the url of HbbTV
+application's root directory. The new field data can be used by the integration
+to download and check the Application Authorization CertificateFile.
+Later the new response
+<code>omi::evt::HbbTVAITAppLoadRequest::AllowAsTivuPrivileged()</code> can be used
+to grant application access to privileged functionality. If other response
+is used, then access to privileged functionality is blocked.</p>
+<h3 id="the-users-private-data-security">The user's private data security</h3>
+<p>The "tivùon! CPAS 2.0" specification puts the special emphasis on user's
+private data management. This includes a requirement for HbbTV applications
+to not store any private data like cookies or caches in persistent storage.</p>
+<p>Better privacy for the user often means worse user-experience. To give
+the integrators flexibility in defining which applications shall comply
+with restrictive rules regarding user's private data storing the HbbTV window's
+preference set was extended by new preference: <code>hbbtv_private_context_urls</code>.
+For the best user-experience, by default, the HbbTV applications follow standard
+rules of storing user's data.</p>
+<h3 id="other-tivuon-requirements">Other tivuon requirements</h3>
+<p>Please take into account, that apart of setting the proper platform profile
+in HbbTV window, integration should support Marlin DRM backend.
+It can be provided by Vewd upon customer request.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<map id="omi::evt::FullscreenModeRequest" name="omi::evt::FullscreenModeRequest">
+<area shape="rect" id="node1" title="Event to indicate that an element wants to enter fullscreen mode. This event is triggered when an ele..." alt="" coords="5,155,192,196"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="53,80,145,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="43,5,154,32"/>
+</map>

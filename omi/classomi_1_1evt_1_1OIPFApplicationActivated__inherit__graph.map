@@ -1,0 +1,5 @@
+<map id="omi::evt::OIPFApplicationActivated" name="omi::evt::OIPFApplicationActivated">
+<area shape="rect" id="node1" title="Informs about the activated OIPF application. This event is sent to integration when an OIPF applicat..." alt="" coords="5,155,191,196"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="52,80,144,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="43,5,153,32"/>
+</map>

@@ -1,0 +1,108 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Virtual keyboard</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Virtual keyboard</h1>
+<h2 id="introduction">Introduction</h2>
+<p>The Vewd Core SDK has a built-in virtual keyboard input method that
+the integration can enable. The integration selects the virtual
+keyboard input method for a window by calling
+<a href="omi/classomi_1_1msg_1_1SetPref.html">SetPref</a>, using the <code>input_method</code>
+key in the call together with <code>virtual_keyboard</code> value.</p>
+<p>When <em>replacing</em> a window's input method with another one, make sure to first
+<a href="omi/group__ime.html">commit the IME</a>, otherwise any buffered text will be lost.</p>
+<p>Input methods are set per window.</p>
+<h2 id="how-does-it-work">How does it work?</h2>
+<p>When <code>VIRTUAL_KEYBOARD</code> has been selected as the input method for a
+specific window, an on-screen keyboard will automatically pop up whenever
+text input is possible in that window. The integration can then navigate the keyboard
+by sending arrow key events using <a href="omi/classomi_1_1msg_1_1KeyInput.html">OMI key
+input</a> or by <a href="omi/classomi_1_1msg_1_1MouseInput.html">mouse
+input</a>.</p>
+<h3 id="direct-input">Direct input</h3>
+<p>When using English, French or another European language, sending
+<code>OMI_KEY_ENTER</code>, or clicking the left mouse button,
+will directly submit the focused key to the selected input
+field. There is no separate compose buffer that must be committed, as
+with the <code>OMI_EVENTS_INPUT_METHOD</code>, but each key input from the virtual
+keyboard is directly submitted to the input field.</p>
+<p align="center"><img alt="Virtual keyboard (English)" src="virtual_keyboard_v2.png" /></p>
+<h3 id="input-by-composition">Input by composition</h3>
+<p>Vewd Core ships with a virtual keyboard that includes a Pinyin
+IME for Chinese. Pinyin allows you to input Chinese characters by
+composition of latin letters. After you have chosen two or more letters,
+the IME lets you choose a character from its list of suggestions.</p>
+<p>The suggestions appear as buttons above the keyboard layout. <code>OMI_KEY_1</code>
+- <code>OMI_KEY_9</code>, are automatically set up as shortcuts for selecting one
+of the visible suggestions. If the character you want to type is not
+among the visible suggestions, click
+<img alt="" src="virtual_keyboard_toggle_button.png" /> on the top right corner of the
+keyboard window, to get more characters to choose from.</p>
+<p align="center"><img alt="Pinyin IME" src="virtual_keyboard_pinyin.png" /></p>
+<h2 id="which-windows-can-use-the-virtual-keyboard">Which windows can use the virtual keyboard?</h2>
+<p>All windows can use the virtual keyboard as input method, as
+long as the virtual keyboard has been enabled on that window.</p>
+<h2 id="language-support">Language support</h2>
+<div class="disclaimer provisional"></div>
+
+<p>The virtual keyboard has support for switching keyboard layout. By
+navigating to the currently selected language and pressing
+<code>OMI_KEY_ENTER</code>, a popup menu will display. By default, the following
+keyboard layouts can be selected:</p>
+<ul>
+<li>English</li>
+<li>Polish</li>
+<li>Spanish</li>
+<li>German</li>
+<li>French</li>
+<li>Portuguese</li>
+<li>Italian</li>
+<li>Chinese (Pinyin) - <em>new from 4.9.2</em></li>
+</ul>
+<p>The virtual keyboard will try to default to the same language as
+the application locale, otherwise it will fall back to english.</p>
+<h2 id="word-suggestions">Word suggestions</h2>
+<p>Each latin language includes a dictionary that can be used by the
+keyboard to guess the word the user wants to type. The word suggestions
+are shown above the key layout. To use one of the suggestions, navigate
+to it using the arrow keys, or use the suggestion's number key:
+<code>OMI_KEY_1</code> - <code>OMI_KEY_9</code> are automatically set up as shortcuts for
+selecting one of the visible suggestions.</p>
+<h2 id="autofill">Autofill</h2>
+<p>Up and Down keys can be used to move up and down in text areas and
+select suggestions in the autofill popup. See <a href="autofill.html">autofill
+feature.</a></p>
+<h2 id="example-integrations">Example integrations</h2>
+<p>The virtual keyboard is enabled by default in the BrowserUI example.
+Passing <code>--no-virtual-keyboard</code> to the example disables the virtual
+keyboard and enables the <code>OMI_EVENTS_INPUT_METHOD</code> instead. Note that
+the <code>--no-ime</code> flag will disable all IME, including the virtual keyboard,
+so do not pass that flag when using the virtual keyboard as an input
+method.</p>
+<p>The virtual keyboard is enabled in the simple example when passing <code>-k</code>.</p>
+<h2 id="known-issues">Known issues</h2>
+<ul>
+<li>No indication that Caps Lock is held when clicking Shift-key twice
+    (ID 25308)</li>
+<li>Diacritics menu stuck after double clicking it with mouse pointer
+    (ID 22622)</li>
+<li>Can't insert digits from USB-keyboard when the virtual keyboard is open
+    (ID 24936)</li>
+</ul>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

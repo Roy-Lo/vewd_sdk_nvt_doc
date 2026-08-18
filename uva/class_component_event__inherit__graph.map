@@ -1,0 +1,11 @@
+<map id="ComponentEvent" name="ComponentEvent">
+<area shape="rect" id="node1" title=" " alt="" coords="755,219,925,340"/>
+<area shape="rect" id="node3" href="$class_component_changed_event.html" title=" " alt="" coords="5,410,232,531"/>
+<area shape="rect" id="node4" href="$class_external_component_activate_event.html" title=" " alt="" coords="257,410,477,531"/>
+<area shape="rect" id="node5" href="$class_in_band_data_update_event.html" title=" " alt="" coords="501,417,720,524"/>
+<area shape="rect" id="node6" href="$class_in_band_d_v_b_sub_event.html" title=" " alt="" coords="744,417,936,524"/>
+<area shape="rect" id="node7" href="$class_in_band_remove_cues_range_event.html" title=" " alt="" coords="960,410,1227,531"/>
+<area shape="rect" id="node8" href="$class_in_band_t_t_m_l_event.html" title=" " alt="" coords="1251,388,1427,553"/>
+<area shape="rect" id="node9" href="$class_in_band_v_t_t_update_event.html" title=" " alt="" coords="1451,410,1663,531"/>
+<area shape="rect" id="node2" href="$class_u_v_a_event.html" title=" " alt="" coords="765,5,915,171"/>
+</map>

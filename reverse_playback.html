@@ -1,0 +1,54 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Reverse playback support</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Reverse playback support</h1>
+<p>Reverse playback is implemented in Vewd Core by pushing changed data to the backend with forward playback speed.
+No negative speed rates are required to be supported by the backend.</p>
+<p>What is done in Vewd Core part:</p>
+<ul>
+<li>DASH segments are downloaded in reverse order.</li>
+<li>Collect needed amount of data to reverse frames order.</li>
+<li>Group Of Pictures (key frame and all its P-frames and B-frames) are reversed inside segment.</li>
+<li>All non-key frames (P-frames and B-frames) are removed from Group Of Pictures.</li>
+<li>Reverse PTS order of key frame in each Group Of Pictures inside segment.</li>
+</ul>
+<p>It is possible to enable passing all frames (I-frames, P-frames and B-frames) to media backend from Vewd Core
+by using the command line switch: '--all-frames-in-reverse-playback'</p>
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li>Reverse playback works only with MPEG-DASH.</li>
+<li>Currently we support only -1 reverse playback speed.</li>
+<li>Streams with MPEG-DASH periods are not supported.</li>
+<li>MPEG-DASH dynamic MPDs (live streams) are not supported.</li>
+</ul>
+<h2 id="uva-backend-requirements">UVA backend requirements</h2>
+<p>Currently Vewd Core can pass segments of data to media backend in two ways:</p>
+<ol>
+<li>Key frame only. Only I-frames are passed in segment, the P and B frames are removed,</li>
+<li>All frames are passed. The order of Group Of Pictures are reversed and PTS of each frames are also reversed inside each Group Of Pictures.</li>
+</ol>
+<p>NOTE: DTS order of frames in one Group Of Pictures in both options is unchanged.</p>
+<p>The 1st approach is used by default. The 2nd option is applied with '--all-frames-in-reverse-playback' command line switch.</p>
+<p>Which way should be used by the media backend provider depends on what can be supported by its media backend.</p>
+<ol>
+<li>If media backend is able to display in correct way the GOP where PTS of the non-key frames could be less then PTS of the key frame, than the 2nd option should be used.</li>
+<li>If media backend does not support 1st option and it is able to display key frame only segments then the 1st option should be used.</li>
+</ol>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

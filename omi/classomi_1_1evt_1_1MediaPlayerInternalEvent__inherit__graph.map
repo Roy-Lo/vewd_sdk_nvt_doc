@@ -1,0 +1,5 @@
+<map id="omi::evt::MediaPlayerInternalEvent" name="omi::evt::MediaPlayerInternalEvent">
+<area shape="rect" id="node1" title="Signals a new internal content event. This event represents new internal content event (e...." alt="" coords="5,155,220,196"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="67,80,159,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="57,5,168,32"/>
+</map>

@@ -1,0 +1,5 @@
+<map id="omi::msg::PageZoom" name="omi::msg::PageZoom">
+<area shape="rect" id="node1" title="Set the zoom factor for the current URL. The integration should wait for the LoadingFinished event be..." alt="" coords="10,155,170,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="33,80,147,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="5,5,175,32"/>
+</map>

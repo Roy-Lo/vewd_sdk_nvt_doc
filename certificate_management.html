@@ -1,0 +1,161 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Certificate management</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="doc.css" />
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+<link rel="author" href="https://www.xperi.com" />
+</head>
+<body>
+<div id="top"><a href="index.html"><img src="logo.png" alt=""/></a></div>
+
+<div id="content">
+
+<h1>Certificate management</h1>
+<p>Vewd Core uses the chromium certificate chain building and validation based on BoringSSL.
+It will also use the Chrome Root Store to perform certificate verification.</p>
+<h2 id="nss-database">NSS database</h2>
+<p><a href="https://firefox-source-docs.mozilla.org/security/nss/index.html">Mozilla Network Security Services (NSS)</a>
+is used on Linux to extend the certificate validation with user defined certificates.
+By default, NSS will create a SQLite database if none exists
+in <code>$BROWSER_HOME/.pki/nssdb</code>, where it will
+store all certificates. See the <a href="#tools">Tools</a> section
+for details on how to interact with this database on the command
+line.</p>
+<p>If another location is preferred, it is possible to use
+the <code>--certificate-dir</code> flag to override
+the default location of the NSS database.</p>
+<h2 id="supported-certificate-file-formats">Supported certificate file formats</h2>
+<p>NSS supports <a href="https://en.wikipedia.org/wiki/PKCS_12">PKCS #12</a> (.p12)
+certificate files. This format is used to bundle a private key with a
+certificate or to bundle members of a chain of trust.</p>
+<p>Other formats such as PEM are not supported. PEM is an ASCII format
+used by many SSL tools. To use these with Vewd Core, they can
+be converted. Instructions for conversion are <a href="#pem_to_p12">available below</a>.</p>
+<h2 id="root-certificates">Root certificates</h2>
+<p>Vewd do use the Chrome Root Store (https://www.chromium.org/Home/chromium-security/root-ca-policy/)
+to verify certificates but also use NSS database for user installed certificates.</p>
+<p>It is also possible to add your own certificates to the database without
+involving Vewd. See the <a href="#tools">Tools</a> section for more details.</p>
+<p>See the <a href="certificate_management_rootcerts.html">list of root certificates</a> for a
+complete list of included certificates.</p>
+<p>As a last resort if no trusted root cetificate is found for a given server,
+Vewd Core will contact Vewds <a href="online_rootstore.html">Online Rootstore</a> in order to
+get an up to date representation of the trust for the root certificate provided by the
+server.</p>
+<h2 id="ocsp">OCSP</h2>
+<p>Vewd Core supports Online Certificate Status Protocol (OCSP) for checking
+the revocation status of X.509 digital certificates. OCSP stapling,
+formally known as the TLS Certificate Status Request extension is also
+supported.</p>
+<p>OCSP is enabled by default but can be turned off in the
+<a href="preferences.html#config.json"><code>config.json</code></a> configuration file.
+Add <code>"ssl": {"rev_checking": {"enabled": false} }</code> to disable.</p>
+<p>This will however not disable OCSP in the case of EV certificate validation
+because Certificate Transparency is required to get Extended Validation
+status on a certificate in Chromium.</p>
+<p>There are some concerns with OCSP:</p>
+<ul>
+<li>Request to the OCSP server can slow down page loading. OCSP stapling and
+  OCSP caching helps to avoid this.</li>
+<li>Violated privacy because OCSP requests are sent to a third party, the CA.</li>
+</ul>
+<h2 id="known-issues">Known issues</h2>
+<ul>
+<li>Clicking a certificate on a web page will trigger a download;
+  however, download support is not yet implemented.</li>
+<li>Dialogs for certificate interaction are not exposed in this
+  release. Use <a href="#tools">NSS tools</a> to install
+  and interact with the certificate database on the command line.</li>
+<li>Any certificate error which occurs whilst fetching sub-resource (the request
+  other than origin one for top level window content - e.g. sub-frame content,
+  XHR, image etc.) blocks the request. Loading fails and no message
+  is displayed in that case.</li>
+</ul>
+<h3 id="certificate-selection">Certificate selection</h3>
+<p>Certificates are currently automatically selected when requested.
+The default behavior is to select the first valid, matching certificate
+in the database.</p>
+<p>Additionally, it is currently assumed that the NSS database containing
+the client certificate is not password protected. Using a password-protected database will not work.</p>
+<h2 id="nss-security-tools"><a name="tools"></a>NSS security tools</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Description</th>
+<th>Links</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>certutil</td>
+<td>Manage certificate and key databases.</td>
+<td><a href="https://hg.mozilla.org/projects/nss/raw-file/tip/doc/html/crlutil.html">crlutil documentation</a></td>
+</tr>
+<tr>
+<td>crlutil</td>
+<td>Manage certificate-revocation lists (CRLs).</td>
+<td><a href="https://hg.mozilla.org/projects/nss/raw-file/tip/doc/html/certutil.html">certutil documentation</a></td>
+</tr>
+<tr>
+<td>pk12util</td>
+<td>Import and export keys and certificates between the cert/key databases and files in PKCS #12 format.</td>
+<td><a href="https://hg.mozilla.org/projects/nss/raw-file/tip/doc/html/pk12util.html">pk12util documentation</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="list-all-certificates">List all certificates</h3>
+<div class="codehilite" style="background: #ffffff"><pre style="line-height: 125%"><span></span><code>certutil -d sql:<span style="color: #b04040">$BROWSER_HOME</span>/.pki/nssdb -L
+</code></pre></div>
+
+<h3 id="list-details-of-a-certificate">List details of a certificate</h3>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>certutil -d sql:<span style="color: #19177C">$BROWSER_HOME</span>/.pki/nssdb -L -n &lt;certificate nickname&gt;
+</code></pre></div>
+
+<h3 id="add-a-certificate"><a name="addcert"></a>Add a certificate</h3>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>certutil -d sql:<span style="color: #19177C">$BROWSER_HOME</span>/.pki/nssdb -A -t &lt;TRUSTARGS&gt; <span style="color: #BB6622; font-weight: bold">\</span>
+    -n &lt;certificate nickname&gt; -i &lt;certificate filename&gt;
+</code></pre></div>
+
+<p>The TRUSTARGS are three strings of zero or more alphabetic
+characters, separated by commas. These strings define how the
+certificate should be trusted for SSL, email, and object
+signing. They are explained in
+the <a href="https://hg.mozilla.org/projects/nss/raw-file/tip/doc/html/certutil.html">NSS Tools certutil documentation</a>
+documentation.</p>
+<h3 id="add-a-personal-certificate-and-private-key-for-ssl-client-authentication">Add a personal certificate and private key for SSL client authentication</h3>
+<p>Use the command:</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>pk12util -d sql:<span style="color: #19177C">$BROWSER_HOME</span>/.pki/nssdb -i PKCS12_file.p12
+</code></pre></div>
+
+<p>To import a personal certificate and private key stored in a PKCS #12 file.
+The TRUSTARGS of the personal certificate will be set to "u,u,u".</p>
+<h3 id="delete-a-certificate">Delete a certificate</h3>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>certutil -d sql:<span style="color: #19177C">$BROWSER_HOME</span>/.pki/nssdb -D -n &lt;certificate nickname&gt;
+</code></pre></div>
+
+<h3 id="list-all-crls">List all CRLs</h3>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>crlutil -L -d sql:<span style="color: #19177C">$BROWSER_HOME</span>/.pki/nssdb
+</code></pre></div>
+
+<h3 id="import-a-crl-into-the-database">Import a CRL into the database</h3>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>crlutil -I -i &lt;crl-file&gt; -d sql:<span style="color: #19177C">$BROWSER_HOME</span>/.pki/nssdb
+</code></pre></div>
+
+<h3 id="convert-a-pem-certificate-file-to-a-pkcs-12-p12-certificate-file"><a name="pem_to_p12"></a>Convert a PEM certificate file to a PKCS #12 (.p12) certificate file</h3>
+<p>To convert a PEM certificate file to PKCS #12 (.p12), both the certificate and the private key are needed.
+The conversion is made through use of the <code>openssl pkcs12</code> command.</p>
+<div class="codehilite" style="background: #f8f8f8"><pre style="line-height: 125%"><span></span><code>openssl pkcs12 -export -in certificate.pem -inkey certificate.key -out certificate.p12
+</code></pre></div>
+
+<p>The resulting certificate can then be added to the certificate database
+by using <code>certutil</code>. See the example <a href="#addcert">above</a>.</p>
+<p id="footer">
+  <a href="index.html">Return to Documentation index</a>.<br/>
+  © 2026 Xperi Inc.  All rights reserved. <a href="ip_notice.html">Intellectual Property Notice</a>
+</p>
+</div>
+</body>
+</html>

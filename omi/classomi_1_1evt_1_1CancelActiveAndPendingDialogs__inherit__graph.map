@@ -1,0 +1,5 @@
+<map id="omi::evt::CancelActiveAndPendingDialogs" name="omi::evt::CancelActiveAndPendingDialogs">
+<area shape="rect" id="node1" title="Event fired when all active and pending dialogs for the given window should be cancelled...." alt="" coords="5,155,200,196"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="57,80,149,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="47,5,158,32"/>
+</map>

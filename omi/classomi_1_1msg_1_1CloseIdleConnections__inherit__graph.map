@@ -1,0 +1,5 @@
+<map id="omi::msg::CloseIdleConnections" name="omi::msg::CloseIdleConnections">
+<area shape="rect" id="node1" title="Close idle connections. TCP connections that do not handle traffic are closed. This mainly covers TCP..." alt="" coords="5,155,236,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="64,80,177,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="36,5,205,32"/>
+</map>

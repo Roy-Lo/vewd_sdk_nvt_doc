@@ -1,0 +1,5 @@
+<map id="omi::evt::MediaPermissionRequest" name="omi::evt::MediaPermissionRequest">
+<area shape="rect" id="node1" title="Event to indicate that a web app is requesting access to a media device, such as a webcam or microhph..." alt="" coords="5,155,201,196"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="57,80,149,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="48,5,159,32"/>
+</map>

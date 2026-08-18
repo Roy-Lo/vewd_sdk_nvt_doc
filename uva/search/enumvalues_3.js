@@ -1,0 +1,19 @@
+var searchData=
+[
+  ['decodeerror_4533',['DecodeError',['../group__vewduva__api.html#gga28de2a03fbac2f6b516b9d4a59df51e8a10a5e4be604f643503b33d5a80169b08',1,'UVAEvent']]],
+  ['defined_4534',['DEFINED',['../group__vewduva__api.html#ggad39297a1f12a92554b6743fad872e817ad95be57411fe22c8d2c9e829b2a0cf85',1,'uva_color_format.h']]],
+  ['delete_4535',['Delete',['../class_u_v_a_h_t_t_p_request.html#ab3288cbd8835166cb29bbaa75167e577af2a6c498fb90ee345d997f888fce3b18',1,'UVAHTTPRequest']]],
+  ['deprecatedsubtitleschanged_4536',['DeprecatedSubtitlesChanged',['../group__vewduva__api.html#gga28de2a03fbac2f6b516b9d4a59df51e8a19a3a89470aa4ed471513b75e8f8fad9',1,'UVAEvent']]],
+  ['description_4537',['DESCRIPTION',['../group__vewduva__api.html#gga4bb0b26fd6e75706bdb5888fdbb666c9ad3509175218e403598588a5d5f7ee7ea',1,'UVABackend::AVComponent']]],
+  ['disabled_4538',['Disabled',['../group__vewduva__api.html#ggab15a1a7df9e83292bf1848d494e989ddab9f5c797ebbf55adccdd8539a65a0241',1,'UVAMediaBackend::AudioPlaybackSettings']]],
+  ['dolbyvision_4539',['DOLBYVISION',['../group__vewduva__api.html#ggab4b7861088984acc709f66afb0978543a0036967d99103c077457ad35788b0ad1',1,'UVAStreamConfig']]],
+  ['drm_5fmessage_5fresult_4540',['DRM_MESSAGE_RESULT',['../group__vewduva__api.html#gga83645b7012ac663b359982d32de6965eafa8cd8cc9752821abb051e0160e8ac97',1,'UVADRMEvent']]],
+  ['drm_5fsystem_5fmessage_4541',['DRM_SYSTEM_MESSAGE',['../group__vewduva__api.html#gga83645b7012ac663b359982d32de6965ea77dccb98a665cc44265b1813626317f1',1,'UVADRMEvent']]],
+  ['drm_5fsystem_5fstatus_5fchanged_4542',['DRM_SYSTEM_STATUS_CHANGED',['../group__vewduva__api.html#gga83645b7012ac663b359982d32de6965eac75023e7f5ef6bce71caccd4a2b8b987',1,'UVADRMEvent']]],
+  ['drmrightserror_4543',['DRMRightsError',['../group__vewduva__api.html#gga28de2a03fbac2f6b516b9d4a59df51e8a80186af04bb4103ec776c36daddd236d',1,'UVAEvent']]],
+  ['dts_4544',['DTS',['../group__vewduva__api.html#ggab4b7861088984acc709f66afb0978543a2035e04d64211fbb2ae113917b8ac6e6',1,'UVAStreamConfig']]],
+  ['dtvcc_4545',['DTVCC',['../group__vewduva__api.html#ggab4b7861088984acc709f66afb0978543af7fd56a7eb685ae1ff9f4896c74da6e1',1,'UVAStreamConfig']]],
+  ['dvb_5fsub_4546',['DVB_SUB',['../group__vewduva__api.html#ggab4b7861088984acc709f66afb0978543a61dcf03dec2c1dda2e946139b29e859d',1,'UVAStreamConfig']]],
+  ['dvbtimechanged_4547',['DvbTimeChanged',['../group__vewduva__api.html#gga28de2a03fbac2f6b516b9d4a59df51e8af0e20df2e72fe9e405955004506b9031',1,'UVAEvent']]],
+  ['dynamic_5fallocation_4548',['DYNAMIC_ALLOCATION',['../group__vewduva__api.html#ggab33394ba4d0d8c70e76c2e4668fc3a09a993ca81ffdc5fa36f3ad9a4c4decae17',1,'UVAVideoBroadcastBackend']]]
+];

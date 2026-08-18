@@ -1,0 +1,5 @@
+<map id="omi::evt::AITParsingStatus" name="omi::evt::AITParsingStatus">
+<area shape="rect" id="node1" title="Informs integration about AIT parsing status. This event is sent by Vewd Core whenever the browser is..." alt="" coords="5,155,199,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Event.html" title="The interface for all events that can be received from the browser via the Browser::poll() API." alt="" coords="56,80,148,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="47,5,157,32"/>
+</map>

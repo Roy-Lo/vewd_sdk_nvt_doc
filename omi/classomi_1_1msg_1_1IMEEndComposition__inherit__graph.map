@@ -1,0 +1,5 @@
+<map id="omi::msg::IMEEndComposition" name="omi::msg::IMEEndComposition">
+<area shape="rect" id="node1" title="Commit or clear the current compostion. Sets and commits the composition text before the current curs..." alt="" coords="5,155,227,181"/>
+<area shape="rect" id="node2" href="$classomi_1_1Message.html" title="The interface for all messages that can be sent to OMI via Browser::post()." alt="" coords="59,80,173,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="31,5,201,32"/>
+</map>
